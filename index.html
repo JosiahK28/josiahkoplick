@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://josiahkoplick.com/">
 <meta name="theme-color" content="#100e0b">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_AU">
 <meta property="og:title" content="Josiah Koplick">
 <meta property="og:description" content="Essays on virtue and politics, and the software built beside them.">
 <meta property="og:url" content="https://josiahkoplick.com/">
@@ -24,7 +25,7 @@
 <meta name="twitter:description" content="Essays on virtue and politics, and the software built beside them.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -43,108 +44,187 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#places">Skip to the doors</a>
-
+<a class="skip" href="#essays">Skip to the essays</a>
 <canvas id="embers" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-<div class="frame" aria-hidden="true">
-  <span class="corner tl"></span><span class="corner tr"></span>
-  <span class="corner bl"></span><span class="corner br"></span>
+<div class="frame" aria-hidden="true"><span class="corner c-tl"></span><span class="corner c-tr"></span><span class="corner c-bl"></span><span class="corner c-br"></span></div>
+
+<header class="nav">
+<div class="wrap nav-in">
+<a class="brand" href="#top" aria-label="Josiah Koplick, top of page">
+<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="giltSmall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="g1"></stop><stop offset="0.45" class="g2"></stop><stop offset="1" class="g3"></stop></linearGradient></defs><circle cx="20" cy="20" r="19" fill="none" stroke="#b8894a" stroke-opacity="0.6"></circle><text x="20" y="21" text-anchor="middle" dominant-baseline="central" fill="url(#giltSmall)" class="brand-jk">JK</text></svg>
+<span>Josiah Koplick</span>
+</a>
+<ul class="links">
+<li><a href="#essays">From the desk</a></li>
+<li><a href="#places">Places</a></li>
+<li><a href="https://josiahkoplick.substack.com/archive">All essays</a></li>
+</ul>
+<span class="clock mono"><span class="dot" aria-hidden="true"></span><time id="clock"></time></span>
+<a class="btn btn-sm btn-main" href="https://josiahkoplick.substack.com/subscribe">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg>
+Subscribe
+</a>
+</div>
+</header>
+
+<main id="top">
+<div class="wrap">
+<section class="hero" aria-label="Introduction">
+<div>
+<svg class="seal" viewBox="0 0 200 200" aria-hidden="true">
+<defs>
+<path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"></path>
+<linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="g1"></stop><stop offset="0.45" class="g2"></stop><stop offset="1" class="g3"></stop></linearGradient>
+</defs>
+<circle cx="100" cy="100" r="97" class="seal-line"></circle>
+<circle cx="100" cy="100" r="64" class="seal-line"></circle>
+<g class="seal-spin"><text class="seal-text"><textPath href="#ring" textLength="500" lengthAdjust="spacing">Essays · Virtue · Politics · Software · </textPath></text></g>
+<text x="100" y="100" class="seal-mono" fill="url(#gilt)">JK</text>
+</svg>
+<h1 class="name"><span class="l l1">Josiah</span><span class="l l2"><span class="molten">Koplick</span></span></h1>
+<p class="lede">Essays on virtue and politics, and the software built beside them.</p>
+<p class="latest-line"><span class="mono">Latest</span> <em id="latest-title">The Absurdity of Life</em></p>
+<div class="ctas">
+<a class="btn btn-main btn-hot" id="cta-latest" href="https://josiahkoplick.substack.com/p/the-absurdity-of-life">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg>
+Read the latest essay <i aria-hidden="true">→</i>
+</a>
+<a class="btn btn-ghost" href="https://josiahkoplick.substack.com/subscribe">
+Subscribe on Substack <i aria-hidden="true">→</i>
+</a>
+</div>
 </div>
 
-<div class="stage">
-  <div class="topbar">
-    <span class="live">Index</span>
-    <span class="rule" aria-hidden="true"></span>
-    <time id="clock"></time>
-  </div>
+<a class="feature" id="feature" href="https://josiahkoplick.substack.com/p/the-absurdity-of-life">
+<span class="tag mono">Latest essay · <time class="f-date" datetime="2026-11-16T04:29:24.000Z">16 Nov 2026</time></span>
+<h2 class="f-title">The Absurdity of Life</h2>
+<p class="f-sub">A Hybrid Right Answer</p>
+<span class="f-meta">
+<span class="read"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg>Read on Substack <i aria-hidden="true">→</i></span>
+</span>
+</a>
+</section>
+</div>
 
-  <main class="wrap">
-    <header class="mast">
-      <svg class="seal" viewBox="0 0 200 200" aria-hidden="true">
-        <defs>
-          <path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
-          <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff1cf"/>
-            <stop offset="0.45" stop-color="#d9a45c"/>
-            <stop offset="1" stop-color="#7a4a1e"/>
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r="97" class="seal-line"/>
-        <circle cx="100" cy="100" r="64" class="seal-line"/>
-        <g class="seal-spin">
-          <text class="seal-text"><textPath href="#ring" textLength="500" lengthAdjust="spacing">Essays · Virtue · Politics · Software · </textPath></text>
-        </g>
-        <text x="100" y="100" class="seal-mono" fill="url(#gilt)">JK</text>
-      </svg>
+<div class="ticker" aria-hidden="true">
+<div class="track">
+<span>Essays <b>✦</b> Virtue <b>✦</b> Politics <b>✦</b> Software <b>✦</b> Essays <b>✦</b> Virtue <b>✦</b> Politics <b>✦</b> Software <b>✦</b></span>
+<span>Essays <b>✦</b> Virtue <b>✦</b> Politics <b>✦</b> Software <b>✦</b> Essays <b>✦</b> Virtue <b>✦</b> Politics <b>✦</b> Software <b>✦</b></span>
+</div>
+</div>
 
-      <h1>
-        <span class="line one">Josiah</span>
-        <span class="line two"><span class="molten">Koplick</span></span>
-      </h1>
-      <p class="lede">Essays on virtue and politics, and the software built beside them.</p>
-    </header>
+<div class="wrap">
+<section class="sec" id="essays" aria-labelledby="essays-h">
+<h2 class="label reveal" id="essays-h">From the desk</h2>
+<ol class="essays" id="essays-list">
+<li class="reveal">
+<a class="essay" href="https://josiahkoplick.substack.com/p/where-the-left-begins-and-where-it-3b8">
+<span class="e-date"><time datetime="2026-09-20T11:37:35.000Z">20 Sep 2026</time></span>
+<span class="e-title">Where the Left Begins and Where It Ends</span>
+<span class="e-sub">One tradition's doctrine names a stopping point. The other's does not. Here is what would prove me wrong.</span>
+<span class="e-go" aria-hidden="true">Read →</span>
+</a>
+</li>
+<li class="reveal">
+<a class="essay" href="https://josiahkoplick.substack.com/p/where-the-left-begins-and-where-it">
+<span class="e-date"><time datetime="2026-09-19T08:40:29.000Z">19 Sep 2026</time><span class="e-kind"> · The short version</span></span>
+<span class="e-title">Where the Left Begins and Where It Ends — Précis</span>
+<span class="e-sub">The left has never once declared itself satisfied. Here's why it can't.</span>
+<span class="e-go" aria-hidden="true">Read →</span>
+</a>
+</li>
+<li class="reveal">
+<a class="essay archive" href="https://josiahkoplick.substack.com/archive">
+<span class="e-date">Substack</span>
+<span class="e-title">Every essay</span>
+<span class="e-sub">The full list, on Substack.</span>
+<span class="e-go" aria-hidden="true">All essays →</span>
+</a>
+</li>
+</ol>
+</section>
 
-    <nav id="places" aria-label="Places">
-      <a class="door" href="https://josiahkoplick.substack.com/">
-        <span class="idx" aria-hidden="true">I</span>
-        <span class="copy">
-          <span class="title">Writing</span>
-          <span class="note">Read the essays</span>
-        </span>
-        <span class="go" aria-hidden="true">Substack <i>→</i></span>
-      </a>
-      <a class="door" href="https://josiahk28.github.io/hidden-forge/">
-        <span class="idx" aria-hidden="true">II</span>
-        <span class="copy">
-          <span class="title">The Forge</span>
-          <span class="note">Creed, manifesto, and journal</span>
-        </span>
-        <span class="go" aria-hidden="true">Site <i>→</i></span>
-      </a>
-      <a class="door" href="https://josiahk28.github.io/daybook-releases/">
-        <span class="idx" aria-hidden="true">III</span>
-        <span class="copy">
-          <span class="title">Daybook</span>
-          <span class="note">An Android app for sleep, spending, and habits</span>
-        </span>
-        <span class="go" aria-hidden="true">Site <i>→</i></span>
-      </a>
-      <a class="door" href="https://www.instagram.com/s1ah_28/">
-        <span class="idx" aria-hidden="true">IV</span>
-        <span class="copy">
-          <span class="title">Quotes</span>
-          <span class="note">Lines posted on Instagram</span>
-        </span>
-        <span class="go" aria-hidden="true">Instagram <i>→</i></span>
-      </a>
-      <a class="door" href="https://x.com/EchelonsJK">
-        <span class="idx" aria-hidden="true">V</span>
-        <span class="copy">
-          <span class="title">X</span>
-          <span class="note">Posts and replies</span>
-        </span>
-        <span class="go" aria-hidden="true">@EchelonsJK <i>→</i></span>
-      </a>
-    </nav>
+<section class="sec" id="places" aria-labelledby="places-h">
+<h2 class="label reveal" id="places-h">Places</h2>
+<ul class="doors">
+<li class="wide reveal">
+<a class="door" href="https://josiahkoplick.substack.com/">
+<span class="door-top"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg></span><span class="idx" aria-hidden="true">I</span></span>
+<span class="d-title">Writing</span>
+<span class="d-note">Read the essays</span>
+<span class="d-go">Substack <i aria-hidden="true">→</i></span>
+</a>
+</li>
+<li class="reveal">
+<a class="door" href="https://josiahk28.github.io/hidden-forge/">
+<span class="door-top"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c1 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.6 1.5-4.2 2.6-5.2.3 1.9 1.2 2.9 2.6 3.3C12.6 8.9 11 6 12 2.8z"></path><path d="M4 21.2h16"></path></svg></span><span class="idx" aria-hidden="true">II</span></span>
+<span class="d-title">The Hidden Forge</span>
+<span class="d-note">Creed, manifesto, and journal</span>
+<span class="d-go">Website <i aria-hidden="true">→</i></span>
+</a>
+</li>
+<li class="reveal">
+<a class="door" href="https://josiahk28.github.io/daybook-releases/">
+<span class="door-top"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16.5" rx="1.5"></rect><path d="M4 9.5h16M8.5 2.5v4M15.5 2.5v4M8 13.5h3M8 17h7"></path></svg></span><span class="idx" aria-hidden="true">III</span></span>
+<span class="d-title">Daybook</span>
+<span class="d-note">An Android app for sleep, spending, and habits</span>
+<span class="d-go">Download <i aria-hidden="true">→</i></span>
+</a>
+</li>
+<li class="reveal">
+<a class="door" href="https://www.instagram.com/s1ah_28/">
+<span class="door-top"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg></span><span class="idx" aria-hidden="true">IV</span></span>
+<span class="d-title">Quotes</span>
+<span class="d-note">Lines posted on Instagram</span>
+<span class="d-go">Instagram <i aria-hidden="true">→</i></span>
+</a>
+</li>
+<li class="reveal">
+<a class="door" href="https://x.com/EchelonsJK">
+<span class="door-top"><span class="badge"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></span><span class="idx" aria-hidden="true">V</span></span>
+<span class="d-title">X</span>
+<span class="d-note">Posts and replies</span>
+<span class="d-go">@EchelonsJK <i aria-hidden="true">→</i></span>
+</a>
+</li>
+</ul>
+</section>
 
-    <section class="latest" id="latest" aria-labelledby="latest-h" hidden>
-      <h2 class="latest-h" id="latest-h">Latest from the desk</h2>
-      <ol class="essays" id="essays"></ol>
-      <a class="latest-all" href="https://josiahkoplick.substack.com/archive">All essays <i aria-hidden="true">→</i></a>
-    </section>
-  </main>
+<section class="close reveal" aria-labelledby="close-h">
+<svg class="big-seal" viewBox="0 0 200 200" aria-hidden="true">
+<defs><path id="ring2" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"></path></defs>
+<circle cx="100" cy="100" r="97" class="seal-line"></circle>
+<circle cx="100" cy="100" r="64" class="seal-line"></circle>
+<g class="seal-spin"><text class="seal-text"><textPath href="#ring2" textLength="500" lengthAdjust="spacing">Essays · Virtue · Politics · Software · </textPath></text></g>
+</svg>
+<h2 id="close-h">New essays,<span class="l2">by email.</span></h2>
+<p>Subscribe on Substack and new essays arrive in your inbox.</p>
+<div class="ctas">
+<a class="btn btn-main btn-hot" href="https://josiahkoplick.substack.com/subscribe">
+<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg>
+Subscribe on Substack <i aria-hidden="true">→</i>
+</a>
+</div>
+</section>
+</div>
+</main>
 
-  <footer class="foot">
-    <span>© <span id="year">2026</span> Josiah Noel Koplick</span>
-    <span class="foot-mark" aria-hidden="true">✦</span>
-    <span>Iron · Parchment · Gold</span>
-  </footer>
+<div class="wrap">
+<footer class="foot">
+<span>© <span id="year">2026</span> Josiah Noel Koplick <span class="foot-mark" aria-hidden="true">✦</span> Iron · Parchment · Gold</span>
+<ul class="socials">
+<li><a href="https://josiahkoplick.substack.com/" aria-label="Substack"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path></svg></a></li>
+<li><a href="https://x.com/EchelonsJK" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"></path></svg></a></li>
+<li><a href="https://www.instagram.com/s1ah_28/" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4.2"></circle><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"></circle></svg></a></li>
+<li><a href="https://josiahk28.github.io/hidden-forge/" aria-label="The Hidden Forge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c1 3.6 5.2 5.6 5.2 10.4a5.2 5.2 0 0 1-10.4 0c0-2.6 1.5-4.2 2.6-5.2.3 1.9 1.2 2.9 2.6 3.3C12.6 8.9 11 6 12 2.8z"></path><path d="M4 21.2h16"></path></svg></a></li>
+</ul>
+</footer>
 </div>
 
 <script src="js/clock.js"></script>
-<script src="js/forge.js?v=4"></script>
-<script src="js/essays.js?v=4"></script>
+<script src="js/forge.js?v=6"></script>
+<script src="js/essays.js?v=5"></script>
 </body>
 </html>

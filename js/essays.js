@@ -5,9 +5,19 @@
 (function () {
   if (!window.fetch) return;
 
-  var fmt = new Intl.DateTimeFormat("en-AU", {
-    day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Brisbane"
+  /* Day, month and year in Brisbane time. Month names are fixed here because browsers disagree
+     on en-AU September ("Sep" or "Sept"), and the static markup uses "Sep". */
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var parts = new Intl.DateTimeFormat("en-AU", {
+    day: "numeric", month: "numeric", year: "numeric", timeZone: "Australia/Brisbane"
   });
+  var fmt = {
+    format: function (d) {
+      var p = {};
+      parts.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return p.day + " " + MONTHS[Number(p.month) - 1] + " " + p.year;
+    }
+  };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
 
