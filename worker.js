@@ -1,12 +1,14 @@
 /* josiahkoplick.com Worker.
    Every request passes through here first (run_worker_first), so www can be
    sent to the bare domain. Everything else goes to the static files, plus:
-     GET /api/essays  ->  the newest Substack posts as JSON, cached for an hour.
+     GET /api/essays  ->  the newest Substack posts as JSON, cached for an hour,
+     with a 30-day last-good copy used if the feed fetch fails.
    Every response also gets the security headers below. */
 
 const FEED = "https://josiahkoplick.substack.com/feed";
 const LIMIT = 3;
 const TTL = 3600;
+const LAST_GOOD_TTL = 30 * 24 * 3600;
 
 const SECURITY = {
   "content-security-policy":
@@ -37,29 +39,49 @@ export default {
   },
 };
 
+/* The feed fetch from a Worker can fail or come back empty (Substack sometimes refuses
+   requests that look like bots), which used to leave the site with no essays for a minute at
+   a time. So a good result is also kept under a second cache key for 30 days. When a fetch
+   fails or finds no posts, that last good copy is served instead of an empty list. */
 async function essays(request, ctx) {
   const cache = caches.default;
   const key = new Request(new URL("/api/essays", request.url).toString());
+  const lastKey = new Request(new URL("/api/essays?last-good", request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
 
   let posts = [];
   try {
-    const res = await fetch(FEED, { headers: { "User-Agent": "josiahkoplick.com" } });
+    const res = await fetch(FEED, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; josiahkoplick.com essays-feed; +https://josiahkoplick.com)",
+        Accept: "application/rss+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
+      },
+    });
     if (res.ok) posts = parse(await res.text()).slice(0, LIMIT);
   } catch (e) {
     posts = [];
   }
 
-  const body = JSON.stringify({ posts });
-  const out = new Response(body, {
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": posts.length ? `public, max-age=${TTL}` : "public, max-age=60",
-    },
-  });
-  if (posts.length) ctx.waitUntil(cache.put(key, out.clone()));
-  return out;
+  const json = (body, cc) =>
+    new Response(body, {
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": cc },
+    });
+
+  if (posts.length) {
+    const body = JSON.stringify({ posts });
+    ctx.waitUntil(cache.put(key, json(body, `public, max-age=${TTL}`)));
+    ctx.waitUntil(cache.put(lastKey, json(body, `public, max-age=${LAST_GOOD_TTL}`)));
+    return json(body, `public, max-age=${TTL}`);
+  }
+
+  const last = await cache.match(lastKey);
+  if (last) {
+    const body = await last.text();
+    ctx.waitUntil(cache.put(key, json(body, "public, max-age=300"))); // retry the feed in 5 minutes, not on every visit
+    return json(body, "public, max-age=300");
+  }
+  return json(JSON.stringify({ posts: [] }), "public, max-age=60");
 }
 
 export function parse(xml) {

@@ -312,3 +312,18 @@ reduced-motion: switch off embers and loops, keep everything readable.
 - Live site: https://josiahkoplick.com (index and any missing page for the 404)
 - Share card: `og.png` (1200×630), a complete still composition in the style
 - Code: `css/style.css` (all tokens), `js/forge.js` (embers)
+
+---
+
+## 14. Homepage v2 decisions (2026-12-03)
+
+The owner approved these departures from the rules above for the homepage redesign. The site wins; this list says why.
+
+- Logo icons sit on buttons and cards. They are gold, never ember. Roman numerals stay on the lists.
+- Footer text is `rgba(195, 181, 150, 0.82)` at 12px, for legibility (was 0.55 at 0.66rem).
+- The molten pour runs `background-position` 0% to 55% only, to keep contrast on the word. With reduced motion it holds at 40%.
+- The main call to action is bright, as in the Button spec, with a 1.8s ember glow. On phones its letter-spacing is 0.14em.
+- The moving ticker stays.
+- Seams are static, or drawn once on hover. They never loop.
+- No hover lifts: cards and buttons do not move up on hover.
+- Essay text on the page comes from the static fallback, refreshed from the Substack feed; dates use Brisbane time.
