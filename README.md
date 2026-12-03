@@ -19,8 +19,8 @@ and keeps a "last good" copy for 30 days: if the feed fetch fails or finds no po
 (for 5 minutes at a time) instead of an empty list.
 
 The three current essays are written into `index.html` as static fallback, so the page is complete with no
-JavaScript or a failed feed. `js/essays.js` then refreshes the hero feature card, the phone "Latest" line,
-the main button and the two desk list items from `/api/essays`. Dates are shown in Brisbane time
+JavaScript or a failed feed. `js/essays.js` then refreshes the hero feature card
+and the two desk list items from `/api/essays`. Dates are shown in Brisbane time
 (`Australia/Brisbane`). If the feed fails, nothing changes. When a new essay is published, update the
 fallback HTML in `index.html` when convenient; the page stays correct either way. `.assetsignore` keeps the Worker, config and README
 off the public site. `worker.js` also adds security headers (CSP, HSTS, nosniff, referrer and permissions policies; the CSP also allows Cloudflare Web Analytics)
