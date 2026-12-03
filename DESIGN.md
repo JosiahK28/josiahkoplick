@@ -322,7 +322,9 @@ The owner approved these departures from the rules above for the homepage redesi
 - Logo icons sit on buttons and cards. They are gold, never ember. Roman numerals stay on the lists.
 - Footer text is `rgba(195, 181, 150, 0.82)` at 12px, for legibility (was 0.55 at 0.66rem).
 - The molten pour runs `background-position` 0% to 55% only, to keep contrast on the word. With reduced motion it holds at 40%.
-- The main call to action is bright, as in the Button spec, with a 1.8s ember glow. On phones its letter-spacing is 0.14em.
+- The hero has one action: the latest-essay card, with a gold edge and a slow 2.4s ember glow. No buttons in the hero and no
+  separate "Latest" line (the owner found four Substack links on the first screen repetitive). Subscribe lives in the top bar and the closing section.
+- The closing call to action is bright, as in the Button spec, with a 1.8s ember glow. On phones its letter-spacing is 0.14em.
 - The moving ticker stays.
 - Seams are static, or drawn once on hover. They never loop.
 - No hover lifts: cards and buttons do not move up on hover.

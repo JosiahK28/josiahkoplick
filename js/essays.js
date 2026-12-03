@@ -1,7 +1,7 @@
 /* Latest essays, served by the Worker at /api/essays (newest Substack posts).
    index.html already holds the three current essays as static markup, so the page is complete
-   without this script. When the feed answers, it refreshes the hero card, the phone "Latest" line,
-   the main button and the two desk items. If anything fails, nothing changes. Text only, no innerHTML. */
+   without this script. When the feed answers, it refreshes the hero card
+   and the two desk items. If anything fails, nothing changes. Text only, no innerHTML. */
 (function () {
   if (!window.fetch) return;
 
@@ -82,8 +82,6 @@
         setText($(".f-title", feature), latest.title);
         setText($(".f-sub", feature), latest.subtitle);
       }
-      setText(document.getElementById("latest-title"), latest.title);
-      setLink(document.getElementById("cta-latest"), latest.url);
 
       var list = document.getElementById("essays-list");
       if (!list) return;
