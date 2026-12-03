@@ -1,40 +1,88 @@
 /* Latest essays, served by the Worker at /api/essays (newest Substack posts).
-   If it fails, the section stays hidden and the page is unchanged. */
+   index.html already holds the three current essays as static markup, so the page is complete
+   without this script. When the feed answers, it refreshes the hero card, the phone "Latest" line,
+   the main button and the two desk items. If anything fails, nothing changes. Text only, no innerHTML. */
 (function () {
-  var section = document.getElementById("latest");
-  var list = document.getElementById("essays");
-  if (!section || !list || !window.fetch) return;
+  if (!window.fetch) return;
 
-  var fmt = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric" });
+  var fmt = new Intl.DateTimeFormat("en-AU", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "Australia/Brisbane"
+  });
 
-  function el(tag, cls, text) {
-    var e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text) e.textContent = text;
-    return e;
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  function setText(node, text) {
+    if (!node) return;
+    node.textContent = text || "";
+    node.hidden = !text;
+  }
+
+  function setTime(node, post) {
+    if (!node) return;
+    var d = new Date(post.date);
+    if (isNaN(d)) return;
+    node.textContent = fmt.format(d);
+    node.setAttribute("datetime", d.toISOString());
+  }
+
+  function setLink(node, url) {
+    if (node) node.setAttribute("href", url);
+  }
+
+  function isPrecis(post) { return /Précis\s*$/.test(post.title || ""); }
+
+  function fillItem(li, post) {
+    var a = $("a.essay", li);
+    if (!a) return;
+    setLink(a, post.url);
+    setTime($("time", a), post);
+    setText($(".e-title", a), post.title);
+    setText($(".e-sub", a), post.subtitle);
+    var wrap = $(".e-date", a);
+    if (!wrap) return;
+    var kind = $(".e-kind", wrap);
+    if (isPrecis(post)) {
+      if (!kind) {
+        kind = document.createElement("span");
+        kind.className = "e-kind";
+        wrap.appendChild(kind);
+      }
+      kind.textContent = " · The short version";
+    } else if (kind) {
+      wrap.removeChild(kind);
+    }
   }
 
   fetch("/api/essays", { headers: { accept: "application/json" } })
-    .then(function (r) { return r.ok ? r.json() : { posts: [] }; })
+    .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
-      var posts = (data && data.posts) || [];
+      var all = (data && data.posts) || [];
+      var posts = [];
+      for (var i = 0; i < all.length && posts.length < 3; i++) {
+        var p = all[i];
+        if (p && p.title && typeof p.url === "string" && /^https:\/\//.test(p.url)) posts.push(p);
+      }
       if (!posts.length) return;
-      posts.forEach(function (p, i) {
-        if (!/^https:\/\//.test(p.url)) return;
-        var li = el("li");
-        var a = el("a", "essay");
-        a.href = p.url;
-        a.style.animationDelay = (0.08 * i) + "s";
-        var d = new Date(p.date);
-        var t = el("time", "e-date", isNaN(d) ? "" : fmt.format(d));
-        if (!isNaN(d)) t.dateTime = p.date;
-        a.appendChild(t);
-        a.appendChild(el("span", "e-title", p.title));
-        if (p.subtitle) a.appendChild(el("span", "e-sub", p.subtitle));
-        li.appendChild(a);
-        list.appendChild(li);
-      });
-      if (list.children.length) section.hidden = false;
+
+      var latest = posts[0];
+      var feature = document.getElementById("feature");
+      if (feature) {
+        setLink(feature, latest.url);
+        setTime($("time.f-date", feature), latest);
+        setText($(".f-title", feature), latest.title);
+        setText($(".f-sub", feature), latest.subtitle);
+      }
+      setText(document.getElementById("latest-title"), latest.title);
+      setLink(document.getElementById("cta-latest"), latest.url);
+
+      var list = document.getElementById("essays-list");
+      if (!list) return;
+      var items = list.querySelectorAll("li");
+      for (var n = 1; n < posts.length; n++) {
+        var li = items[n - 1];
+        if (!li || $("a.archive", li)) break;
+        fillItem(li, posts[n]);
+      }
     })
     .catch(function () {});
 })();

@@ -23,7 +23,7 @@
     }
   }, { passive: true });
 
-  var doors = document.querySelectorAll(".door");
+  var doors = document.querySelectorAll(".door, .feature");
   for (var i = 0; i < doors.length; i++) {
     doors[i].addEventListener("pointermove", function (e) {
       var r = this.getBoundingClientRect();

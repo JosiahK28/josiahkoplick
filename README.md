@@ -14,8 +14,15 @@ Email forwarding, if wanted, is turned on inside Cloudflare Email Routing. The d
 
 Cloudflare Workers with static assets (`wrangler.jsonc`). Files are served as-is. `worker.js` only answers
 paths that are not files. Right now that is one endpoint, `/api/essays`, which reads the Substack feed and
-returns the newest three posts, cached for an hour. `js/essays.js` fills the "Latest from the desk" section
-from it. If the feed fails, the section stays hidden. `.assetsignore` keeps the Worker, config and README
+returns the newest three posts, cached for an hour. It sends a normal User-Agent and an XML Accept header,
+and keeps a "last good" copy for 30 days: if the feed fetch fails or finds no posts, that copy is served
+(for 5 minutes at a time) instead of an empty list.
+
+The three current essays are written into `index.html` as static fallback, so the page is complete with no
+JavaScript or a failed feed. `js/essays.js` then refreshes the hero feature card, the phone "Latest" line,
+the main button and the two desk list items from `/api/essays`. Dates are shown in Brisbane time
+(`Australia/Brisbane`). If the feed fails, nothing changes. When a new essay is published, update the
+fallback HTML in `index.html` when convenient; the page stays correct either way. `.assetsignore` keeps the Worker, config and README
 off the public site. `worker.js` also adds security headers (CSP, HSTS, nosniff, referrer and permissions policies; the CSP also allows Cloudflare Web Analytics)
 to every response; the CSP allows only this site's own scripts, styles, fonts and images, so any new
 external resource must be added there. Fonts are self-hosted in `fonts/` (latin subset), with no calls to Google.
