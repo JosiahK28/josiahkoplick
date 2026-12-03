@@ -62,7 +62,7 @@
 --mono:"JetBrains Mono",ui-monospace,monospace;
 --ease:cubic-bezier(.2,.7,.2,1);
 --x:50vw;--y:40vh}
-html{background:var(--ink-deep);color-scheme:dark;scroll-padding-top:84px}
+html{--fi:clamp(.6rem,1.6vw,1.25rem);background:var(--ink-deep);color-scheme:dark;scroll-padding-top:100px}
 body{margin:0;position:relative;min-height:100vh;overflow-x:clip;color:var(--parch);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;background:radial-gradient(120% 80% at 50% 120%,rgba(122,36,32,.38),transparent 60%),radial-gradient(80% 60% at 10% -10%,rgba(217,164,92,.12),transparent 60%),var(--ink)}
 a{color:var(--gold-b)}
 *,*::before,*::after{box-sizing:border-box}
@@ -70,7 +70,7 @@ a{color:var(--gold-b)}
 #embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(30rem 30rem at var(--x) var(--y),rgba(217,164,92,.09),transparent 70%)}
 .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.93  0 0 0 0 0.88  0 0 0 0 0.77  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain 1.2s steps(6) infinite}
-.frame{position:fixed;inset:clamp(.6rem,1.6vw,1.25rem);border:1px solid rgba(58,53,42,.55);pointer-events:none;z-index:40}
+.frame{position:fixed;inset:var(--fi);border:1px solid rgba(58,53,42,.55);pointer-events:none;z-index:40}
 .frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(58,53,42,.3)}
 .corner{position:absolute;width:22px;height:22px;border:0 solid var(--gold)}
 .corner::after{content:"";position:absolute;width:5px;height:5px;background:var(--gold-b);transform:rotate(45deg)}
@@ -87,7 +87,8 @@ a{color:var(--gold-b)}
 /* nav */
 .nav{position:sticky;top:0;z-index:30;background:rgba(16,14,11,.72);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--iron);animation:fade 1s ease both}
 .nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-b) 30%,var(--gold-w) 50%,var(--gold-b) 70%,transparent);opacity:.45}
-.nav-in{display:flex;align-items:center;gap:2rem;min-height:68px}
+/* the bar starts below the frame's two top lines (at --fi and --fi+5px), so they never cross the button */
+.nav-in{display:flex;align-items:center;gap:2rem;min-height:calc(var(--fi) + 58px);padding-top:calc(var(--fi) + 6px)}
 .brand{display:flex;align-items:center;gap:.75rem;color:var(--parch);text-decoration:none;font-family:var(--display);font-size:20px;letter-spacing:-.02em;min-width:0;min-height:44px}
 .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand-mark{width:34px;height:34px;flex-shrink:0}
@@ -232,7 +233,7 @@ h1.name{margin:0;font-family:var(--display);font-size:clamp(3.8rem,8.6vw,7.6rem)
 @media (max-width: 760px){
 .wrap{width:calc(100% - 2.8rem)}
 .links,.clock{display:none}
-.nav-in{min-height:60px;justify-content:space-between;gap:1rem}
+.nav-in{min-height:calc(var(--fi) + 56px);justify-content:space-between;gap:1rem}
 .brand{font-size:18px}
 .nav .btn-sm{min-height:44px}
 .hero{grid-template-columns:minmax(0,1fr);gap:2rem;padding:3rem 0 3rem}
