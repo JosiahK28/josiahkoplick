@@ -1,23 +1,36 @@
 /* josiahkoplick.com Worker.
    Every request passes through here first (run_worker_first), so www can be
-   sent to the bare domain. Everything else goes to the static files, plus:
-     GET /api/essays  ->  the newest Substack posts as JSON, cached for an hour.
+   sent to the bare domain. Everything else goes to the static files, plus the
+   email list (data in Cloudflare D1, binding DB; mail through Resend):
+     POST /api/subscribe     form or JSON {email, website (honeypot), source}
+     GET  /api/confirm       ?token=...  confirms the address
+     GET  /api/unsubscribe   ?t=...      only redirects to the "leave" page; never unsubscribes
+     POST /api/unsubscribe   t=...       unsubscribes (also RFC 8058 one-click, token in the query)
    Every response also gets the security headers below. */
 
-const FEED = "https://josiahkoplick.substack.com/feed";
-const LIMIT = 3;
-const TTL = 3600;
+import confirmHtml from "./tools/emails/confirm.html";
+import confirmTxt from "./tools/emails/confirm.txt";
 
 const SECURITY = {
   "content-security-policy":
     "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
-    "connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "cross-origin-opener-policy": "same-origin",
 };
+
+// The sentence stored with every signup as the Spam Act consent record. The signup form should show the same words.
+const CONSENT_TEXT =
+  "One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time."; // must match the signup-note shown under every form (index.html, tools/build.py)
+
+const DEFAULT_FROM = "Josiah Koplick <letters@josiahkoplick.com>";
+const CONFIRM_TTL = 7 * 24 * 3600;
+const RESEND_COOLDOWN = 60; // seconds before a pending address is mailed another confirm link
+const RATE_MAX = 20; // signups per IP hash per hour
+const MAX_BODY = 8192;
 
 function secure(res) {
   const out = new Response(res.body, res);
@@ -32,60 +45,228 @@ export default {
       url.hostname = url.hostname.slice(4);
       return secure(Response.redirect(url.toString(), 301));
     }
-    if (url.pathname === "/api/essays") return secure(await essays(request, ctx));
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return secure(await api(request, env, url));
+    }
     return secure(await env.ASSETS.fetch(request));
   },
 };
 
-async function essays(request, ctx) {
-  const cache = caches.default;
-  const key = new Request(new URL("/api/essays", request.url).toString());
-  const hit = await cache.match(key);
-  if (hit) return hit;
+/* ---------- API ---------- */
 
-  let posts = [];
+async function api(request, env, url) {
+  const routes = {
+    "/api/subscribe": { POST: subscribe },
+    "/api/confirm": { GET: confirm },
+    "/api/unsubscribe": { GET: unsubscribeGet, POST: unsubscribePost },
+  };
+  const route = routes[url.pathname];
+  if (!route) return json({ error: "not_found" }, 404);
+  let method = request.method;
+  if (method === "HEAD" && route.GET) method = "GET";
+  const handler = route[method];
+  if (!handler) return json({ error: "method_not_allowed" }, 405, { allow: Object.keys(route).join(", ") });
   try {
-    const res = await fetch(FEED, { headers: { "User-Agent": "josiahkoplick.com" } });
-    if (res.ok) posts = parse(await res.text()).slice(0, LIMIT);
+    return await handler(request, env, url);
   } catch (e) {
-    posts = [];
+    console.error("api error", url.pathname, e && e.message);
+    return wantsJson(request) ? json({ error: "server_error" }, 500) : redirect(env, "/subscribe/?status=error");
+  }
+}
+
+async function subscribe(request, env, url) {
+  const asJson = wantsJson(request);
+  const done = (status, code = 200, extra = {}) =>
+    asJson ? json({ ok: status === "check", status, ...extra }, code) : redirect(env, `/subscribe/?status=${status}`);
+
+  const body = await readBody(request);
+  if (body === null) return done("error", 400);
+
+  // Honeypot: bots fill it. Pretend success and store nothing.
+  if (String(body.website || "").trim() !== "") return done("check");
+
+  const email = cleanEmail(body.email);
+  if (!email) return done("invalid", 400);
+
+  if (!(await underRateLimit(request, env))) return done("error", 429);
+
+  const source = cleanSource(body.source);
+  const now = Math.floor(Date.now() / 1000);
+  const existing = await env.DB.prepare("SELECT id, status, confirm_sent_at FROM subscribers WHERE email = ?").bind(email).first();
+
+  // Already confirmed: look identical to a new signup, send nothing (no enumeration).
+  if (existing && existing.status === "confirmed") return done("check");
+  // Pending and a link went out a moment ago: do not mail again.
+  if (existing && existing.status === "pending" && existing.confirm_sent_at && now - existing.confirm_sent_at < RESEND_COOLDOWN) {
+    return done("check");
   }
 
-  const body = JSON.stringify({ posts });
-  const out = new Response(body, {
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": posts.length ? `public, max-age=${TTL}` : "public, max-age=60",
-    },
+  const token = randomToken();
+  const hash = await sha256Hex(token);
+  if (existing) {
+    await env.DB.prepare(
+      "UPDATE subscribers SET status = 'pending', confirm_token_hash = ?, confirm_expires_at = ?, confirm_sent_at = ?, " +
+        "source = ?, consent_text = ?, created_at = ?, unsubscribed_at = NULL WHERE id = ?"
+    ).bind(hash, now + CONFIRM_TTL, now, source, CONSENT_TEXT, now, existing.id).run();
+  } else {
+    await env.DB.prepare(
+      "INSERT INTO subscribers (email, status, confirm_token_hash, confirm_expires_at, confirm_sent_at, unsub_token, source, created_at, consent_text) " +
+        "VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(email, hash, now + CONFIRM_TTL, now, randomToken(), source, now, CONSENT_TEXT).run();
+  }
+
+  const site = siteUrl(env, url);
+  const link = `${site}/api/confirm?token=${token}`;
+  const sent = await sendMail(env, {
+    to: email,
+    subject: "Confirm your subscription",
+    text: render(confirmTxt, { confirm_url: link, site_url: site }, false),
+    html: render(confirmHtml, { confirm_url: link, site_url: site }, true),
   });
-  if (posts.length) ctx.waitUntil(cache.put(key, out.clone()));
-  return out;
+  if (!sent) return done("error", 502);
+  return done("check");
 }
 
-export function parse(xml) {
-  const items = xml.match(/<item>[\s\S]*?<\/item>/g) || [];
-  return items
-    .map((it) => ({
-      title: field(it, "title"),
-      subtitle: field(it, "description"),
-      url: field(it, "link"),
-      date: new Date(field(it, "pubDate")).toISOString(),
-    }))
-    .filter((p) => p.title && /^https:\/\//.test(p.url))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+async function confirm(request, env, url) {
+  const token = url.searchParams.get("token") || "";
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(token)) return redirect(env, "/subscribe/?status=invalid");
+  const hash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare("SELECT id, status, confirm_expires_at FROM subscribers WHERE confirm_token_hash = ?").bind(hash).first();
+  if (!row || !row.confirm_expires_at || row.confirm_expires_at < now) return redirect(env, "/subscribe/?status=invalid");
+  if (row.status !== "confirmed") {
+    await env.DB.prepare(
+      "UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, unsubscribed_at = NULL, confirm_token_hash = NULL, confirm_expires_at = NULL WHERE id = ?"
+    ).bind(now, row.id).run();
+  }
+  return redirect(env, "/subscribe/?status=confirmed");
 }
 
-function field(xml, tag) {
-  const m = xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+// Link scanners fetch every link in an email, so a GET must never unsubscribe anyone.
+async function unsubscribeGet(request, env, url) {
+  const t = url.searchParams.get("t") || "";
+  if (!validUnsubToken(t)) return redirect(env, "/subscribe/?status=invalid");
+  return redirect(env, `/subscribe/?status=leave&t=${encodeURIComponent(t)}`);
+}
+
+async function unsubscribePost(request, env, url) {
+  const body = (await readBody(request)) || {};
+  const oneClick = body["List-Unsubscribe"] === "One-Click";
+  const t = String(body.t || url.searchParams.get("t") || "");
+  if (!validUnsubToken(t)) return oneClick || wantsJson(request) ? json({ error: "invalid" }, 400) : redirect(env, "/subscribe/?status=invalid");
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    "UPDATE subscribers SET status = 'unsubscribed', unsubscribed_at = ?, confirm_token_hash = NULL, confirm_expires_at = NULL " +
+      "WHERE unsub_token = ? AND status != 'unsubscribed'"
+  ).bind(now, t).run();
+  if (oneClick || wantsJson(request)) return json({ ok: true }, 200);
+  return redirect(env, "/subscribe/?status=left");
+}
+
+/* ---------- helpers ---------- */
+
+function json(obj, status = 200, headers = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+}
+
+function redirect(env, path) {
+  return new Response(null, { status: 303, headers: { location: path, "cache-control": "no-store" } });
+}
+
+function wantsJson(request) {
+  return (request.headers.get("accept") || "").includes("application/json");
+}
+
+async function readBody(request) {
+  const text = await request.text();
+  if (text.length > MAX_BODY) return null;
+  const type = (request.headers.get("content-type") || "").toLowerCase();
+  if (type.includes("application/json")) {
+    try {
+      const v = JSON.parse(text);
+      return v && typeof v === "object" && !Array.isArray(v) ? v : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  return Object.fromEntries(new URLSearchParams(text));
+}
+
+function cleanEmail(v) {
+  if (typeof v !== "string") return "";
+  const e = v.trim().toLowerCase();
+  if (e.length < 6 || e.length > 254) return "";
+  if (/[\s<>,;"()\\]/.test(e)) return "";
+  const m = e.match(/^([^@]{1,64})@([^@]+)$/);
   if (!m) return "";
-  let v = m[1].trim();
-  const cdata = v.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
-  v = cdata ? cdata[1] : decode(v);
-  return v.trim();
+  const domain = m[2];
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain) || /(^|\.)-|-(\.|$)/.test(domain)) return "";
+  if (m[1].startsWith(".") || m[1].endsWith(".") || m[1].includes("..")) return "";
+  return e;
 }
 
-function decode(s) {
-  return s
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
+function cleanSource(v) {
+  return typeof v === "string" && /^\/[A-Za-z0-9\/_\-.]{0,199}$/.test(v) ? v : "";
+}
+
+function validUnsubToken(t) {
+  return /^[A-Za-z0-9_-]{20,128}$/.test(t);
+}
+
+function siteUrl(env, url) {
+  return String(env.SITE_URL || url.origin).replace(/\/+$/, "");
+}
+
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function sha256Hex(s) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function underRateLimit(request, env) {
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const key = (await sha256Hex(`${env.IP_SALT || "josiahkoplick-letters"}|${ip}`)).slice(0, 32);
+  const hour = Math.floor(Date.now() / 3600000);
+  const row = await env.DB.prepare(
+    "INSERT INTO rate_limits (key, window, count) VALUES (?, ?, 1) ON CONFLICT (key, window) DO UPDATE SET count = count + 1 RETURNING count"
+  ).bind(key, hour).first();
+  // Tidy old windows now and then.
+  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(hour - 2).run();
+  return row.count <= RATE_MAX;
+}
+
+// {{name}} placeholders. HTML templates get escaped values.
+function render(tpl, vars, html) {
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+    const v = String(vars[k] ?? "");
+    return html ? v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : v;
+  });
+}
+
+// Resend HTTP API. With no RESEND_API_KEY (local dev) the email is printed instead of sent.
+async function sendMail(env, { to, subject, text, html }) {
+  const from = env.MAIL_FROM || DEFAULT_FROM;
+  if (!env.RESEND_API_KEY) {
+    console.log(`[dev mail] no RESEND_API_KEY, not sending.\nFrom: ${from}\nTo: ${to}\nSubject: ${subject}\n\n${text}\n[end dev mail]`);
+    return true;
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject, text, html }),
+  });
+  if (!res.ok) {
+    console.error("resend error", res.status, (await res.text()).slice(0, 300));
+    return false;
+  }
+  return true;
 }

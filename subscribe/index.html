@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscribe — Josiah Koplick</title>
+<meta name="description" content="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.">
+<link rel="canonical" href="https://josiahkoplick.com/subscribe/">
+<meta name="theme-color" content="#100e0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Subscribe — Josiah Koplick">
+<meta property="og:description" content="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.">
+<meta property="og:url" content="https://josiahkoplick.com/subscribe/">
+<meta property="og:site_name" content="Josiah Koplick">
+<meta property="og:image" content="https://josiahkoplick.com/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Subscribe — Josiah Koplick">
+<meta name="twitter:description" content="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.">
+<meta name="twitter:image" content="https://josiahkoplick.com/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="Josiah Koplick" href="/feed.xml">
+<link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css?v=6">
+<link rel="stylesheet" href="/css/read.css?v=2">
+</head>
+<body class="read">
+<a class="skip" href="#main">Skip to the text</a>
+
+<div class="frame" aria-hidden="true">
+  <span class="corner tl"></span><span class="corner tr"></span>
+  <span class="corner bl"></span><span class="corner br"></span>
+</div>
+
+<div class="stage">
+  <div class="topbar">
+    <a href="/">&larr; Josiah Koplick</a>
+    <span class="rule" aria-hidden="true"></span>
+    <a href="/writing/">Writing</a>
+  </div>
+
+<main class="read-wrap subscribe" id="main">
+<header>
+<p class="kicker">Subscribe</p>
+<h1>New essays, by email</h1>
+<p class="subtitle">One email when a new essay goes up. Nothing else.</p>
+<hr class="head-rule">
+</header>
+<p class="status" data-status="check" role="status" hidden>Check your email to confirm.</p>
+<p class="status" data-status="confirmed" role="status" hidden>You&#x27;re on the list.</p>
+<p class="status" data-status="invalid" role="status" hidden>That email address or link did not work. Check it and sign up again below.</p>
+<p class="status" data-status="left" role="status" hidden>You&#x27;re unsubscribed. No more email.</p>
+<p class="status" data-status="error" role="status" hidden>Something went wrong. Try again in a minute.</p>
+<div class="prose">
+<p>You get an email when a new essay goes up. Nothing else. You can unsubscribe any time.</p>
+</div>
+<div class="signup-box" data-signup>
+<form class="signup" action="/api/subscribe" method="post">
+  <label for="signup-email-subscribe">Your email address</label>
+  <input id="signup-email-subscribe" type="email" name="email" required autocomplete="email" inputmode="email">
+  <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+  <input type="hidden" name="source" value="/subscribe/">
+  <button type="submit">Subscribe</button>
+  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time.</p>
+</form>
+</div>
+<form class="signup unsub" action="/api/unsubscribe" method="post" data-leave hidden>
+  <p class="prose">Press the button to leave the list.</p>
+  <input type="hidden" name="t" value="">
+  <button type="submit">Unsubscribe</button>
+</form>
+<p class="signup-note" data-neutral>Already signed up? Check your email for a confirmation link. To leave the list, use the unsubscribe link at the bottom of any email.</p>
+<noscript><p class="signup-note">JavaScript is off, so this page cannot show the result of your last step. If you just signed up, check your email for the confirmation link. To leave the list without JavaScript, reply to any email from Josiah and say so.</p></noscript>
+</main>
+
+  <footer class="foot">
+    <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
+    <span class="foot-mark" aria-hidden="true">&#10022;</span>
+    <span><a href="/feed.xml">Feed</a></span>
+  </footer>
+</div>
+
+<script src="/js/year.js?v=1"></script>
+<script src="/js/subscribe.js?v=1"></script>
+</body>
+</html>

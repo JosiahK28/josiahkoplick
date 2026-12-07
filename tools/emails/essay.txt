@@ -1,0 +1,12 @@
+{{title}}
+{{subtitle}}
+
+{{excerpt}}
+
+Read it on the site:
+{{url}}
+
+--
+You are getting this because you signed up for new essays at josiahkoplick.com.
+Josiah Koplick, josiahkoplick.com
+Unsubscribe: {{unsubscribe_url}}

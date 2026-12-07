@@ -7,3 +7,7 @@ README.md
 .gitignore
 .assetsignore
 DESIGN.md
+tools
+content
+migrations
+.dev.vars*

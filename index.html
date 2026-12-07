@@ -25,6 +25,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/read.css?v=2">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -87,13 +88,13 @@
     </header>
 
     <nav id="places" aria-label="Places">
-      <a class="door" href="https://josiahkoplick.substack.com/">
+      <a class="door" href="/writing/">
         <span class="idx" aria-hidden="true">I</span>
         <span class="copy">
           <span class="title">Writing</span>
           <span class="note">Read the essays</span>
         </span>
-        <span class="go" aria-hidden="true">Substack <i>→</i></span>
+        <span class="go" aria-hidden="true">Essays <i>→</i></span>
       </a>
       <a class="door" href="https://josiahk28.github.io/hidden-forge/">
         <span class="idx" aria-hidden="true">II</span>
@@ -132,7 +133,20 @@
     <section class="latest" id="latest" aria-labelledby="latest-h" hidden>
       <h2 class="latest-h" id="latest-h">Latest from the desk</h2>
       <ol class="essays" id="essays"></ol>
-      <a class="latest-all" href="https://josiahkoplick.substack.com/archive">All essays <i aria-hidden="true">→</i></a>
+      <a class="latest-all" href="/writing/">All essays <i aria-hidden="true">→</i></a>
+    </section>
+
+    <section class="home-signup" aria-labelledby="signup-h">
+      <h2 class="latest-h" id="signup-h">New essays by email</h2>
+      <p class="intro">An email when a new essay goes up, and nothing else.</p>
+      <form class="signup" action="/api/subscribe" method="post">
+        <label for="signup-email-home">Your email address</label>
+        <input id="signup-email-home" type="email" name="email" required autocomplete="email" inputmode="email">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <input type="hidden" name="source" value="/">
+        <button type="submit">Subscribe</button>
+        <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time.</p>
+      </form>
     </section>
   </main>
 
@@ -145,6 +159,6 @@
 
 <script src="js/clock.js"></script>
 <script src="js/forge.js?v=4"></script>
-<script src="js/essays.js?v=4"></script>
+<script src="js/essays.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,618 @@
+#!/usr/bin/env python3
+"""Build the writing section of josiahkoplick.com from markdown essays.
+
+    python3 tools/build.py [--content DIR] [--out DIR] [--base-url URL]
+
+Reads content/essays/*.md (YAML frontmatter + markdown) and writes plain HTML
+into the output folder (the repo root by default): writing/, creed/ (only if
+content/creed.md exists), about/, subscribe/, feed.xml and sitemap.xml.
+Standard library plus `markdown` and `yaml` only. Safe to run again at any time.
+
+Only the whitelisted frontmatter fields below are ever read. Everything else
+(note, status, author, tags, project, ...) is ignored and never reaches output.
+"""
+
+import argparse
+import datetime
+import html
+import json
+import math
+import re
+import shutil
+import sys
+import urllib.parse
+from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
+
+import markdown
+import yaml
+
+SITE_NAME = "Josiah Koplick"
+TAGLINE = "Essays on virtue and politics, and the software built beside them."
+WPM = 230
+TOC_WORDS = 4000
+EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
+CSS_STYLE_V = "6"
+CSS_READ_V = "2"
+JS_READ_V = "2"
+JS_SUB_V = "1"
+YEAR_JS = "/js/year.js?v=1"
+
+GROUPS = (("essay", "Essays"), ("creed", "The Chimera Creed"), ("paper", "Papers"))
+GROUP_KICKER = {"essay": "Essay", "creed": "The Chimera Creed", "paper": "Paper"}
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+
+E = html.escape
+
+
+# ---------- small helpers ----------
+
+def fail(msg):
+    print("build.py: " + msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def slugify(text):
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return s
+
+
+def human_date(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
+
+
+def plain(fragment):
+    """HTML fragment to plain text."""
+    fragment = re.sub(r"<sup[^>]*>.*?</sup>", "", fragment, flags=re.S)
+    fragment = re.sub(r"<[^>]+>", " ", fragment)
+    return re.sub(r"\s+", " ", html.unescape(fragment)).strip()
+
+
+def truncate(text, limit=400):
+    if len(text) <= limit:
+        return text
+    cut = text[: limit - 1]
+    if " " in cut:
+        cut = cut[: cut.rfind(" ")]
+    return cut.rstrip(" ,;:.-") + "…"
+
+
+def json_ld(data):
+    return json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
+def norm_title(s):
+    return re.sub(r"[^a-z0-9]+", "", s.lower())
+
+
+# ---------- reading the source ----------
+
+def parse_date(value, what, path):
+    s = str(value).strip() if value is not None else ""
+    try:
+        datetime.date.fromisoformat(s)
+    except ValueError:
+        fail("%s: %s must be YYYY-MM-DD (got %r)" % (path, what, s))
+    return s
+
+
+def split_frontmatter(raw, path):
+    m = re.match(r"﻿?---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", raw, re.S)
+    if not m:
+        fail("%s: no YAML frontmatter" % path)
+    try:
+        meta = yaml.safe_load(m.group(1)) or {}
+    except yaml.YAMLError as exc:
+        fail("%s: bad frontmatter: %s" % (path, exc))
+    if not isinstance(meta, dict):
+        fail("%s: frontmatter is not a mapping" % path)
+    return meta, raw[m.end():]
+
+
+def clean_obsidian(text):
+    text = re.sub(r"%%.*?%%", "", text, flags=re.S)
+    text = re.sub(r"!\[\[[^\]\n]*\]\]", "", text)
+
+    def link(m):
+        inner = m.group(1)
+        if "|" in inner:
+            return inner.split("|", 1)[1].strip()
+        target, _, heading = inner.partition("#")
+        return (target or heading).strip()
+
+    return re.sub(r"\[\[([^\]\n]*)\]\]", link, text)
+
+
+def new_md():
+    return markdown.Markdown(
+        extensions=["footnotes", "tables", "toc", "sane_lists"],
+        extension_configs={
+            "footnotes": {"BACKLINK_TEXT": "&#8617;&#xFE0E;", "BACKLINK_TITLE": "Back to the text"},
+            "toc": {"toc_depth": "2-3"},
+        },
+    )
+
+
+def wrap_tables(h):
+    h = re.sub(r"<table>", '<div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrolls sideways">\n<table>', h)
+    return h.replace("</table>", "</table>\n</div>")
+
+
+def load_essay(path):
+    raw = path.read_text(encoding="utf-8")
+    meta, body = split_frontmatter(raw, path)
+
+    # Whitelist: nothing outside these fields is ever read.
+    title = str(meta.get("title") or "").strip()
+    if not title:
+        fail("%s: title is required" % path)
+    if meta.get("date") is None:
+        fail("%s: date is required" % path)
+    date = parse_date(meta.get("date"), "date", path)
+    updated = parse_date(meta["updated"], "updated", path) if meta.get("updated") else ""
+    subtitle = str(meta.get("subtitle") or "").strip()
+    group = str(meta.get("group") or "essay").strip()
+    if group not in GROUP_KICKER:
+        fail("%s: group must be essay, creed or paper (got %r)" % (path, group))
+    slug = slugify(str(meta.get("slug") or title))
+    if not slug:
+        fail("%s: cannot make a slug" % path)
+    try:
+        order = int(meta["order"]) if meta.get("order") is not None else None
+    except (TypeError, ValueError):
+        fail("%s: order must be a whole number" % path)
+    precis_src = str(meta.get("precis") or "").strip()
+
+    body = clean_obsidian(body).strip("\n")
+
+    # Drop a leading H1 that repeats the title.
+    m = re.match(r"\s*#[ \t]+(.+?)[ \t]*#*[ \t]*\n", body + "\n")
+    if m and norm_title(m.group(1)) == norm_title(title):
+        body = body[m.end():].lstrip("\n")
+
+    # A "## Precis" section at the top of the body.
+    m = re.match(r"\s*##[ \t]+Pr[eé]cis[ \t]*\n(.*?)(?=^##[ \t]|\Z)", body + "\n", re.S | re.M | re.I)
+    if m:
+        section = re.sub(r"\n-{3,}\s*$", "", m.group(1).strip())
+        body = body[m.end():].lstrip("\n") if m.end() <= len(body) else ""
+        if not precis_src:
+            precis_src = section.strip()
+
+    md = new_md()
+    body_html = md.convert(body)
+    toc_tokens = md.toc_tokens
+    body_html = wrap_tables(body_html)
+    h2s = [(t["id"], t["name"]) for t in toc_tokens if t["level"] == 2]
+
+    precis_html = new_md().convert(precis_src) if precis_src else ""
+
+    text = plain(re.sub(r'<div class="footnote">.*', "", body_html, flags=re.S))
+    words = len(text.split())
+
+    if precis_src:
+        excerpt = plain(precis_html)
+    else:
+        pm = re.search(r"<p>(.*?)</p>", body_html, re.S)
+        excerpt = plain(pm.group(1)) if pm else ""
+    excerpt = truncate(excerpt)
+
+    return {
+        "slug": slug, "title": title, "subtitle": subtitle, "date": date, "updated": updated,
+        "group": group, "order": order, "precis_html": precis_html, "body_html": body_html,
+        "h2s": h2s, "words": words, "excerpt": excerpt, "src": path.name,
+    }
+
+
+# ---------- page shell ----------
+
+def signup_form(uid, source):
+    return (
+        '<form class="signup" action="/api/subscribe" method="post">\n'
+        '  <label for="signup-email-%s">Your email address</label>\n'
+        '  <input id="signup-email-%s" type="email" name="email" required autocomplete="email" inputmode="email">\n'
+        '  <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">\n'
+        '  <input type="hidden" name="source" value="%s">\n'
+        '  <button type="submit">Subscribe</button>\n'
+        '  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time.</p>\n'
+        '</form>' % (uid, uid, E(source, quote=True))
+    )
+
+
+def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
+          ld=None, scripts=(), skip_target="main", body_class="read", topbar_right="Writing",
+          topbar_right_href="/writing/", draft_comment=""):
+    url = base + path
+    og_desc = E(desc, quote=True)
+    t = E(title, quote=True)
+    ld_html = ""
+    if ld:
+        ld_html = '<script type="application/ld+json">\n%s\n</script>\n' % json_ld(ld)
+    js = "".join('<script src="%s"></script>\n' % s for s in scripts)
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    return """<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{t}</title>
+<meta name="description" content="{desc}">
+{robots}<link rel="canonical" href="{url}">
+<meta name="theme-color" content="#100e0b">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:site_name" content="{site}">
+<meta property="og:image" content="{base}/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{t}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{base}/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/atom+xml" title="{site}" href="/feed.xml">
+<link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/style.css?v={sv}">
+<link rel="stylesheet" href="/css/read.css?v={rv}">
+{ld}</head>
+<body class="{bc}">
+{draft}<a class="skip" href="#{skip}">Skip to the text</a>
+
+<div class="frame" aria-hidden="true">
+  <span class="corner tl"></span><span class="corner tr"></span>
+  <span class="corner bl"></span><span class="corner br"></span>
+</div>
+
+<div class="stage">
+  <div class="topbar">
+    <a href="/">&larr; {site}</a>
+    <span class="rule" aria-hidden="true"></span>
+    <a href="{trh}">{tr}</a>
+  </div>
+
+{main}
+
+  <footer class="foot">
+    <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
+    <span class="foot-mark" aria-hidden="true">&#10022;</span>
+    <span><a href="/feed.xml">Feed</a></span>
+  </footer>
+</div>
+
+{js}</body>
+</html>
+""".format(t=t, desc=og_desc, robots=robots, url=url, og_type=og_type, site=SITE_NAME, base=base,
+           sv=CSS_STYLE_V, rv=CSS_READ_V, ld=ld_html, bc=body_class, draft=draft_comment, skip=skip_target,
+           main=main, js=js, tr=E(topbar_right), trh=topbar_right_href)
+
+
+def meta_list(e):
+    items = ['<li><time datetime="%s">%s</time></li>' % (e["date"], human_date(e["date"]))]
+    items.append("<li>%d min read</li>" % max(1, math.ceil(e["words"] / WPM)))
+    if e["updated"]:
+        items.append('<li>Updated <time datetime="%s">%s</time></li>' % (e["updated"], human_date(e["updated"])))
+    return '<ul class="meta">' + "".join(items) + "</ul>"
+
+
+# ---------- page builders ----------
+
+def essay_page(base, e, prev_e, next_e):
+    path = "/writing/%s/" % e["slug"]
+    url = base + path
+    pieces = ['<main class="read-wrap" id="main">\n<article>\n<header>']
+    pieces.append('<p class="kicker">%s</p>' % E(GROUP_KICKER[e["group"]]))
+    pieces.append("<h1>%s</h1>" % E(e["title"]))
+    if e["subtitle"]:
+        pieces.append('<p class="subtitle">%s</p>' % E(e["subtitle"]))
+    pieces.append(meta_list(e))
+    pieces.append('<hr class="head-rule">\n</header>')
+
+    if e["precis_html"]:
+        noun = "paper" if e["group"] == "paper" else "essay"
+        pieces.append(
+            '<aside class="precis" aria-labelledby="precis-h">\n<p class="label" id="precis-h">Pr&eacute;cis</p>\n'
+            '<div class="precis-body">%s</div>\n<a class="precis-jump" href="#essay-body">Read the full %s &darr;</a>\n</aside>'
+            % (e["precis_html"], noun))
+
+    if e["words"] > TOC_WORDS and len(e["h2s"]) >= 2:
+        lis = "".join('<li><a href="#%s">%s</a></li>' % (E(i, quote=True), E(n)) for i, n in e["h2s"])
+        pieces.append('<nav class="toc" aria-label="Contents">\n<p class="label">Contents</p>\n<ol>%s</ol>\n</nav>' % lis)
+
+    pieces.append('<div class="prose" id="essay-body">\n%s\n</div>\n</article>' % e["body_html"])
+
+    share = "https://x.com/intent/post?url=%s&text=%s" % (
+        urllib.parse.quote(url, safe=""), urllib.parse.quote(e["title"], safe=""))
+    uid = "essay"
+    pieces.append(
+        '<section class="endmatter" aria-labelledby="end-h">\n'
+        '<h2 class="label" id="end-h">New essays by email</h2>\n'
+        '<p class="intro">An email when a new essay goes up, and nothing else.</p>\n'
+        + signup_form(uid, path) + '\n'
+        '<div class="actions">\n'
+        '<button type="button" class="btn" data-copy data-url="%s" hidden>Copy link</button>\n'
+        '<input class="copy-field" type="text" readonly aria-label="Link to this essay" hidden>\n'
+        '<span class="copy-status" role="status" aria-live="polite"></span>\n'
+        '<a class="share" href="%s" rel="noopener noreferrer" target="_blank">Share on X</a>\n'
+        '</div>\n</section>' % (E(url, quote=True), E(share, quote=True)))
+
+    if prev_e or next_e:
+        p = ['<nav class="pager" aria-label="More writing">']
+        if prev_e:
+            p.append('<a class="prev" href="/writing/%s/" rel="prev"><span class="dir">&larr; Previous</span><span class="t">%s</span></a>'
+                     % (prev_e["slug"], E(prev_e["title"])))
+        if next_e:
+            p.append('<a class="next" href="/writing/%s/" rel="next"><span class="dir">Next &rarr;</span><span class="t">%s</span></a>'
+                     % (next_e["slug"], E(next_e["title"])))
+        p.append("</nav>")
+        pieces.append("\n".join(p))
+    pieces.append("</main>")
+
+    ld = {
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": e["title"], "description": e["excerpt"],
+        "datePublished": e["date"], "dateModified": e["updated"] or e["date"],
+        "mainEntityOfPage": url, "url": url, "image": base + "/og.png", "inLanguage": "en-AU",
+        "author": {"@type": "Person", "name": "Josiah Koplick", "url": "https://josiahkoplick.com/"},
+    }
+    return shell(base, title="%s — %s" % (e["title"], SITE_NAME), desc=e["excerpt"] or TAGLINE,
+                 path=path, main="\n".join(pieces), og_type="article", ld=ld, scripts=(YEAR_JS, "/js/read.js?v=" + JS_READ_V))
+
+
+def entry_li(e):
+    sub = '<span class="e-sub">%s</span>' % E(e["subtitle"]) if e["subtitle"] else ""
+    return ('<li><a class="entry" href="/writing/%s/"><time class="e-date" datetime="%s">%s</time>'
+            '<span class="e-title">%s</span>%s</a></li>'
+            % (e["slug"], e["date"], human_date(e["date"]), E(e["title"]), sub))
+
+
+def sorted_group(essays, g):
+    items = [e for e in essays if e["group"] == g]
+    if g == "creed":
+        return sorted(items, key=lambda e: (e["order"] if e["order"] is not None else 999, e["date"], e["title"]))
+    return sorted(items, key=lambda e: (e["date"], e["title"]), reverse=True)
+
+
+def archive_page(base, essays, has_creed):
+    if not essays:
+        main = (
+            '<main class="read-wrap empty" id="main">\n<header>\n<p class="kicker">Writing</p>\n'
+            '<h1 class="hero"><span class="line one">Nothing forged</span> <span class="line two"><span class="molten">here yet.</span></span></h1>\n'
+            '<p class="lede">The first essay is still being written. Leave your email and you will get a note when it goes up.</p>\n'
+            '</header>\n<section class="signup-box" aria-labelledby="empty-h">\n'
+            '<h2 class="label" id="empty-h">New essays by email</h2>\n' + signup_form("archive", "/writing/") + '\n</section>\n</main>')
+    else:
+        parts = ['<main class="read-wrap" id="main">\n<header>\n<p class="kicker">Writing</p>\n'
+                 '<h1 class="hero"><span class="line one">From the</span> <span class="line two"><span class="molten">desk.</span></span></h1>\n'
+                 '<p class="lede">%s</p>\n</header>\n<div class="head-rule" role="presentation"></div>' % E(TAGLINE)]
+        for g, label in GROUPS:
+            items = sorted_group(essays, g)
+            if not items:
+                continue
+            parts.append('<section class="group" aria-labelledby="g-%s">\n<h2 class="group-h" id="g-%s">%s</h2>\n<ol class="entries">\n%s\n</ol>\n</section>'
+                         % (g, g, E(label), "\n".join(entry_li(e) for e in items)))
+        if has_creed:
+            parts.append('<p class="more"><a href="/creed/">Read the Chimera Creed in full &rarr;</a></p>')
+        parts.append('<section class="signup-box" aria-labelledby="arch-h">\n<h2 class="label" id="arch-h">New essays by email</h2>\n'
+                     + signup_form("archive", "/writing/") + '\n</section>\n</main>')
+        main = "\n".join(parts)
+    return shell(base, title="Writing — %s" % SITE_NAME,
+                 desc="Essays by Josiah Koplick. " + TAGLINE, path="/writing/", main=main,
+                 scripts=(YEAR_JS,), topbar_right="Writing")
+
+
+def creed_page(base, creed, essays):
+    meta, body = split_frontmatter(creed.read_text(encoding="utf-8"), creed)
+    title = str(meta.get("title") or "The Chimera Creed").strip()
+    subtitle = str(meta.get("subtitle") or "").strip()
+    body = clean_obsidian(body).strip("\n")
+    chunks = re.split(r"^##[ \t]+", body, flags=re.M)
+    intro, pillars = chunks[0].strip(), chunks[1:]
+    by_order = {e["order"]: e for e in essays if e["group"] == "creed" and e["order"] is not None}
+    lis = []
+    for n, chunk in enumerate(pillars, 1):
+        name, _, text = chunk.partition("\n")
+        text_html = new_md().convert(text.strip())
+        link = ""
+        if n in by_order:
+            link = '<p class="pillar-link"><a href="/writing/%s/">Read the essay &rarr;</a></p>' % by_order[n]["slug"]
+        lis.append('<li class="pillar"><h2>%s</h2>\n%s\n%s</li>' % (E(name.strip()), text_html, link))
+    parts = ['<main class="read-wrap" id="main">\n<header>\n<p class="kicker">Creed</p>\n<h1>%s</h1>' % E(title)]
+    if subtitle:
+        parts.append('<p class="subtitle">%s</p>' % E(subtitle))
+    parts.append('<hr class="head-rule">\n</header>')
+    if intro:
+        parts.append('<div class="prose">\n%s\n</div>' % new_md().convert(intro))
+    parts.append('<ol class="pillars prose">\n%s\n</ol>' % "\n".join(lis))
+    parts.append("</main>")
+    desc = truncate(plain(new_md().convert(intro))) if intro else "The %s, by Josiah Koplick." % title
+    return shell(base, title="%s — %s" % (title, SITE_NAME), desc=desc, path="/creed/",
+                 main="\n".join(parts), scripts=(YEAR_JS,))
+
+
+ABOUT_LINKS = [
+    ("Writing", "/writing/", "josiahkoplick.com"),
+    ("The Forge", "https://josiahk28.github.io/hidden-forge/", "Site"),
+    ("Daybook", "https://josiahk28.github.io/daybook-releases/", "Site"),
+    ("X", "https://x.com/EchelonsJK", "@EchelonsJK"),
+    ("Instagram", "https://www.instagram.com/s1ah_28/", "@s1ah_28"),
+    ("GitHub", "https://github.com/JosiahK28", "JosiahK28"),
+]
+
+
+def about_page(base):
+    lis = "\n".join('<li><a href="%s">%s<span class="where">%s</span></a></li>' % (E(h, quote=True), E(n), E(w))
+                    for n, h, w in ABOUT_LINKS)
+    main = (
+        '<main class="read-wrap about" id="main">\n<header>\n<p class="kicker">About</p>\n'
+        '<h1 class="hero"><span class="line one">Josiah</span> <span class="line two"><span class="molten">Koplick</span></span></h1>\n'
+        '<p class="lede">%s</p>\n</header>\n<div class="head-rule" role="presentation"></div>\n'
+        '<p>Brisbane.</p>\n<ol class="links" aria-label="Elsewhere">\n%s\n</ol>\n</main>' % (E(TAGLINE), lis))
+    ld = {
+        "@context": "https://schema.org", "@type": "Person", "name": "Josiah Koplick",
+        "url": "https://josiahkoplick.com/", "description": TAGLINE,
+        "address": {"@type": "PostalAddress", "addressLocality": "Brisbane", "addressCountry": "AU"},
+        "sameAs": [h for n, h, w in ABOUT_LINKS if h.startswith("https://")],
+    }
+    return shell(base, title="About — %s" % SITE_NAME, desc=TAGLINE, path="/about/", main=main, ld=ld,
+                 scripts=(YEAR_JS,),
+                 draft_comment="<!-- DRAFT: Josiah to write the about text -->\n")
+
+
+def subscribe_page(base):
+    statuses = [
+        ("check", "Check your email to confirm."),
+        ("confirmed", "You're on the list."),
+        ("invalid", "That email address or link did not work. Check it and sign up again below."),
+        ("left", "You're unsubscribed. No more email."),
+        ("error", "Something went wrong. Try again in a minute."),
+    ]
+    st = "\n".join('<p class="status" data-status="%s" role="status" hidden>%s</p>' % (k, E(v)) for k, v in statuses)
+    main = (
+        '<main class="read-wrap subscribe" id="main">\n<header>\n<p class="kicker">Subscribe</p>\n'
+        '<h1>New essays, by email</h1>\n'
+        '<p class="subtitle">One email when a new essay goes up. Nothing else.</p>\n'
+        '<hr class="head-rule">\n</header>\n'
+        + st + '\n'
+        '<div class="prose">\n'
+        '<p>You get an email when a new essay goes up. Nothing else. You can unsubscribe any time.</p>\n'
+        '</div>\n'
+        '<div class="signup-box" data-signup>\n' + signup_form("subscribe", "/subscribe/") + '\n</div>\n'
+        '<form class="signup unsub" action="/api/unsubscribe" method="post" data-leave hidden>\n'
+        '  <p class="prose">Press the button to leave the list.</p>\n'
+        '  <input type="hidden" name="t" value="">\n'
+        '  <button type="submit">Unsubscribe</button>\n'
+        '</form>\n'
+        '<p class="signup-note" data-neutral>Already signed up? Check your email for a confirmation link. '
+        'To leave the list, use the unsubscribe link at the bottom of any email.</p>\n'
+        '<noscript><p class="signup-note">JavaScript is off, so this page cannot show the result of your last step. '
+        'If you just signed up, check your email for the confirmation link. '
+        'To leave the list without JavaScript, reply to any email from Josiah and say so.</p></noscript>\n'
+        '</main>')
+    return shell(base, title="Subscribe — %s" % SITE_NAME,
+                 desc="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.",
+                 path="/subscribe/", main=main, scripts=(YEAR_JS, "/js/subscribe.js?v=" + JS_SUB_V))
+
+
+# ---------- feeds and indexes ----------
+
+def feed_xml(base, essays):
+    ordered = sorted(essays, key=lambda e: (e["updated"] or e["date"], e["title"]), reverse=True)
+    stamp = (ordered[0]["updated"] or ordered[0]["date"]) + "T00:00:00Z" if ordered else EMPTY_FEED_STAMP
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-AU">',
+           "  <title>%s</title>" % xml_escape(SITE_NAME),
+           "  <subtitle>%s</subtitle>" % xml_escape(TAGLINE),
+           '  <link rel="self" type="application/atom+xml" href="%s/feed.xml"/>' % base,
+           '  <link rel="alternate" type="text/html" href="%s/writing/"/>' % base,
+           "  <id>%s/</id>" % base,
+           "  <updated>%s</updated>" % stamp,
+           "  <author><name>Josiah Koplick</name><uri>https://josiahkoplick.com/</uri></author>"]
+    for e in ordered:
+        url = "%s/writing/%s/" % (base, e["slug"])
+        out += ["  <entry>",
+                "    <title>%s</title>" % xml_escape(e["title"]),
+                '    <link rel="alternate" type="text/html" href="%s"/>' % xml_escape(url),
+                "    <id>%s</id>" % xml_escape(url),
+                "    <published>%sT00:00:00Z</published>" % e["date"],
+                "    <updated>%sT00:00:00Z</updated>" % (e["updated"] or e["date"]),
+                '    <summary type="text">%s</summary>' % xml_escape(e["excerpt"] or e["subtitle"] or e["title"]),
+                "  </entry>"]
+    out.append("</feed>")
+    return "\n".join(out) + "\n"
+
+
+def sitemap_xml(base, essays, has_creed):
+    urls = [("/", None), ("/writing/", None), ("/about/", None), ("/subscribe/", None)]
+    if has_creed:
+        urls.append(("/creed/", None))
+    for e in sorted(essays, key=lambda e: e["date"], reverse=True):
+        urls.append(("/writing/%s/" % e["slug"], e["updated"] or e["date"]))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for p, last in urls:
+        out.append("  <url>\n    <loc>%s</loc>%s\n  </url>" % (
+            xml_escape(base + p), "\n    <lastmod>%s</lastmod>" % last if last else ""))
+    out.append("</urlset>")
+    return "\n".join(out) + "\n"
+
+
+def index_json(base, essays):
+    rows = []
+    for e in sorted(essays, key=lambda e: (e["date"], e["title"]), reverse=True):
+        rows.append({
+            "slug": e["slug"], "title": e["title"], "subtitle": e["subtitle"], "date": e["date"],
+            "updated": e["updated"], "url": "%s/writing/%s/" % (base, e["slug"]), "group": e["group"],
+            "excerpt": e["excerpt"], "words": e["words"],
+        })
+    return rows
+
+
+# ---------- main ----------
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    root = Path(__file__).resolve().parent.parent
+    ap.add_argument("--content", default=str(root / "content" / "essays"))
+    ap.add_argument("--out", default=str(root))
+    ap.add_argument("--base-url", default="https://josiahkoplick.com")
+    a = ap.parse_args()
+    content, out, base = Path(a.content), Path(a.out), a.base_url.rstrip("/")
+
+    files = sorted(content.glob("*.md")) if content.is_dir() else []
+    essays, seen = [], {}
+    for f in files:
+        e = load_essay(f)
+        if e["slug"] in seen:
+            fail("duplicate slug %r in %s and %s" % (e["slug"], seen[e["slug"]], f.name))
+        seen[e["slug"]] = f.name
+        essays.append(e)
+
+    creed_src = content.parent / "creed.md"
+    has_creed = creed_src.is_file()
+
+    # Essay pages, with previous (older) and next (newer) links.
+    chrono = sorted(essays, key=lambda e: (e["date"], e["title"]))
+    wdir = out / "writing"
+    for i, e in enumerate(chrono):
+        write(wdir / e["slug"] / "index.html",
+              essay_page(base, e, chrono[i - 1] if i > 0 else None, chrono[i + 1] if i + 1 < len(chrono) else None))
+
+    # Remove generated essay folders that no longer have a source.
+    if wdir.is_dir():
+        for d in wdir.iterdir():
+            if d.is_dir() and d.name not in seen:
+                shutil.rmtree(d)
+
+    write(wdir / "index.html", archive_page(base, essays, has_creed))
+    rows = index_json(base, essays)
+    write(wdir / "index.json", json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
+    latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": r["url"], "date": r["date"]} for r in rows[:3]]
+    write(wdir / "latest.json", json.dumps({"posts": latest}, ensure_ascii=False, indent=2) + "\n")
+
+    cdir = out / "creed"
+    if has_creed:
+        write(cdir / "index.html", creed_page(base, creed_src, essays))
+    elif (cdir / "index.html").is_file():
+        (cdir / "index.html").unlink()
+        try:
+            cdir.rmdir()
+        except OSError:
+            pass
+
+    write(out / "about" / "index.html", about_page(base))
+    write(out / "subscribe" / "index.html", subscribe_page(base))
+    write(out / "feed.xml", feed_xml(base, essays))
+    write(out / "sitemap.xml", sitemap_xml(base, essays, has_creed))
+    print("built %d essay(s)%s into %s" % (len(essays), " + creed" if has_creed else "", out))
+
+
+if __name__ == "__main__":
+    main()

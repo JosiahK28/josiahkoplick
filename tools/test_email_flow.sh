@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Local end-to-end test of the email list. Starts `wrangler dev --local` on port 8787 with a throwaway
+# database, sends no real mail (no RESEND_API_KEY: confirm emails are printed to the log).
+# Usage: bash tools/test_email_flow.sh
+set -u
+cd "$(dirname "$0")/.."
+PORT=8787
+BASE="http://localhost:$PORT"
+WORK="$(mktemp -d)"
+LOG="$WORK/dev.log"
+PERSIST="$WORK/state"
+W="npx --yes wrangler@latest"
+pass=0; fail=0
+ok()   { echo "PASS  $1"; pass=$((pass+1)); }
+bad()  { echo "FAIL  $1  ($2)"; fail=$((fail+1)); }
+check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "got '$2', want '$3'"; fi; }
+q() { $W d1 execute josiahkoplick-letters --local --persist-to "$PERSIST" --json --command "$1" 2>/dev/null; }
+val() { q "$1" | python3 -c 'import sys,json; r=json.load(sys.stdin)[0]["results"]; print(list(r[0].values())[0] if r else "")'; }
+code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+loc()  { curl -s -o /dev/null -w '%{redirect_url}' "$@"; }
+mails() { grep -c '^\[dev mail\]' "$LOG"; }
+
+$W d1 migrations apply josiahkoplick-letters --local --persist-to "$PERSIST" >/dev/null 2>&1 || { echo "migrations failed"; exit 1; }
+$W dev --local --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE >"$LOG" 2>&1 &
+PID=$!
+trap 'kill $PID 2>/dev/null; pkill -P $PID 2>/dev/null; rm -rf "$WORK"' EXIT
+for i in $(seq 1 60); do curl -s -o /dev/null "$BASE/" && break; sleep 1; done
+
+# --- subscribe ---
+check "subscribe -> 303 check" "$(loc -X POST -d 'email=Reader1@Example.com&source=/writing/x/' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
+check "subscribe returns 303" "$(code -X POST -d 'email=reader1@example.com' $BASE/api/subscribe)" "303"
+check "row is pending, lowercased" "$(val "select status from subscribers where email='reader1@example.com'")" "pending"
+check "consent text stored" "$(val "select count(*) from subscribers where consent_text like 'One email from Josiah Koplick%'")" "1"
+check "source stored" "$(val "select source from subscribers where email='reader1@example.com'")" "/writing/x/"
+check "duplicate pending within cooldown sends no second mail" "$(mails)" "1"
+LINK="$(grep -o "http[^ ]*/api/confirm?token=[A-Za-z0-9_-]*" "$LOG" | tail -1)"
+[ -n "$LINK" ] && ok "confirm link printed in dev log" || bad "confirm link printed in dev log" "none found"
+check "token stored hashed (not in DB)" "$(val "select count(*) from subscribers where confirm_token_hash like '%${LINK##*=}%'")" "0"
+
+# --- confirm ---
+check "confirm -> confirmed" "$(loc "$LINK")" "$BASE/subscribe/?status=confirmed"
+check "row is confirmed" "$(val "select status from subscribers where email='reader1@example.com'")" "confirmed"
+check "confirmed_at recorded" "$(val "select confirmed_at is not null from subscribers where email='reader1@example.com'")" "1"
+
+# --- duplicate on confirmed ---
+BEFORE="$(mails)"
+check "duplicate confirmed subscribe -> 303 check" "$(loc -X POST -d 'email=reader1@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
+check "duplicate confirmed sends nothing" "$(mails)" "$BEFORE"
+
+# --- honeypot ---
+check "honeypot -> 303 check" "$(loc -X POST -d 'email=bot@example.com&website=http://spam.example.org' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
+check "honeypot stores nothing" "$(val "select count(*) from subscribers where email='bot@example.com'")" "0"
+check "honeypot sends nothing" "$(mails)" "$BEFORE"
+
+# --- bad email ---
+check "bad email -> invalid" "$(loc -X POST -d 'email=not-an-email' $BASE/api/subscribe)" "$BASE/subscribe/?status=invalid"
+check "empty body -> invalid" "$(loc -X POST -d '' $BASE/api/subscribe)" "$BASE/subscribe/?status=invalid"
+check "header-injection email -> invalid" "$(loc -X POST --data-urlencode $'email=a@example.com\nbcc:x@example.org' $BASE/api/subscribe)" "$BASE/subscribe/?status=invalid"
+check "bad email stores nothing" "$(val "select count(*) from subscribers")" "1"
+
+# --- JSON ---
+J="$(curl -s -X POST -H 'accept: application/json' -H 'content-type: application/json' -d '{"email":"reader2@example.com","source":"/"}' $BASE/api/subscribe)"
+check "JSON subscribe" "$J" '{"ok":true,"status":"check"}'
+check "JSON bad email -> 400" "$(code -X POST -H 'accept: application/json' -d 'email=zzz' $BASE/api/subscribe)" "400"
+
+# --- confirm: garbage and expired ---
+check "garbage token -> invalid" "$(loc "$BASE/api/confirm?token=garbage")" "$BASE/subscribe/?status=invalid"
+check "unknown valid-shape token -> invalid" "$(loc "$BASE/api/confirm?token=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")" "$BASE/subscribe/?status=invalid"
+check "no token -> invalid" "$(loc "$BASE/api/confirm")" "$BASE/subscribe/?status=invalid"
+LINK2="$(grep -o "http[^ ]*/api/confirm?token=[A-Za-z0-9_-]*" "$LOG" | tail -1)"
+q "update subscribers set confirm_expires_at = 1 where email='reader2@example.com'" >/dev/null
+check "expired token -> invalid" "$(loc "$LINK2")" "$BASE/subscribe/?status=invalid"
+check "expired token leaves row pending" "$(val "select status from subscribers where email='reader2@example.com'")" "pending"
+
+# --- resubscribe after pending expiry gets a new mail ---
+q "update subscribers set confirm_sent_at = 1 where email='reader2@example.com'" >/dev/null
+B2="$(mails)"
+curl -s -o /dev/null -X POST -d 'email=reader2@example.com' $BASE/api/subscribe
+check "re-subscribe of expired pending sends a new mail" "$(mails)" "$((B2+1))"
+
+# --- unsubscribe ---
+UT="$(val "select unsub_token from subscribers where email='reader1@example.com'")"
+check "GET unsubscribe -> leave page" "$(loc "$BASE/api/unsubscribe?t=$UT")" "$BASE/subscribe/?status=leave&t=$UT"
+check "GET unsubscribe does NOT unsubscribe" "$(val "select status from subscribers where email='reader1@example.com'")" "confirmed"
+check "POST unsubscribe -> left" "$(loc -X POST -d "t=$UT" $BASE/api/unsubscribe)" "$BASE/subscribe/?status=left"
+check "POST unsubscribe unsubscribes" "$(val "select status from subscribers where email='reader1@example.com'")" "unsubscribed"
+check "unsubscribed_at recorded" "$(val "select unsubscribed_at is not null from subscribers where email='reader1@example.com'")" "1"
+check "bad unsub token -> invalid" "$(loc -X POST -d 't=nope' $BASE/api/unsubscribe)" "$BASE/subscribe/?status=invalid"
+
+# --- one-click (RFC 8058) ---
+q "update subscribers set status='confirmed', unsubscribed_at=NULL where email='reader1@example.com'" >/dev/null
+check "one-click POST -> 200" "$(code -X POST -d 'List-Unsubscribe=One-Click' "$BASE/api/unsubscribe?t=$UT")" "200"
+check "one-click unsubscribes" "$(val "select status from subscribers where email='reader1@example.com'")" "unsubscribed"
+
+# --- resubscribe after unsubscribing ---
+B3="$(mails)"
+curl -s -o /dev/null -X POST -d 'email=reader1@example.com' $BASE/api/subscribe
+check "unsubscribed address can sign up again (pending, mail sent)" "$(val "select status from subscribers where email='reader1@example.com'")|$(( $(mails) - B3 ))" "pending|1"
+check "unsub token stable across resubscribe" "$(val "select unsub_token from subscribers where email='reader1@example.com'")" "$UT"
+
+# --- routing ---
+check "/api/essays gone -> 404" "$(code $BASE/api/essays)" "404"
+check "/api/essays body is JSON" "$(curl -s $BASE/api/essays | head -c 22)" '{"error":"not_found"}'
+check "unknown /api -> 404" "$(code $BASE/api/nope)" "404"
+check "GET /api/subscribe -> 405" "$(code $BASE/api/subscribe)" "405"
+check "POST /api/confirm -> 405" "$(code -X POST $BASE/api/confirm)" "405"
+
+# --- rate limit ---
+for i in $(seq 1 22); do R="$(code -X POST -H 'cf-connecting-ip: 203.0.113.9' -d "email=rate$i@example.com" $BASE/api/subscribe)"; done
+check "rate limit kicks in (last of 22 -> 303 to error)" "$(loc -X POST -H 'cf-connecting-ip: 203.0.113.9' -d 'email=rate99@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=error"
+check "no raw IP stored" "$(val "select count(*) from rate_limits where key like '%203.0.113.9%'")" "0"
+
+# --- site basics ---
+H="$(curl -s -D - -o /dev/null $BASE/)"
+echo "$H" | grep -qi "form-action 'self'" && ok "CSP has form-action 'self'" || bad "CSP form-action" "$H"
+echo "$H" | grep -qi "form-action 'none'" && bad "CSP no longer 'none'" "still none" || ok "CSP no longer form-action 'none'"
+for h in strict-transport-security x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
+  echo "$H" | grep -qi "^$h:" && ok "header $h on /" || bad "header $h on /" "missing"
+done
+check "www -> 301 to bare domain" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.localhost:8787' $BASE/ )" "301 http://localhost:8787/"
+echo "$(curl -s -D - -o /dev/null -H 'Host: www.localhost:8787' $BASE/)" | grep -qi "^content-security-policy" && ok "security headers on www redirect" || bad "security headers on www redirect" "missing"
+
+echo; echo "passed: $pass  failed: $fail"
+[ "$fail" -eq 0 ]

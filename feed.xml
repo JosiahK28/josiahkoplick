@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-AU">
+  <title>Josiah Koplick</title>
+  <subtitle>Essays on virtue and politics, and the software built beside them.</subtitle>
+  <link rel="self" type="application/atom+xml" href="https://josiahkoplick.com/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://josiahkoplick.com/writing/"/>
+  <id>https://josiahkoplick.com/</id>
+  <updated>2026-01-01T00:00:00Z</updated>
+  <author><name>Josiah Koplick</name><uri>https://josiahkoplick.com/</uri></author>
+</feed>

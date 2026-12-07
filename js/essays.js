@@ -1,5 +1,5 @@
-/* Latest essays, served by the Worker at /api/essays (newest Substack posts).
-   If it fails, the section stays hidden and the page is unchanged. */
+/* Latest essays, read from /writing/latest.json (built by tools/build.py).
+   If it is empty or fails, the section stays hidden and the page is unchanged. */
 (function () {
   var section = document.getElementById("latest");
   var list = document.getElementById("essays");
@@ -14,13 +14,17 @@
     return e;
   }
 
-  fetch("/api/essays", { headers: { accept: "application/json" } })
+  function safe(url) {
+    return typeof url === "string" && (/^\/(?!\/)/.test(url) || url.indexOf("https://josiahkoplick.com/") === 0);
+  }
+
+  fetch("/writing/latest.json", { headers: { accept: "application/json" } })
     .then(function (r) { return r.ok ? r.json() : { posts: [] }; })
     .then(function (data) {
       var posts = (data && data.posts) || [];
       if (!posts.length) return;
       posts.forEach(function (p, i) {
-        if (!/^https:\/\//.test(p.url)) return;
+        if (!safe(p.url)) return;
         var li = el("li");
         var a = el("a", "essay");
         a.href = p.url;

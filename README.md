@@ -10,12 +10,40 @@ custom domains on the Worker; `www` is redirected to the bare domain by `worker.
 
 Email forwarding, if wanted, is turned on inside Cloudflare Email Routing. The destination inbox stays there.
 
+## Writing
+
+Essays live on this site. Source is one markdown file per essay in `content/essays/` (empty until the first is added), with YAML frontmatter.
+`tools/build.py` turns them into plain HTML that is committed to the repo; nothing is built on the server.
+
+Frontmatter (only these fields are read; anything else, such as `note` or `status`, is ignored and never published):
+
+    ---
+    title: Required
+    subtitle: Optional
+    date: 2026-12-25        # required, YYYY-MM-DD
+    updated: 2027-01-03     # optional, shown as "Updated ..."
+    slug: optional-slug     # default: from the title
+    group: essay            # essay | creed | paper (default essay)
+    order: 1                # creed pillars only
+    precis: Optional short summary, or put a "## Precis" section at the top of the body
+    ---
+
+Obsidian `[[wikilinks]]` become plain text, `![[embeds]]` and `%% comments %%` are dropped, and a leading `# Title` that repeats the title is removed.
+
+To publish an essay: put the file in `content/essays/`, run `python3 tools/build.py`, check `git status`, commit the generated files
+(`writing/`, `feed.xml`, `sitemap.xml`, and the rest), then `npx wrangler deploy`. Deleting a source file and rebuilding removes its page.
+`python3 tools/build.py --content DIR --out DIR` builds somewhere else (for tests). Test essays are in `tools/fixtures/` and must never be built into the repo root.
+
+Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
+`writing/latest.json` (newest three, read by the home page), `feed.xml` (Atom), `sitemap.xml`, `about/` and `subscribe/`.
+If `content/creed.md` exists the build also makes `/creed/`: `## Pillar name` headings with the canonical text under each; pillar N links to the creed essay with `order: N`. Without that file there is no `/creed/` page and no link to it.
+Reading styles are in `css/read.css`; `js/read.js` is the copy-link button and `js/subscribe.js` shows the `?status=` messages.
+
 ## How it runs
 
 Cloudflare Workers with static assets (`wrangler.jsonc`). Files are served as-is. `worker.js` only answers
-paths that are not files. Right now that is one endpoint, `/api/essays`, which reads the Substack feed and
-returns the newest three posts, cached for an hour. `js/essays.js` fills the "Latest from the desk" section
-from it. If the feed fails, the section stays hidden. `.assetsignore` keeps the Worker, config and README
+paths that are not files. The email list endpoints are under `/api/`. `js/essays.js` fills the "Latest from the desk" section
+from `/writing/latest.json`. If it is empty or fails, the section stays hidden. `.assetsignore` keeps the Worker, config and README
 off the public site. `worker.js` also adds security headers (CSP, HSTS, nosniff, referrer and permissions policies; the CSP also allows Cloudflare Web Analytics)
 to every response; the CSP allows only this site's own scripts, styles, fonts and images, so any new
 external resource must be added there. Fonts are self-hosted in `fonts/` (latin subset), with no calls to Google.
