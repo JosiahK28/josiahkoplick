@@ -325,8 +325,11 @@ h1 .two {
 
 .molten {
   display: inline-block;
-  padding: 0 0.08em 0.22em 0; /* room for the italic y descender (clipped at 0.12em) */
-  margin-bottom: -0.1em;
+  /* The gradient is clipped to this box, so it must hold the italic overhangs: the y descender
+     (clipped at 0.12em bottom) and the top of a final k (clipped at 0.08em right). The negative
+     margins give the space back, so the layout does not move. */
+  padding: 0 0.22em 0.22em 0;
+  margin: 0 -0.14em -0.1em 0;
   background: linear-gradient(
     100deg,
     #7a4a1e 0%,
