@@ -489,8 +489,7 @@ def subscribe_page(base):
         '<p class="signup-note" data-neutral>Already signed up? Check your email for a confirmation link. '
         'To leave the list, use the unsubscribe link at the bottom of any email.</p>\n'
         '<noscript><p class="signup-note">JavaScript is off, so this page cannot show the result of your last step. '
-        'If you just signed up, check your email for the confirmation link. '
-        'To leave the list without JavaScript, reply to any email from Josiah and say so.</p></noscript>\n'
+        'If you just signed up, check your email for the confirmation link.</p></noscript>\n'
         '</main>')
     return shell(base, title="Subscribe — %s" % SITE_NAME,
                  desc="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.",

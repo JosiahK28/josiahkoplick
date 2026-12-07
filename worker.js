@@ -48,6 +48,9 @@ export default {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return secure(await api(request, env, url));
     }
+    if (url.pathname === "/subscribe/" && url.searchParams.get("status") === "leave") {
+      return secure(await leavePage(request, env, url));
+    }
     return secure(await env.ASSETS.fetch(request));
   },
 };
@@ -269,4 +272,16 @@ async function sendMail(env, { to, subject, text, html }) {
     return false;
   }
   return true;
+}
+
+/* /subscribe/?status=leave&t=...: fill in the unsubscribe form on the server, so it works
+   without JavaScript. Nothing changes until the reader presses the button (POST). */
+async function leavePage(request, env, url) {
+  const res = await env.ASSETS.fetch(request);
+  const t = url.searchParams.get("t") || "";
+  if (!res.ok || !/^[A-Za-z0-9_-]{16,128}$/.test(t)) return res;
+  return new HTMLRewriter()
+    .on("form[data-leave]", { element(el) { el.removeAttribute("hidden"); } })
+    .on('form[data-leave] input[name="t"]', { element(el) { el.setAttribute("value", t); } })
+    .transform(res);
 }
