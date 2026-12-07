@@ -443,6 +443,19 @@ ABOUT_LINKS = [
 ]
 
 
+# About page body. Josiah's approved text (2026-12-07). Edit here, then rebuild.
+ABOUT_PARAS = [
+    "I write from Brisbane on virtue, faith and politics.",
+    "The ground is Christian natural law. The position is my own: the Hybrid Right. It belongs to no party.",
+    "Most of what I write comes back to one question: how a man governs himself when the world around him will not. "
+    "My answer is the Chimera Creed, seven pillars, from the Sovereignty of Christ to the Vocation of Renewal.",
+    "I write essays to test it, and papers when the essays need evidence.",
+    "Beside the writing, I build software: Daybook, an Android app for sleep, spending and habits, and the tools I write with.",
+    "Everything here is argued, not announced. If I am wrong, tell me on X.",
+]
+ABOUT_HTML = "\n".join("<p>%s</p>" % E(p) for p in ABOUT_PARAS)
+
+
 def about_page(base):
     lis = "\n".join('<li><a href="%s">%s<span class="where">%s</span></a></li>' % (E(h, quote=True), E(n), E(w))
                     for n, h, w in ABOUT_LINKS)
@@ -450,7 +463,8 @@ def about_page(base):
         '<main class="read-wrap about" id="main">\n<header>\n<p class="kicker">About</p>\n'
         '<h1 class="hero"><span class="line one">Josiah</span> <span class="line two"><span class="molten">Koplick</span></span></h1>\n'
         '<p class="lede">%s</p>\n</header>\n<div class="head-rule" role="presentation"></div>\n'
-        '<p>Brisbane.</p>\n<ol class="links" aria-label="Elsewhere">\n%s\n</ol>\n</main>' % (E(TAGLINE), lis))
+        '<div class="prose">\n%s\n</div>\n'
+        '<ol class="links" aria-label="Elsewhere">\n%s\n</ol>\n</main>' % (E(TAGLINE), ABOUT_HTML, lis))
     ld = {
         "@context": "https://schema.org", "@type": "Person", "name": "Josiah Koplick",
         "url": "https://josiahkoplick.com/", "description": TAGLINE,
@@ -458,8 +472,7 @@ def about_page(base):
         "sameAs": [h for n, h, w in ABOUT_LINKS if h.startswith("https://")],
     }
     return shell(base, title="About — %s" % SITE_NAME, desc=TAGLINE, path="/about/", main=main, ld=ld,
-                 scripts=(YEAR_JS,),
-                 draft_comment="<!-- DRAFT: Josiah to write the about text -->\n")
+                 scripts=(YEAR_JS,))
 
 
 def subscribe_page(base):
