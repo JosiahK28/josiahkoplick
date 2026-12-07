@@ -27,6 +27,7 @@ DB = "josiahkoplick-letters"
 BATCH = 100
 DEFAULT_FROM = "Josiah Koplick <letters@josiahkoplick.com>"
 SITE = os.environ.get("SITE_URL", "https://josiahkoplick.com").rstrip("/")
+REPLY_TO = "letters@josiahkoplick.com"  # the Spam Act contact line in every email; replies reach Josiah through Email Routing
 API = os.environ.get("RESEND_API_URL", "https://api.resend.com").rstrip("/")
 
 
@@ -79,8 +80,9 @@ def load_essay(slug, index_path):
 
 def build(essay, unsub_url):
     v = {
-        "title": essay.get("title", ""),
-        "subtitle": essay.get("subtitle", ""),
+        # One line each: a stray line break must never reach the Subject.
+        "title": " ".join(str(essay.get("title", "")).split()),
+        "subtitle": " ".join(str(essay.get("subtitle", "")).split()),
         "excerpt": essay.get("excerpt", ""),
         "url": essay.get("url", ""),
         "site_url": SITE,
@@ -102,6 +104,7 @@ def message(essay, to, token, sender, subject_prefix=""):
     return {
         "from": sender,
         "to": [to],
+        "reply_to": REPLY_TO,
         "subject": subject_prefix + subject,
         "text": txt,
         "html": htm,

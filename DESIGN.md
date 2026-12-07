@@ -69,7 +69,7 @@ Gold is never a large flat background. If something needs to be filled, fill it 
 | Door heat on hover | `rgba(224, 102, 47, 0.2)` (ember) |
 | Card base | `rgba(23, 19, 14, 0.7)` |
 | Hovered border | `rgba(184, 137, 74, 0.6)` (gold) |
-| Footer text | `rgba(195, 181, 150, 0.55)` (parchment-soft) |
+| Footer text | `rgba(195, 181, 150, 0.72)` (parchment-soft; 0.55 was 3.5:1, below AA) |
 | Molten text glow | `drop-shadow(0 0 28px rgba(224, 102, 47, 0.28))` |
 
 ---
@@ -138,7 +138,7 @@ Self-hosted from `/fonts/` (latin subset woff2, declared in `css/style.css`).
 | Section label | JetBrains Mono UPPERCASE | 0.7rem | 400 | n/a | 0.24em | gold-bright, followed by a full-width fading rule |
 | Small meta (dates, status) | JetBrains Mono UPPERCASE | 0.7rem | 400 | n/a | 0.12–0.2em | gold / gold-bright |
 | Button / link label | JetBrains Mono | 0.72rem | 400 | n/a | 0.06–0.08em | gold → gold-bright, with "→" |
-| Footer | JetBrains Mono UPPERCASE | 0.66rem | 400 | n/a | 0.18em | parchment-soft @ 55% |
+| Footer | JetBrains Mono UPPERCASE | 0.66rem | 400 | n/a | 0.18em | parchment-soft @ 72% |
 
 ### Type rules
 - Big headings: tight (negative tracking, line height ≈ 0.9). Labels: loose (0.12–0.24em). Never the reverse.

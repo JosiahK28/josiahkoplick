@@ -5,6 +5,7 @@
      POST /api/subscribe     form or JSON {email, website (honeypot), source}
      GET  /api/confirm       ?token=...  confirms the address
      GET  /api/unsubscribe   ?t=...      only redirects to the "leave" page; never unsubscribes
+     GET  /subscribe/?status=...         the status message filled in on the server (works without JS)
      POST /api/unsubscribe   t=...       unsubscribes (also RFC 8058 one-click, token in the query)
    Every response also gets the security headers below. */
 
@@ -48,8 +49,8 @@ export default {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return secure(await api(request, env, url));
     }
-    if (url.pathname === "/subscribe/" && url.searchParams.get("status") === "leave") {
-      return secure(await leavePage(request, env, url));
+    if (url.pathname === "/subscribe/" && url.searchParams.has("status")) {
+      return secure(await statusPage(request, env, url));
     }
     return secure(await env.ASSETS.fetch(request));
   },
@@ -66,7 +67,7 @@ async function api(request, env, url) {
   const route = routes[url.pathname];
   if (!route) return json({ error: "not_found" }, 404);
   let method = request.method;
-  if (method === "HEAD" && route.GET) method = "GET";
+  if (method === "HEAD" && route.GET) method = "GET"; // handlers must not change data on HEAD (see confirm)
   const handler = route[method];
   if (!handler) return json({ error: "method_not_allowed" }, 405, { allow: Object.keys(route).join(", ") });
   try {
@@ -81,6 +82,10 @@ async function subscribe(request, env, url) {
   const asJson = wantsJson(request);
   const done = (status, code = 200, extra = {}) =>
     asJson ? json({ ok: status === "check", status, ...extra }, code) : redirect(env, `/subscribe/?status=${status}`);
+
+  // Only the site's own forms may sign someone up (browsers always send Sec-Fetch-Site; scripts and curl do not).
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return done("error", 403);
 
   const body = await readBody(request);
   if (body === null) return done("error", 400);
@@ -133,13 +138,16 @@ async function subscribe(request, env, url) {
 async function confirm(request, env, url) {
   const token = url.searchParams.get("token") || "";
   if (!/^[A-Za-z0-9_-]{20,128}$/.test(token)) return redirect(env, "/subscribe/?status=invalid");
+  if (request.method === "HEAD") return redirect(env, "/subscribe/?status=confirmed");
   const hash = await sha256Hex(token);
   const now = Math.floor(Date.now() / 1000);
   const row = await env.DB.prepare("SELECT id, status, confirm_expires_at FROM subscribers WHERE confirm_token_hash = ?").bind(hash).first();
   if (!row || !row.confirm_expires_at || row.confirm_expires_at < now) return redirect(env, "/subscribe/?status=invalid");
   if (row.status !== "confirmed") {
     await env.DB.prepare(
-      "UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, unsubscribed_at = NULL, confirm_token_hash = NULL, confirm_expires_at = NULL WHERE id = ?"
+      // The token stays valid until it expires: mail scanners open links first, and the reader's own click
+      // must still land on "confirmed". Unsubscribing clears it, so an old link cannot re-confirm.
+      "UPDATE subscribers SET status = 'confirmed', confirmed_at = ?, unsubscribed_at = NULL WHERE id = ?"
     ).bind(now, row.id).run();
   }
   return redirect(env, "/subscribe/?status=confirmed");
@@ -212,7 +220,7 @@ function cleanEmail(v) {
 }
 
 function cleanSource(v) {
-  return typeof v === "string" && /^\/[A-Za-z0-9\/_\-.]{0,199}$/.test(v) ? v : "";
+  return typeof v === "string" && /^\/(?!\/)[A-Za-z0-9\/_\-.]{0,199}$/.test(v) ? v : "";
 }
 
 function validUnsubToken(t) {
@@ -237,6 +245,7 @@ async function sha256Hex(s) {
 
 async function underRateLimit(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!env.IP_SALT) console.warn("IP_SALT is not set: rate-limit keys use a public default salt (EMAIL.md step 5)");
   const key = (await sha256Hex(`${env.IP_SALT || "josiahkoplick-letters"}|${ip}`)).slice(0, 32);
   const hour = Math.floor(Date.now() / 3600000);
   const row = await env.DB.prepare(
@@ -274,14 +283,39 @@ async function sendMail(env, { to, subject, text, html }) {
   return true;
 }
 
-/* /subscribe/?status=leave&t=...: fill in the unsubscribe form on the server, so it works
-   without JavaScript. Nothing changes until the reader presses the button (POST). */
-async function leavePage(request, env, url) {
+/* /subscribe/?status=...: show the matching message (and, for status=leave, the unsubscribe form with its
+   token) on the server, so the page works without JavaScript. js/subscribe.js does the same in the browser.
+   Nothing changes until the reader presses a button (POST). */
+const STATUSES = ["check", "confirmed", "invalid", "left", "error"];
+
+async function statusPage(request, env, url) {
   const res = await env.ASSETS.fetch(request);
-  const t = url.searchParams.get("t") || "";
-  if (!res.ok || !/^[A-Za-z0-9_-]{16,128}$/.test(t)) return res;
-  return new HTMLRewriter()
-    .on("form[data-leave]", { element(el) { el.removeAttribute("hidden"); } })
-    .on('form[data-leave] input[name="t"]', { element(el) { el.setAttribute("value", t); } })
-    .transform(res);
+  if (!res.ok) return res;
+  const status = url.searchParams.get("status") || "";
+  const unhide = { element(el) { el.removeAttribute("hidden"); } };
+  const hide = { element(el) { el.setAttribute("hidden", ""); } };
+  const drop = { element(el) { el.remove(); } };
+  if (status === "leave") {
+    const t = url.searchParams.get("t") || "";
+    if (!validUnsubToken(t)) return res;
+    const out = new HTMLRewriter()
+      .on("form[data-leave]", unhide)
+      .on('form[data-leave] input[name="t"]', { element(el) { el.setAttribute("value", t); } })
+      .on("[data-signup]", hide)
+      .on("[data-neutral]", hide)
+      .on("noscript", drop)
+      .transform(res);
+    // The page carries the reader's unsubscribe token: never cache it anywhere.
+    const r = new Response(out.body, out);
+    r.headers.set("cache-control", "private, no-store");
+    return r;
+  }
+  if (!STATUSES.includes(status)) return res;
+  const rw = new HTMLRewriter()
+    .on(`[data-status="${status}"]`, unhide)
+    .on("[data-neutral]", hide)
+    .on("noscript", drop);
+  // Once confirmed or unsubscribed there is nothing left to fill in.
+  if (status === "confirmed" || status === "left") rw.on("[data-signup]", hide);
+  return rw.transform(res);
 }

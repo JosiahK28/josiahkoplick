@@ -13,7 +13,6 @@
     var text = format.format(now);
     clock.textContent = text;
     clock.dateTime = now.toISOString();
-    clock.setAttribute("aria-label", "Local time " + text);
   }
 
   tick();

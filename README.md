@@ -28,11 +28,17 @@ Frontmatter (only these fields are read; anything else, such as `note` or `statu
     precis: Optional short summary, or put a "## Precis" section at the top of the body
     ---
 
-Obsidian `[[wikilinks]]` become plain text, `![[embeds]]` and `%% comments %%` are dropped, and a leading `# Title` that repeats the title is removed.
+Obsidian `[[wikilinks]]` become plain text, `![[embeds]]` and `%% comments %%` are dropped, `> [!note] Title` callouts become a quote
+with a bold title, a `## Related Notes` section is dropped (it names private vault notes), and a leading `# Title` that repeats
+the title is removed (also when a `---` rule sits above it). If the body uses `#` headings (Parts), every body heading moves down
+one level so the page keeps a single `<h1>`. Without a `precis`, the description is the first paragraph of 12 words or more.
+Everything in `content/essays/` is published: the build ignores `status: draft`.
 
 To publish an essay: put the file in `content/essays/`, run `python3 tools/build.py`, check `git status`, commit the generated files
 (`writing/`, `feed.xml`, `sitemap.xml`, and the rest), then `npx wrangler deploy`. Deleting a source file and rebuilding removes its page.
-`python3 tools/build.py --content DIR --out DIR` builds somewhere else (for tests). Test essays are in `tools/fixtures/` and must never be built into the repo root.
+`python3 tools/build.py --content DIR --out DIR` builds somewhere else (for tests). `--content` is the essays folder itself;
+`creed.md` is read from its parent. Test build: `python3 tools/build.py --content tools/fixtures/essays --out /tmp/site-test`.
+Test essays are in `tools/fixtures/` and must never be built into the repo root.
 
 Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
 `writing/latest.json` (newest three, read by the home page), `feed.xml` (Atom), `sitemap.xml`, `about/` and `subscribe/`.

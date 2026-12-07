@@ -32,8 +32,8 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "6"
-CSS_READ_V = "2"
+CSS_STYLE_V = "7"
+CSS_READ_V = "3"
 JS_READ_V = "2"
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
@@ -104,7 +104,7 @@ def split_frontmatter(raw, path):
         fail("%s: no YAML frontmatter" % path)
     try:
         meta = yaml.safe_load(m.group(1)) or {}
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError) as exc:
         fail("%s: bad frontmatter: %s" % (path, exc))
     if not isinstance(meta, dict):
         fail("%s: frontmatter is not a mapping" % path)
@@ -122,7 +122,15 @@ def clean_obsidian(text):
         target, _, heading = inner.partition("#")
         return (target or heading).strip()
 
-    return re.sub(r"\[\[([^\]\n]*)\]\]", link, text)
+    text = re.sub(r"\[\[([^\]\n]*)\]\]", link, text)
+
+    # Obsidian callouts: "> [!info] Title" becomes a bold title line, and a blank
+    # quote line is added so a list directly underneath still renders as a list.
+    def callout(m):
+        title = m.group(2).strip()
+        return m.group(1) + ("**%s**" % title if title else "") + "\n>"
+
+    return re.sub(r"^(>[ \t]*)\[![\w-]+\][+-]?[ \t]*(.*)$", callout, text, flags=re.M)
 
 
 def new_md():
@@ -135,9 +143,21 @@ def new_md():
     )
 
 
+def label_footnotes(h):
+    """Give screen readers context: "Note 52" instead of a bare "52", and a heading over the notes."""
+    h = re.sub(r'<a class="footnote-ref" href="#fn:([^"]+)">([^<]+)</a>',
+               r'<a class="footnote-ref" href="#fn:\1" aria-label="Note \2">\2</a>', h)
+    h = h.replace('<div class="footnote">', '<div class="footnote" role="doc-endnotes" aria-labelledby="notes-h">\n'
+                  '<h2 class="sr-only" id="notes-h">Notes</h2>', 1)
+    return re.sub(r'(<a class="footnote-backref" href="[^"]+")', r'\1 aria-label="Back to the text"', h)
+
+
 def wrap_tables(h):
-    h = re.sub(r"<table>", '<div class="table-wrap" tabindex="0" role="region" aria-label="Table, scrolls sideways">\n<table>', h)
-    return h.replace("</table>", "</table>\n</div>")
+    n = iter(range(1, 1000))
+    h = re.sub(r"<table>", lambda m: '<div class="table-wrap" tabindex="0" role="region" aria-label="Table %d, scrolls sideways">\n<table>' % next(n), h)
+    h = h.replace("</table>", "</table>\n</div>")
+    # Column alignment as classes: the site CSP (style-src 'self') blocks inline styles.
+    return re.sub(r' style="text-align: (left|center|right);"', r' class="al-\1"', h)
 
 
 def load_essay(path):
@@ -156,7 +176,7 @@ def load_essay(path):
     group = str(meta.get("group") or "essay").strip()
     if group not in GROUP_KICKER:
         fail("%s: group must be essay, creed or paper (got %r)" % (path, group))
-    slug = slugify(str(meta.get("slug") or title))
+    slug = slugify(str(meta.get("slug") or title))[:80].strip("-")
     if not slug:
         fail("%s: cannot make a slug" % path)
     try:
@@ -166,6 +186,13 @@ def load_essay(path):
     precis_src = str(meta.get("precis") or "").strip()
 
     body = clean_obsidian(body).strip("\n")
+
+    # A leading horizontal rule (Obsidian habit) would hide the H1 from the check below.
+    body = re.sub(r"\A\s*(?:-{3,}|\*{3,}|_{3,})[ \t]*\n+", "", body + "\n").strip("\n")
+
+    # A vault "Related Notes" section names private notes. It never publishes.
+    body = re.sub(r"^#{1,6}[ \t]+Related Notes[ \t]*\n.*?(?=^#{1,2}[ \t]|\Z)", "", body + "\n",
+                  flags=re.S | re.M | re.I).strip("\n")
 
     # Drop a leading H1 that repeats the title.
     m = re.match(r"\s*#[ \t]+(.+?)[ \t]*#*[ \t]*\n", body + "\n")
@@ -183,8 +210,13 @@ def load_essay(path):
     md = new_md()
     body_html = md.convert(body)
     toc_tokens = md.toc_tokens
-    body_html = wrap_tables(body_html)
+    body_html = label_footnotes(wrap_tables(body_html))
     h2s = [(t["id"], t["name"]) for t in toc_tokens if t["level"] == 2]
+    # The page title is the only <h1>. A body that uses "#" headings (Parts) moves every heading down one
+    # level; the contents list keeps listing the body's "##" sections, which are now <h3>.
+    if re.search(r"<h1[ >]", body_html):
+        body_html = re.sub(r"<(/?)h([1-5])([ >])", lambda m: "<%sh%d%s" % (m.group(1), int(m.group(2)) + 1, m.group(3)), body_html)
+        h2s = [(i, plain(n)) for i, n in re.findall(r'<h3 id="([^"]+)">(.*?)</h3>', body_html, re.S)]
 
     precis_html = new_md().convert(precis_src) if precis_src else ""
 
@@ -194,8 +226,9 @@ def load_essay(path):
     if precis_src:
         excerpt = plain(precis_html)
     else:
-        pm = re.search(r"<p>(.*?)</p>", body_html, re.S)
-        excerpt = plain(pm.group(1)) if pm else ""
+        # First real paragraph: skip short lines such as a byline or a pillar's numbered name.
+        paras = [plain(x) for x in re.findall(r"<p>(.*?)</p>", body_html, re.S)]
+        excerpt = next((x for x in paras if len(x.split()) >= 12), paras[0] if paras else "")
     excerpt = truncate(excerpt)
 
     return {
@@ -268,11 +301,11 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 </div>
 
 <div class="stage">
-  <div class="topbar">
+  <header class="topbar">
     <a href="/">&larr; {site}</a>
     <span class="rule" aria-hidden="true"></span>
     <a href="{trh}">{tr}</a>
-  </div>
+  </header>
 
 {main}
 
@@ -320,7 +353,11 @@ def essay_page(base, e, prev_e, next_e):
 
     if e["words"] > TOC_WORDS and len(e["h2s"]) >= 2:
         lis = "".join('<li><a href="#%s">%s</a></li>' % (E(i, quote=True), E(n)) for i, n in e["h2s"])
-        pieces.append('<nav class="toc" aria-label="Contents">\n<p class="label">Contents</p>\n<ol>%s</ol>\n</nav>' % lis)
+        # When most headings carry their own number ("IV. The Spectrum", "2. Method"), add no second numeral.
+        own = sum(1 for _, n in e["h2s"] if re.match(r"(?:[IVXLC]+|\d+)[.):]\s", n))
+        numbered = own * 3 >= len(e["h2s"]) * 2
+        pieces.append('<nav class="toc%s" aria-label="Contents">\n<p class="label">Contents</p>\n<ol>%s</ol>\n</nav>'
+                      % (" numbered" if numbered else "", lis))
 
     pieces.append('<div class="prose" id="essay-body">\n%s\n</div>\n</article>' % e["body_html"])
 

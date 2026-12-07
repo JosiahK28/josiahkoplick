@@ -102,6 +102,31 @@ curl -s -o /dev/null -X POST -d 'email=reader1@example.com' $BASE/api/subscribe
 check "unsubscribed address can sign up again (pending, mail sent)" "$(val "select status from subscribers where email='reader1@example.com'")|$(( $(mails) - B3 ))" "pending|1"
 check "unsub token stable across resubscribe" "$(val "select unsub_token from subscribers where email='reader1@example.com'")" "$UT"
 
+# --- confirm survives mail scanners (added 2026-12-07 review) ---
+IP3="-H cf-connecting-ip:198.51.100.7"
+curl -s -o /dev/null -X POST $IP3 -d 'email=reader3@example.com' $BASE/api/subscribe
+LINK3="$(grep -o "http[^ ]*/api/confirm?token=[A-Za-z0-9_-]*" "$LOG" | tail -1)"
+curl -s -o /dev/null -I "$LINK3"
+check "HEAD on confirm link changes nothing" "$(val "select status from subscribers where email='reader3@example.com'")" "pending"
+check "scanner GET confirms" "$(loc "$LINK3")" "$BASE/subscribe/?status=confirmed"
+check "reader's own later click still says confirmed" "$(loc "$LINK3")" "$BASE/subscribe/?status=confirmed"
+check "old confirm link after unsubscribing -> invalid" "$(loc "$LINK")" "$BASE/subscribe/?status=invalid"
+
+# --- cross-site signups refused ---
+B4="$(mails)"
+check "cross-site form POST -> error" "$(loc -X POST $IP3 -H 'sec-fetch-site: cross-site' -d 'email=victim@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=error"
+check "cross-site stores and sends nothing" "$(val "select count(*) from subscribers where email='victim@example.com'")|$(( $(mails) - B4 ))" "0|0"
+check "same-origin form POST works" "$(loc -X POST $IP3 -H 'sec-fetch-site: same-origin' -d 'email=reader4@example.com&source=//evil.example/x' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
+check "source starting // is dropped" "$(val "select source from subscribers where email='reader4@example.com'")" ""
+
+# --- status pages work without JS ---
+CHK="$(curl -s "$BASE/subscribe/?status=check")"
+check "no-JS status=check message shown" "$(printf '%s' "$CHK" | grep -c 'data-status="check" role="status">')" "1"
+check "no-JS status page drops the noscript note" "$(printf '%s' "$CHK" | grep -c '<noscript>')" "0"
+check "no-JS status=confirmed hides the signup form" "$(curl -s "$BASE/subscribe/?status=confirmed" | grep -c 'data-signup hidden')" "1"
+check "unknown status leaves the page as built" "$(curl -s "$BASE/subscribe/?status=zzz" | grep -c 'role="status" hidden')" "5"
+check "leave page is never cached" "$(curl -s -D - -o /dev/null "$BASE/subscribe/?status=leave&t=$UT" | grep -ci '^cache-control: private, no-store')" "1"
+
 # --- routing ---
 check "/api/essays gone -> 404" "$(code $BASE/api/essays)" "404"
 check "/api/essays body is JSON" "$(curl -s $BASE/api/essays | head -c 22)" '{"error":"not_found"}'
