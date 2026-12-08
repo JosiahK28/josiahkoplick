@@ -11,6 +11,124 @@
 
 .read .topbar a:hover { color: var(--gold-white); }
 
+/* ---------- Top bar: stays reachable on long pages ----------
+   Sticky, so "back" is never more than a short scroll up away. Without JavaScript it simply stays put.
+   With it (js/nav.js), the bar slides away while the reader scrolls down and returns on any scroll up.
+   On essays, the line in the middle fills with gold as the reader moves through the text. */
+
+.read .frame { z-index: 4; } /* the hairline frame draws over the bar and the text, as a frame should */
+
+.read .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: -0.9rem;
+  padding: 0.9rem 0;
+  transition: transform 320ms var(--ease, ease), opacity 320ms ease;
+}
+
+/* The band behind the bar spans the whole window and only shows once the page has moved under it. */
+.read .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Full-bleed by shadow, not by size: a wider box would make phones scroll sideways. */
+  background: var(--ink);
+  box-shadow: 0 0 0 100vmax var(--ink), 0 1px 0 100vmax var(--iron);
+  clip-path: inset(0 -100vmax -1px);
+  opacity: 1;
+  transition: opacity 240ms ease;
+}
+
+.js .read .topbar::before { opacity: 0; }
+.js .read .topbar.stuck::before { opacity: 1; }
+
+.read .topbar.away:not(:focus-within) {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+
+.read .topbar a {
+  display: inline-block;
+  padding: 0.45rem 0; /* a finger-sized target without changing the look */
+}
+
+.read .topbar .back { white-space: nowrap; }
+
+.site-nav {
+  display: flex;
+  gap: 1.4rem;
+  white-space: nowrap;
+}
+
+.read .site-nav a[aria-current="page"],
+.foot-nav a[aria-current="page"] {
+  color: var(--gold-white);
+  text-decoration: none;
+  cursor: default;
+}
+
+.read .topbar .rule { position: relative; overflow: hidden; }
+
+.rule-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright) 80%, var(--gold-white));
+  transform: scaleX(var(--read, 0));
+  transform-origin: left center;
+}
+
+/* Jump targets (contents, footnotes, "back to the text") land clear of the bar. */
+.read .prose h2,
+.read .prose h3,
+.read .prose h4,
+.read .prose :target,
+.read #essay-body { scroll-margin-top: 4.5rem; }
+
+/* ---------- Footer links ---------- */
+
+.foot-nav {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.read .foot-nav a,
+.foot-nav a {
+  display: inline-block;
+  padding: 0.45rem 0;
+  color: var(--parchment-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.foot-nav a:hover { color: var(--gold-white); }
+
+/* ---------- Leaving an essay ---------- */
+
+.endnav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 66ch;
+  margin-top: 2.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--iron);
+}
+
+.endnav a {
+  padding: 0.5rem 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  text-decoration: none;
+  transition: color 300ms ease;
+}
+
+.endnav a:hover { color: var(--gold-white); }
+
 /* Footer links: full parchment-soft so "Feed" stays readable at small size. */
 .read .foot a { color: var(--parchment-soft); text-decoration: underline; text-underline-offset: 0.2em; }
 .read .foot a:hover { color: var(--gold-white); }
@@ -503,6 +621,7 @@
   letter-spacing: 0.14em;
   text-decoration: none;
   text-transform: uppercase;
+  line-height: 1.4;
   cursor: pointer;
   transition: color 300ms ease, border-color 300ms ease;
 }
@@ -732,6 +851,10 @@
   .pager { grid-template-columns: 1fr; }
 
   .pager .next { grid-column: 1; text-align: left; }
+
+  .read .topbar { gap: 0.8rem; }
+
+  .site-nav { gap: 1rem; }
 }
 
 /* ---------- Print ---------- */
@@ -750,6 +873,7 @@
   .read .skip,
   .endmatter,
   .pager,
+  .endnav,
   .precis-jump,
   .toc { display: none !important; }
 

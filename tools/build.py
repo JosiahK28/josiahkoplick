@@ -33,12 +33,15 @@ WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
 CSS_STYLE_V = "8"
-CSS_READ_V = "3"
+CSS_READ_V = "4"
 JS_READ_V = "2"
+JS_NAV_V = "1"
+NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
 
 GROUPS = (("essay", "Essays"), ("creed", "The Chimera Creed"), ("paper", "Papers"))
+PAGER_LABEL = {"essay": "More essays", "creed": "More of the Chimera Creed", "paper": "More papers"}
 GROUP_KICKER = {"essay": "Essay", "creed": "The Chimera Creed", "paper": "Paper"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
@@ -190,6 +193,9 @@ def load_essay(path):
     # A leading horizontal rule (Obsidian habit) would hide the H1 from the check below.
     body = re.sub(r"\A\s*(?:-{3,}|\*{3,}|_{3,})[ \t]*\n+", "", body + "\n").strip("\n")
 
+    # Nor does a closing rule: the page draws its own line under the essay.
+    body = re.sub(r"\n+(?:-{3,}|\*{3,}|_{3,})[ \t]*\Z", "", body.rstrip()).strip("\n")
+
     # A vault "Related Notes" section names private notes. It never publishes.
     body = re.sub(r"^#{1,6}[ \t]+Related Notes[ \t]*\n.*?(?=^#{1,2}[ \t]|\Z)", "", body + "\n",
                   flags=re.S | re.M | re.I).strip("\n")
@@ -254,15 +260,24 @@ def signup_form(uid, source):
 
 
 def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
-          ld=None, scripts=(), skip_target="main", body_class="read", topbar_right="Writing",
-          topbar_right_href="/writing/", draft_comment=""):
+          ld=None, scripts=(), skip_target="main", body_class="read", current="",
+          back=("/", SITE_NAME), progress=False, draft_comment=""):
     url = base + path
     og_desc = E(desc, quote=True)
     t = E(title, quote=True)
     ld_html = ""
     if ld:
         ld_html = '<script type="application/ld+json">\n%s\n</script>\n' % json_ld(ld)
-    js = "".join('<script src="%s"></script>\n' % s for s in scripts)
+    js = "".join('<script src="%s"></script>\n' % s for s in tuple(scripts) + (NAV_JS,))
+    # Site links for the top bar and the footer. The current page is marked, not linked away from.
+    def links(items):
+        return "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if h == current else "", E(n))
+                       for h, n in items)
+    nav_items = (("/writing/", "Writing"), ("/about/", "About"))
+    if back[0] != "/":
+        nav_items = (("/", "Home"), ("/about/", "About"))
+    rule = ('<span class="rule" aria-hidden="true"><span class="rule-fill"></span></span>' if progress
+            else '<span class="rule" aria-hidden="true"></span>')
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
     return """<!DOCTYPE html>
 <html lang="en-AU">
@@ -302,9 +317,9 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 
 <div class="stage">
   <header class="topbar">
-    <a href="/">&larr; {site}</a>
-    <span class="rule" aria-hidden="true"></span>
-    <a href="{trh}">{tr}</a>
+    <a class="back" href="{bh}">&larr; {bt}</a>
+    {rule}
+    <nav class="site-nav" aria-label="Site">{nav}</nav>
   </header>
 
 {main}
@@ -312,7 +327,7 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
   <footer class="foot">
     <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
     <span class="foot-mark" aria-hidden="true">&#10022;</span>
-    <span><a href="/feed.xml">Feed</a></span>
+    <nav class="foot-nav" aria-label="Footer">{fnav}</nav>
   </footer>
 </div>
 
@@ -320,7 +335,8 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 </html>
 """.format(t=t, desc=og_desc, robots=robots, url=url, og_type=og_type, site=SITE_NAME, base=base,
            sv=CSS_STYLE_V, rv=CSS_READ_V, ld=ld_html, bc=body_class, draft=draft_comment, skip=skip_target,
-           main=main, js=js, tr=E(topbar_right), trh=topbar_right_href)
+           main=main, js=js, bh=back[0], bt=E(back[1]), rule=rule, nav=links(nav_items),
+           fnav=links((("/writing/", "Writing"), ("/about/", "About"), ("/feed.xml", "Feed"))))
 
 
 def meta_list(e):
@@ -377,7 +393,7 @@ def essay_page(base, e, prev_e, next_e):
         '</div>\n</section>' % (E(url, quote=True), E(share, quote=True)))
 
     if prev_e or next_e:
-        p = ['<nav class="pager" aria-label="More writing">']
+        p = ['<nav class="pager" aria-label="%s">' % PAGER_LABEL[e["group"]]]
         if prev_e:
             p.append('<a class="prev" href="/writing/%s/" rel="prev"><span class="dir">&larr; Previous</span><span class="t">%s</span></a>'
                      % (prev_e["slug"], E(prev_e["title"])))
@@ -386,6 +402,8 @@ def essay_page(base, e, prev_e, next_e):
                      % (next_e["slug"], E(next_e["title"])))
         p.append("</nav>")
         pieces.append("\n".join(p))
+    pieces.append('<nav class="endnav" aria-label="Leave this essay">\n'
+                  '<a href="/writing/">&larr; All writing</a>\n<a href="#top">Back to top &uarr;</a>\n</nav>')
     pieces.append("</main>")
 
     ld = {
@@ -396,7 +414,8 @@ def essay_page(base, e, prev_e, next_e):
         "author": {"@type": "Person", "name": "Josiah Koplick", "url": "https://josiahkoplick.com/"},
     }
     return shell(base, title="%s — %s" % (e["title"], SITE_NAME), desc=e["excerpt"] or TAGLINE,
-                 path=path, main="\n".join(pieces), og_type="article", ld=ld, scripts=(YEAR_JS, "/js/read.js?v=" + JS_READ_V))
+                 path=path, main="\n".join(pieces), og_type="article", ld=ld, scripts=(YEAR_JS, "/js/read.js?v=" + JS_READ_V),
+                 back=("/writing/", "All writing"), progress=True)
 
 
 def entry_li(e):
@@ -438,7 +457,7 @@ def archive_page(base, essays, has_creed):
         main = "\n".join(parts)
     return shell(base, title="Writing — %s" % SITE_NAME,
                  desc="Essays by Josiah Koplick. " + TAGLINE, path="/writing/", main=main,
-                 scripts=(YEAR_JS,), topbar_right="Writing")
+                 scripts=(YEAR_JS,), current="/writing/")
 
 
 def creed_page(base, creed, essays):
@@ -509,7 +528,7 @@ def about_page(base):
         "sameAs": [h for n, h, w in ABOUT_LINKS if h.startswith("https://")],
     }
     return shell(base, title="About — %s" % SITE_NAME, desc=TAGLINE, path="/about/", main=main, ld=ld,
-                 scripts=(YEAR_JS,))
+                 scripts=(YEAR_JS,), current="/about/")
 
 
 def subscribe_page(base):
@@ -627,12 +646,16 @@ def main():
     creed_src = content.parent / "creed.md"
     has_creed = creed_src.is_file()
 
-    # Essay pages, with previous (older) and next (newer) links.
-    chrono = sorted(essays, key=lambda e: (e["date"], e["title"]))
+    # Essay pages. Previous and next stay inside the piece's own series, in reading order:
+    # the Creed by pillar number, essays and papers from older to newer.
     wdir = out / "writing"
-    for i, e in enumerate(chrono):
-        write(wdir / e["slug"] / "index.html",
-              essay_page(base, e, chrono[i - 1] if i > 0 else None, chrono[i + 1] if i + 1 < len(chrono) else None))
+    for g, _ in GROUPS:
+        series = sorted_group(essays, g)
+        if g != "creed":
+            series.reverse()
+        for i, e in enumerate(series):
+            write(wdir / e["slug"] / "index.html",
+                  essay_page(base, e, series[i - 1] if i > 0 else None, series[i + 1] if i + 1 < len(series) else None))
 
     # Remove generated essay folders that no longer have a source.
     if wdir.is_dir():
@@ -643,7 +666,8 @@ def main():
     write(wdir / "index.html", archive_page(base, essays, has_creed))
     rows = index_json(base, essays)
     write(wdir / "index.json", json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
-    latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": r["url"], "date": r["date"]} for r in rows[:3]]
+    latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": "/writing/%s/" % r["slug"], "date": r["date"]}
+              for r in rows[:3]]
     write(wdir / "latest.json", json.dumps({"posts": latest}, ensure_ascii=False, indent=2) + "\n")
 
     cdir = out / "creed"

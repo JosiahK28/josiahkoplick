@@ -24,7 +24,7 @@
 <link rel="alternate" type="application/atom+xml" title="Josiah Koplick" href="/feed.xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css?v=8">
-<link rel="stylesheet" href="/css/read.css?v=3">
+<link rel="stylesheet" href="/css/read.css?v=4">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,9 +57,9 @@
 
 <div class="stage">
   <header class="topbar">
-    <a href="/">&larr; Josiah Koplick</a>
+    <a class="back" href="/">&larr; Josiah Koplick</a>
     <span class="rule" aria-hidden="true"></span>
-    <a href="/writing/">Writing</a>
+    <nav class="site-nav" aria-label="Site"><a href="/writing/">Writing</a><a href="/about/" aria-current="page">About</a></nav>
   </header>
 
 <main class="read-wrap about" id="main">
@@ -90,10 +90,11 @@
   <footer class="foot">
     <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
     <span class="foot-mark" aria-hidden="true">&#10022;</span>
-    <span><a href="/feed.xml">Feed</a></span>
+    <nav class="foot-nav" aria-label="Footer"><a href="/writing/">Writing</a><a href="/about/" aria-current="page">About</a><a href="/feed.xml">Feed</a></nav>
   </footer>
 </div>
 
 <script src="/js/year.js?v=1"></script>
+<script src="/js/nav.js?v=1"></script>
 </body>
 </html>
