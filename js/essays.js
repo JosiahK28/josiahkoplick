@@ -23,18 +23,28 @@
     .then(function (data) {
       var posts = (data && data.posts) || [];
       if (!posts.length) return;
-      posts.forEach(function (p, i) {
+      /* Same rows as the Writing page: date in the margin, title, a dotted leader to the length,
+         then the subtitle and the opening words. */
+      posts.forEach(function (p) {
         if (!safe(p.url)) return;
         var li = el("li");
-        var a = el("a", "essay");
+        var a = el("a", "row");
         a.href = p.url;
-        a.style.animationDelay = (0.08 * i) + "s";
         var d = new Date(p.date);
-        var t = el("time", "e-date", isNaN(d) ? "" : fmt.format(d));
+        var t = el("time", "r-date", isNaN(d) ? "" : fmt.format(d));
         if (!isNaN(d)) t.dateTime = p.date;
         a.appendChild(t);
-        a.appendChild(el("span", "e-title", p.title));
-        if (p.subtitle) a.appendChild(el("span", "e-sub", p.subtitle));
+        var main = el("span", "r-main");
+        var line = el("span", "r-line");
+        line.appendChild(el("span", "r-title", p.title));
+        var dots = el("span", "r-dots");
+        dots.setAttribute("aria-hidden", "true");
+        line.appendChild(dots);
+        if (p.minutes) line.appendChild(el("span", "r-len", p.minutes + " min"));
+        main.appendChild(line);
+        if (p.subtitle) main.appendChild(el("span", "r-sub", p.subtitle));
+        if (p.opening) main.appendChild(el("span", "r-open", p.opening));
+        a.appendChild(main);
         li.appendChild(a);
         list.appendChild(li);
       });

@@ -629,15 +629,22 @@ h1 .two {
   opacity: 0.85;
 }
 
+.latest .contents,
+.latest .part,
+.home-signup .part,
+.home-signup .signup,
+.home-signup .intro { max-width: 46rem; }
+
 .latest-all {
   display: inline-flex;
   gap: 0.5rem;
   margin-top: 1.1rem;
-  color: var(--gold);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
+  color: var(--gold-bright);
+  font-size: 1.05rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.25em;
   transition: color 300ms ease;
 }
 
@@ -833,9 +840,7 @@ h1 .two {
   .topbar,
   .kicker,
   .latest-h,
-  .e-date,
   .go,
-  .latest-all,
   .foot { font-size: 0.78rem; letter-spacing: 0.15em; }
 }
 

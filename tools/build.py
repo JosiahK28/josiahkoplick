@@ -32,8 +32,8 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "9"
-CSS_READ_V = "6"
+CSS_STYLE_V = "10"
+CSS_READ_V = "7"
 JS_READ_V = "2"
 JS_NAV_V = "2"
 JS_ARCHIVE_V = "3"
@@ -740,7 +740,9 @@ def main():
     write(wdir / "index.html", archive_page(base, essays, has_creed))
     rows = index_json(base, essays)
     write(wdir / "index.json", json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
-    latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": "/writing/%s/" % r["slug"], "date": r["date"]}
+    by_slug = {e["slug"]: e for e in essays}
+    latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": "/writing/%s/" % r["slug"], "date": r["date"],
+               "minutes": minutes(by_slug[r["slug"]]), "opening": first_line(by_slug[r["slug"]])}
               for r in rows[:3]]
     write(wdir / "latest.json", json.dumps({"posts": latest}, ensure_ascii=False, indent=2) + "\n")
     # Full text for the archive's search box. Loaded only when someone starts searching.

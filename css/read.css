@@ -122,10 +122,8 @@
 
 .endnav a {
   padding: 0.5rem 0;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 1.05rem;
+  font-style: italic;
   color: var(--gold-bright);
   text-decoration: none;
   transition: color 300ms ease;
@@ -192,14 +190,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.8rem;
-  margin: 1.5rem 0 0;
+  margin: 1.4rem 0 0;
   padding: 0;
   color: var(--gold);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
+  font-size: 1.02rem;
+  font-style: italic;
   list-style: none;
-  text-transform: uppercase;
 }
 
 .meta li:not(:last-child)::after {
@@ -371,21 +367,20 @@
 
 .precis {
   max-width: 66ch;
-  margin: 0 0 2.4rem;
-  padding: 1.3rem 1.5rem 1.4rem;
-  border: 1px solid var(--iron);
-  border-top-color: var(--gold-bright);
-  border-left-color: var(--gold-bright);
-  background: rgba(23, 19, 14, 0.7);
+  margin: 0 0 2.6rem;
+  padding: 0.2rem 0 0.2rem 1.4rem;
+  border-left: 1px solid var(--gold);
 }
 
 .label {
   margin: 0 0 0.8rem;
-  color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.005em;
 }
 
 .precis-body { font-size: 1.05rem; line-height: 1.6; }
@@ -396,12 +391,13 @@
 
 .precis-jump {
   display: inline-block;
-  margin-top: 1.1rem;
+  margin-top: 1rem;
   color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
+  font-size: 1.02rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.25em;
 }
 
 .precis-jump:hover { color: var(--gold-white); }
@@ -515,19 +511,18 @@
 
 .signup label {
   grid-column: 1 / -1;
-  color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  color: var(--parchment-soft);
+  font-size: 1.02rem;
+  font-style: italic;
 }
 
 .signup input[type="email"] {
   min-width: 0;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, so the field edge is visible (iron was 1.5:1) */
+  padding: 0.45rem 0 0.5rem;
+  border: 0;
+  border-bottom: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, so the line is visible (iron was 1.5:1) */
   border-radius: 0;
-  background: var(--ink-card);
+  background: transparent;
   color: var(--parchment);
   font-family: var(--body);
   font-size: 1.05rem;
@@ -547,21 +542,26 @@
 
 .signup button,
 .btn {
-  padding: 0.8rem 1.3rem;
-  border: 2px solid var(--gold-bright);
+  align-self: end;
+  padding: 0.45rem 0 0.5rem 0.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--gold-bright);
   border-radius: 0;
-  background: rgba(36, 28, 18, 0.8);
-  color: var(--gold-white);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  background: none;
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-variation-settings: "opsz" 36;
   cursor: pointer;
-  transition: background-color 300ms ease, color 300ms ease;
+  transition: color 300ms ease;
 }
 
+.signup button::after,
+.btn::after { content: " \2192"; font-style: normal; }
+
 .signup button:hover,
-.btn:hover { background: var(--ink-card-hot); }
+.btn:hover { color: var(--gold-white); }
 
 .signup-note {
   grid-column: 1 / -1;
@@ -633,6 +633,8 @@
   transition: color 300ms ease, text-decoration-color 300ms ease;
 }
 
+.actions .btn::after { content: none; }
+
 .actions .btn:hover,
 .actions .share:hover { color: var(--gold-white); text-decoration-color: var(--gold-bright); }
 
@@ -653,10 +655,8 @@
 
 .copy-status {
   color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-style: italic;
 }
 
 .pager {
@@ -681,10 +681,8 @@
 
 .pager .dir {
   color: var(--gold);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 1rem;
+  font-style: italic;
 }
 
 .pager .t {
@@ -1052,11 +1050,10 @@
 .status {
   max-width: 32rem;
   margin: 0 0 1.6rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--iron);
-  border-left-color: var(--gold-bright);
-  background: rgba(23, 19, 14, 0.7);
-  font-size: 1.1rem;
+  padding: 0.15rem 0 0.15rem 1.2rem;
+  border-left: 1px solid var(--gold-bright);
+  font-size: 1.15rem;
+  font-style: italic;
 }
 
 .status[hidden],
@@ -1069,7 +1066,7 @@
 @media (max-width: 34rem) {
   .signup { grid-template-columns: minmax(0, 1fr); }
 
-  .signup button { justify-self: start; }
+  .signup button { justify-self: start; padding-left: 0; }
 
   .read .subtitle { font-size: 1.15rem; }
 
@@ -1219,13 +1216,6 @@
 @media (max-resolution: 1.25dppx) {
   .read h1.hero { font-variation-settings: "opsz" 96; }
 
-  .meta,
-  .label,
-  .pager .dir,
-  .endnav a,
-  .precis-jump,
-  .signup label,
-  .copy-status,
   .links .where,
   .more,
   .pillar-link { font-size: 0.78rem; letter-spacing: 0.13em; }
