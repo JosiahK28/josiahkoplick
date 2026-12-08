@@ -18,12 +18,19 @@
   var none = root.querySelector(".no-match");
   var clear = root.querySelector("[data-clear]");
 
+  var leadLink = featured && featured.querySelector(".lead-title a");
+  var leadSlug = leadLink ? leadLink.getAttribute("href").replace(/^\/writing\/|\/$/g, "") : "";
+  items.forEach(function (li, i) { li._i = i; li._a = li.querySelector("a.row"); li._href = li._a.getAttribute("href"); });
+
   var filter = "all";
   var full = null;      /* slug -> full text, once loaded */
   var loading = false;
   var timer;
 
   if (box) box.hidden = false;
+
+  /* The filters are links without JavaScript (jump links). With it they are toggle buttons. */
+  tabs.forEach(function (t) { t.setAttribute("role", "button"); });
 
   function norm(s) {
     /* Same length as the input, so positions found here also fit the original text. */
@@ -79,20 +86,30 @@
     var q = input ? norm(input.value.trim()) : "";
     var words = q.split(/\s+/).filter(Boolean);
     var shown = 0;
+    var narrowed = filter !== "all" || words.length > 0;
+    var longest = words.length ? words.slice().sort(function (a, b) { return b.length - a.length; })[0] : "";
 
     items.forEach(function (li) {
       var kindOk = filter === "all" || li.getAttribute("data-kind") === filter;
       var hit = li.querySelector(".e-hit");
       var ok = kindOk, inText = false;
+      li._rank = 0;
       if (ok && words.length) {
         var meta = norm(li.getAttribute("data-text") || "");
+        var ttl = norm(li.querySelector(".r-title").textContent);
+        li._rank = words.every(function (w) { return ttl.indexOf(w) >= 0; }) ? 0 :
+          words.every(function (w) { return meta.indexOf(w) >= 0; }) ? 1 : 2;
         var body = full ? norm(full[li.getAttribute("data-slug")] || "") : "";
         ok = words.every(function (w) { return meta.indexOf(w) >= 0 || body.indexOf(w) >= 0; });
         inText = ok && !words.every(function (w) { return meta.indexOf(w) >= 0; });
       }
       li.hidden = !ok;
+      /* While the lead is showing (unfiltered, no search) its row below would repeat it. */
+      li.classList.toggle("is-lead", !narrowed && li.getAttribute("data-slug") === leadSlug);
+      /* A hit in the text opens the essay at the word (browsers that cannot do this ignore it). */
+      li._a.setAttribute("href", inText && longest ? li._href + "#:~:text=" + encodeURIComponent(longest) : li._href);
       if (hit) {
-        var w = words.length ? words.slice().sort(function (a, b) { return b.length - a.length; })[0] : "";
+        var w = longest;
         var text = inText && full ? snippet(full[li.getAttribute("data-slug")] || "", w) : "";
         hit.hidden = !text;
         if (text) mark(hit, text, w);
@@ -100,11 +117,19 @@
       if (ok) shown++;
     });
 
+    /* Title matches first, then summary matches, then words found only in the text; otherwise the usual order. */
+    groups.forEach(function (g) {
+      var ol = g.querySelector("ol");
+      if (!ol) return;
+      items.filter(function (li) { return li.parentNode === ol; })
+        .sort(function (a, b) { return (a._rank - b._rank) || (a._i - b._i); })
+        .forEach(function (li) { ol.appendChild(li); });
+    });
+
     groups.forEach(function (g) {
       g.hidden = !g.querySelector("li[data-slug]:not([hidden])");
     });
 
-    var narrowed = filter !== "all" || words.length > 0;
     root.classList.toggle("searching", words.length > 0);
     if (featured) featured.hidden = narrowed;
     if (more) more.hidden = narrowed;

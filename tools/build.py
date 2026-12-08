@@ -32,11 +32,11 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "10"
-CSS_READ_V = "7"
+CSS_STYLE_V = "11"
+CSS_READ_V = "8"
 JS_READ_V = "2"
 JS_NAV_V = "2"
-JS_ARCHIVE_V = "3"
+JS_ARCHIVE_V = "4"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
@@ -164,6 +164,14 @@ def wrap_tables(h):
     return re.sub(r' style="text-align: (left|center|right);"', r' class="al-\1"', h)
 
 
+def tag_callouts(h):
+    """A blockquote that opens with a bold title and runs past 60 words is a boxed section, not a quotation:
+    class it "callout" so the CSS sets it in roman type (italic at that length is slow to read)."""
+    return re.sub(r'<blockquote>(\s*<p>\s*(?:<em>)?<strong>)(.*?)(?=</blockquote>)', lambda m: (
+        '<blockquote class="callout">' + m.group(1) + m.group(2)
+        if len(plain(m.group(2)).split()) > 60 else m.group(0)), h, flags=re.S)
+
+
 def load_essay(path):
     raw = path.read_text(encoding="utf-8")
     meta, body = split_frontmatter(raw, path)
@@ -217,7 +225,7 @@ def load_essay(path):
     md = new_md()
     body_html = md.convert(body)
     toc_tokens = md.toc_tokens
-    body_html = label_footnotes(wrap_tables(body_html))
+    body_html = tag_callouts(label_footnotes(wrap_tables(body_html)))
     h2s = [(t["id"], t["name"]) for t in toc_tokens if t["level"] == 2]
     # The page title is the only <h1>. A body that uses "#" headings (Parts) moves every heading down one
     # level; the contents list keeps listing the body's "##" sections, which are now <h3>.
@@ -247,7 +255,7 @@ def load_essay(path):
 
 # ---------- page shell ----------
 
-def signup_form(uid, source):
+def signup_form(uid, source, note=True):
     return (
         '<form class="signup" action="/api/subscribe" method="post">\n'
         '  <label for="signup-email-%s">Your email address</label>\n'
@@ -255,8 +263,9 @@ def signup_form(uid, source):
         '  <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">\n'
         '  <input type="hidden" name="source" value="%s">\n'
         '  <button type="submit">Subscribe</button>\n'
-        '  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time.</p>\n'
-        '</form>' % (uid, uid, E(source, quote=True))
+        '%s</form>' % (uid, uid, E(source, quote=True),
+                       '  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. '
+                       'Unsubscribe any time.</p>\n' if note else "")
     )
 
 
@@ -305,6 +314,7 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/atom+xml" title="{site}" href="/feed.xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/style.css?v={sv}">
 <link rel="stylesheet" href="/css/read.css?v={rv}">
 {ld}</head>
@@ -354,7 +364,10 @@ def essay_page(base, e, prev_e, next_e):
     path = "/writing/%s/" % e["slug"]
     url = base + path
     pieces = ['<main class="read-wrap" id="main">\n<article>\n<header>']
-    pieces.append('<p class="kicker"><a href="/writing/#%s">%s</a></p>' % (GROUP_ID[e["group"]], E(GROUP_KICKER[e["group"]])))
+    place = ""
+    if e["group"] == "creed" and e["order"]:
+        place = ' <span class="kicker-n">&middot; %s of VII</span>' % ROMAN[e["order"]]
+    pieces.append('<p class="kicker"><a href="/writing/#%s">%s</a>%s</p>' % (GROUP_ID[e["group"]], E(GROUP_KICKER[e["group"]]), place))
     pieces.append("<h1>%s</h1>" % E(e["title"]))
     if e["subtitle"]:
         pieces.append('<p class="subtitle">%s</p>' % E(e["subtitle"]))
@@ -385,7 +398,7 @@ def essay_page(base, e, prev_e, next_e):
         '<section class="endmatter" aria-labelledby="end-h">\n'
         '<h2 class="label" id="end-h">New essays by email</h2>\n'
         '<p class="intro">An email when a new essay goes up, and nothing else.</p>\n'
-        + signup_form(uid, path) + '\n'
+        + signup_form(uid, path, note=False) + '\n'
         '<div class="actions">\n'
         '<button type="button" class="btn" data-copy data-url="%s" hidden>Copy the link</button>\n'
         '<input class="copy-field" type="text" readonly aria-label="Link to this essay" hidden>\n'
@@ -401,6 +414,8 @@ def essay_page(base, e, prev_e, next_e):
         if next_e:
             p.append('<a class="next" href="/writing/%s/" rel="next"><span class="dir">Next &rarr;</span><span class="t">%s</span></a>'
                      % (next_e["slug"], E(next_e["title"])))
+        if e["group"] == "creed":
+            p.append('<a class="pager-all" href="/writing/#creed">All seven pillars</a>')
         p.append("</nav>")
         pieces.append("\n".join(p))
     pieces.append('<nav class="endnav" aria-label="Leave this essay">\n'
@@ -489,16 +504,17 @@ def archive_page(base, essays, has_creed):
 
         # The finder reads as a line of text: the kinds of writing, then "Find a word". Without JavaScript
         # the kinds are jump links and there is no search box; js/archive.js makes them filters.
-        tabs = ['<a href="#%s" data-filter="all" aria-pressed="true">Everything</a>' % GROUP_ID[groups[0][0]]]
+        tabs = ['<a href="#%s" data-filter="all">Everything</a>' % GROUP_ID[groups[0][0]]]
         for g, label, items in groups:
-            tabs.append('<a href="#%s" data-filter="%s" aria-pressed="false">%s<span class="n">%d</span></a>'
+            tabs.append('<a href="#%s" data-filter="%s">%s<span class="n">%d</span></a>'
                         % (GROUP_ID[g], g, E(label), len(items)))
         parts.append(
             '<div class="finder" role="search" aria-label="Find writing">\n'
             '<nav class="tabs" aria-label="Kinds of writing">%s</nav>\n'
             '<div class="search" data-search hidden>\n'
             '<label for="find">Find a word</label>\n'
-            '<input id="find" type="search" autocomplete="off" spellcheck="false">\n'
+            '<input id="find" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" '
+            'aria-controls="main" placeholder="Try &ldquo;Niebuhr&rdquo;">\n'
             '</div>\n'
             '<p class="find-status" role="status" aria-live="polite"></p>\n'
             '</div>' % "".join(tabs))

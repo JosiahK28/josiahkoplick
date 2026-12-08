@@ -55,8 +55,17 @@
 
 .read .topbar a {
   display: inline-block;
-  padding: 0.45rem 0; /* a finger-sized target without changing the look */
+  /* A finger-sized target (44px) without changing the look: the padding is cancelled by the margin. */
+  padding: 0.95rem 0;
+  margin: -0.5rem 0;
 }
+
+/* Labels never fall below about 11.5px at any density; spaced capitals stay on the frame only. */
+.read .topbar,
+.read .foot,
+.read .kicker { font-size: max(0.74rem, 11.5px); }
+
+.read .foot { color: var(--parchment-soft); }
 
 .read .topbar .back { white-space: nowrap; }
 
@@ -83,6 +92,12 @@
   transform-origin: left center;
 }
 
+/* Keyboard focus and jumps never land under the sticky bar (WCAG 2.4.11). */
+html { scroll-padding-top: 5rem; }
+
+/* Found-in-text links from the search (#:~:text=) highlight the word in gold, not browser yellow. */
+::target-text { background: rgba(217, 164, 92, 0.32); color: var(--gold-white); }
+
 /* Jump targets (contents, footnotes, "back to the text") land clear of the bar. */
 .read .prose h2,
 .read .prose h3,
@@ -100,7 +115,8 @@
 .read .foot-nav a,
 .foot-nav a {
   display: inline-block;
-  padding: 0.45rem 0;
+  padding: 0.95rem 0;
+  margin: -0.5rem 0;
   color: var(--parchment-soft);
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -114,14 +130,15 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 66ch;
+  max-width: var(--measure);
   margin-top: 2.4rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--iron);
 }
 
 .endnav a {
-  padding: 0.5rem 0;
+  padding: 1rem 0;
+  margin: -0.5rem 0;
   font-size: 1.05rem;
   font-style: italic;
   color: var(--gold-bright);
@@ -148,6 +165,8 @@
   outline: 2px solid var(--gold-bright);
   outline-offset: 3px;
 }
+
+.read { --measure: 40rem; } /* the reading column: about 66 characters at 20px, 62 at 19px */
 
 .read-wrap {
   flex: 1;
@@ -189,18 +208,18 @@
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem 0.8rem;
+  gap: 0.2rem 0;
   margin: 1.4rem 0 0;
   padding: 0;
-  color: var(--gold);
+  color: var(--gold-bright);
   font-size: 1.02rem;
   font-style: italic;
   list-style: none;
 }
 
-.meta li:not(:last-child)::after {
+.meta li + li::before {
   content: "·";
-  margin-left: 0.8rem;
+  margin: 0 0.8rem;
 }
 
 .read .lede { margin-top: 1.6rem; }
@@ -215,15 +234,20 @@
 /* ---------- Prose ---------- */
 
 .prose {
-  max-width: 66ch;
+  max-width: var(--measure);
   font-size: 1.1875rem;
   line-height: 1.65;
   overflow-wrap: break-word;
 }
 
+/* 20px from laptop width up: 1080p and 4K get the same sturdier body as a 1x screen. */
+@media (min-width: 60rem) {
+  .prose { font-size: 1.25rem; }
+}
+
 .prose > :first-child { margin-top: 0; }
 
-.prose p { margin: 0 0 1.2em; }
+.prose p { margin: 0 0 0.95em; }
 
 .prose h2,
 .prose h3,
@@ -236,27 +260,35 @@
 }
 
 .prose h2 {
-  margin: 2.6em 0 0.7em;
-  font-size: 1.75rem;
+  margin: 3em 0 0.7em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--iron);
+  font-size: 2rem;
   font-variation-settings: "opsz" 72;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
+.prose > h2:first-child,
+.prose .pillar h2 { padding-top: 0; border-top: 0; }
+
 .prose h3 {
   margin: 2.1em 0 0.6em;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
+  font-style: italic;
+  font-weight: 300;
   font-variation-settings: "opsz" 48;
   letter-spacing: -0.012em;
   line-height: 1.25;
 }
 
 .prose h4 {
-  margin: 1.8em 0 0.5em;
+  margin: 2.2rem 0 0.55rem;
   color: var(--gold-bright);
   font-family: var(--mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
   text-transform: uppercase;
 }
 
@@ -279,7 +311,7 @@
 .prose ul,
 .prose ol { margin: 0 0 1.2em; padding-left: 1.5em; }
 
-.prose li { margin: 0 0 0.45em; padding-left: 0.2em; }
+.prose li { margin: 0 0 0.35em; padding-left: 0.2em; }
 
 .prose li::marker { color: var(--gold); }
 
@@ -292,6 +324,16 @@
 }
 
 .prose blockquote p:last-child { margin-bottom: 0; }
+
+.prose blockquote strong,
+.prose blockquote em strong { font-style: normal; }
+
+.prose blockquote li { margin-bottom: 0.6em; }
+
+/* A callout (a "quote" that is really a boxed section, tagged by tools/build.py): roman text, only the rule. */
+.prose blockquote.callout { font-style: normal; border-left-color: var(--gold); }
+
+.prose blockquote.callout em { font-style: italic; }
 
 .prose hr {
   height: 1px;
@@ -356,7 +398,7 @@
 .table-wrap th {
   color: var(--gold-bright);
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: max(0.68rem, 12px);
   font-weight: 400;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -366,7 +408,7 @@
 /* ---------- Precis and contents ---------- */
 
 .precis {
-  max-width: 66ch;
+  max-width: var(--measure);
   margin: 0 0 2.6rem;
   padding: 0.2rem 0 0.2rem 1.4rem;
   border-left: 1px solid var(--gold);
@@ -389,6 +431,20 @@
 
 .precis-body > :last-child { margin-bottom: 0; }
 
+.precis-body h3,
+.precis-body h4 {
+  margin: 1.6em 0 0.5em;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.precis-body strong { font-weight: 500; }
+
 .precis-jump {
   display: inline-block;
   margin-top: 1rem;
@@ -403,7 +459,7 @@
 .precis-jump:hover { color: var(--gold-white); }
 
 .toc {
-  max-width: 66ch;
+  max-width: var(--measure);
   margin: 0 0 2.6rem;
   padding: 0 0 1.4rem;
   border-bottom: 1px solid var(--iron);
@@ -420,7 +476,7 @@
   display: grid;
   grid-template-columns: 2.6rem minmax(0, 1fr);
   align-items: baseline;
-  padding: 0.35rem 0;
+  padding: 0.5rem 0;
   counter-increment: toc;
 }
 
@@ -448,7 +504,7 @@
 /* ---------- Footnotes ---------- */
 
 .footnote {
-  max-width: 66ch;
+  max-width: var(--measure);
   margin-top: 3.4rem;
   color: var(--parchment-soft);
   font-size: 0.92rem;
@@ -490,6 +546,7 @@
 @media (pointer: coarse) {
   .footnote-ref,
   .prose sup a { display: inline-block; min-width: 24px; padding: 4px 6px; margin: -4px -4px; text-align: center; }
+  .footnote { font-size: 1rem; }
   .footnote-backref { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; margin-left: 0.1em; }
 }
 
@@ -518,6 +575,7 @@
 
 .signup input[type="email"] {
   min-width: 0;
+  min-height: 2.75rem;
   padding: 0.45rem 0 0.5rem;
   border: 0;
   border-bottom: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, so the line is visible (iron was 1.5:1) */
@@ -543,6 +601,7 @@
 .signup button,
 .btn {
   align-self: end;
+  min-height: 2.75rem;
   padding: 0.45rem 0 0.5rem 0.6rem;
   border: 0;
   border-bottom: 1px solid var(--gold-bright);
@@ -600,7 +659,7 @@
 /* ---------- End of essay ---------- */
 
 .endmatter {
-  max-width: 66ch;
+  max-width: var(--measure);
   margin-top: 3.6rem;
   padding-top: 2.2rem;
   border-top: 1px solid var(--gold);
@@ -616,7 +675,8 @@
 
 .actions .btn,
 .actions .share {
-  padding: 0.3rem 0;
+  padding: 0.75rem 0;
+  margin: -0.45rem 0;
   border: 0;
   background: none;
   color: var(--gold-bright);
@@ -650,7 +710,7 @@
   background: var(--ink-card);
   color: var(--parchment-soft);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: max(0.72rem, 12px);
 }
 
 .copy-status {
@@ -663,7 +723,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  max-width: 66ch;
+  max-width: var(--measure);
   margin-top: 2.6rem;
   padding-top: 1.4rem;
   border-top: 1px solid var(--iron);
@@ -678,11 +738,21 @@
 }
 
 .pager .next { grid-column: 2; text-align: right; }
+.pager .pager-all:hover { color: var(--gold-white); }
 
 .pager .dir {
-  color: var(--gold);
+  color: var(--gold-bright);
   font-size: 1rem;
   font-style: italic;
+}
+
+.pager .pager-all {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0;
+  color: var(--gold-bright);
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
 }
 
 .pager .t {
@@ -729,7 +799,8 @@
 .tabs a {
   color: var(--parchment-soft);
   text-decoration: none;
-  padding: 0.25rem 0;
+  padding: 0.75rem 0; /* a 44px target; the margin takes the space back */
+  margin: -0.5rem 0;
   transition: color 200ms ease;
 }
 
@@ -768,7 +839,7 @@
 
 .search label {
   flex: none;
-  color: var(--gold);
+  color: var(--gold-bright);
   font-size: 1.15rem;
   font-style: italic;
 }
@@ -778,7 +849,8 @@
   min-width: 0;
   padding: 0.3rem 0 0.35rem;
   border: 0;
-  border-bottom: 1px solid var(--iron);
+  min-height: 2.75rem;
+  border-bottom: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, a field you can find (iron was 1.6:1) */
   border-radius: 0;
   background: transparent;
   color: var(--parchment);
@@ -786,6 +858,8 @@
   font-size: 1.15rem;
   transition: border-color 200ms ease;
 }
+
+.search input::placeholder { color: var(--parchment-soft); font-style: italic; opacity: 0.85; }
 
 .search input:focus { border-bottom-color: var(--gold-bright); outline: none; }
 
@@ -803,6 +877,9 @@
 .find-status:empty { display: none; }
 
 .searching .lead { display: none; }
+
+/* The newest piece is the lead above; its row below is hidden only while the lead shows (js/archive.js). */
+.contents li.is-lead { display: none; }
 
 /* The newest piece, as an opening rather than a card */
 
@@ -1041,7 +1118,7 @@
 .links .where {
   color: var(--gold);
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: max(0.7rem, 11.5px);
   letter-spacing: 0.06em;
 }
 
@@ -1070,7 +1147,11 @@
 
   .read .subtitle { font-size: 1.15rem; }
 
-  .prose { font-size: 1.125rem; }
+  .prose { font-size: 1.125rem; line-height: 1.58; }
+
+  .prose h2 { font-size: 1.7rem; }
+
+  .prose h3 { font-size: 1.35rem; }
 
   .links a { grid-template-columns: 2rem minmax(0, 1fr); }
 
@@ -1092,7 +1173,16 @@
 
   .r-open { -webkit-line-clamp: 2; }
 
-  .tabs { gap: 0.2rem 1.4rem; }
+  .tabs { gap: 0.2rem 0.75rem; font-size: 0.94rem; }
+
+  /* The tagline repeats the home page: on a phone the finder and the newest piece come first. */
+  .archive-head .lede { display: none; }
+
+  .read .archive h1.hero { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+
+  .finder { margin-top: 1.8rem; padding-top: 0.9rem; }
+
+  .lead { margin: 2rem 0 2.6rem; }
 
   .tabs a + a::before { display: none; }
 
@@ -1151,6 +1241,12 @@
 
   .precis { border-color: #000; background: none; }
 
+  .precis,
+  .pillars .pillar,
+  .prose blockquote.callout { border-left: 0; padding-left: 0; }
+
+  .prose h2 { border-top: 0; padding-top: 0; }
+
   .table-wrap { overflow: visible; border-color: #000; }
 
   .table-wrap th,
@@ -1165,12 +1261,12 @@
   .prose sup a { color: #000; }
 
   h1, h2, h3, blockquote, .table-wrap { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
+  h2, h3, h4 { break-after: avoid; }
 }
 
 /* ---------- Creed page and small links ---------- */
 
-.more { margin: 0 0 2.4rem; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; }
+.more { margin: 0 0 2.4rem; font-family: var(--mono); font-size: max(0.74rem, 11.5px); letter-spacing: 0.08em; }
 
 .more a { color: var(--gold-bright); text-decoration: none; }
 
@@ -1209,14 +1305,32 @@
 
 .pillar p { margin: 0 0 0.9em; }
 
-.pillar-link { font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.08em; }
+.pillar-link { font-family: var(--mono); font-size: max(0.74rem, 11.5px); letter-spacing: 0.08em; }
 
 /* ---------- 1x screens (a 1080p monitor) ----------
    See style.css: sturdier display cut, and no label smaller than about 12.5px. */
-@media (max-resolution: 1.25dppx) {
+@media screen and (max-resolution: 1.25dppx) {
   .read h1.hero { font-variation-settings: "opsz" 96; }
+
+  .read .topbar,
+  .read .foot,
+  .read .kicker { font-size: 0.78rem; }
 
   .links .where,
   .more,
   .pillar-link { font-size: 0.78rem; letter-spacing: 0.13em; }
+
+  .prose { font-size: 1.25rem; letter-spacing: 0.003em; }
+
+  .prose h4 { font-size: 0.82rem; }
+
+  .copy-field,
+  .table-wrap th { font-size: 0.78rem; }
+}
+
+/* ---------- Short windows (400% zoom, landscape phones) ---------- */
+@media (max-height: 34rem) {
+  .read .topbar { position: static; }
+
+  .read .frame { display: none; }
 }
