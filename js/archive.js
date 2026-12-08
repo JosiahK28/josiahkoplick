@@ -32,6 +32,10 @@
     });
   }
 
+  var WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+  function count(n) { return n < WORDS.length ? WORDS[n].toLowerCase() : String(n); }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
   function snippet(all, word) {
     /* Only the paragraph (one line of search.json) that holds the word. */
     var at = norm(all).indexOf(word);
@@ -106,11 +110,15 @@
     if (more) more.hidden = narrowed;
     if (none) none.hidden = shown > 0;
 
+    /* Said as a sentence: "Three pieces mention \u201cdove\u201d." */
+    var said = "\u201c" + (input ? input.value.trim() : "") + "\u201d";
     if (status) {
-      status.textContent = !narrowed ? "" :
-        shown === 0 ? "No pieces match." :
-        shown + (shown === 1 ? " piece" : " pieces") + (words.length && !full ? " so far, searching the full text\u2026" : "");
+      status.textContent = !words.length || shown === 0 ? "" :
+        cap(count(shown)) + (shown === 1 ? " piece mentions " : " pieces mention ") + said +
+        (full ? "." : " so far. Still reading the full text\u2026");
     }
+    var nothing = root.querySelector("[data-none]");
+    if (nothing) nothing.textContent = words.length ? "Nothing here mentions " + said + (full ? "." : " yet.") : "Nothing here.";
     if (words.length) loadFull();
   }
 

@@ -33,10 +33,10 @@ WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
 CSS_STYLE_V = "9"
-CSS_READ_V = "5"
+CSS_READ_V = "6"
 JS_READ_V = "2"
 JS_NAV_V = "2"
-JS_ARCHIVE_V = "2"
+JS_ARCHIVE_V = "3"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
@@ -387,7 +387,7 @@ def essay_page(base, e, prev_e, next_e):
         '<p class="intro">An email when a new essay goes up, and nothing else.</p>\n'
         + signup_form(uid, path) + '\n'
         '<div class="actions">\n'
-        '<button type="button" class="btn" data-copy data-url="%s" hidden>Copy link</button>\n'
+        '<button type="button" class="btn" data-copy data-url="%s" hidden>Copy the link</button>\n'
         '<input class="copy-field" type="text" readonly aria-label="Link to this essay" hidden>\n'
         '<span class="copy-status" role="status" aria-live="polite"></span>\n'
         '<a class="share" href="%s" rel="noopener noreferrer" target="_blank">Share on X</a>\n'
@@ -437,34 +437,32 @@ def search_text(e):
     return " ".join(x for x in (e["title"], e["subtitle"], e["excerpt"]) if x).lower()
 
 
-def entry_li(e):
-    """One row in the archive: date and length on the left, title, subtitle and a short summary on the right."""
-    sub = '<span class="e-sub">%s</span>' % E(e["subtitle"]) if e["subtitle"] else ""
-    exc = e["excerpt"] if norm_title(e["excerpt"]) != norm_title(e["subtitle"]) else ""
-    exc = '<span class="e-excerpt">%s</span>' % E(exc) if exc else ""
-    return ('<li data-kind="%s" data-slug="%s" data-text="%s"><a class="entry" href="/writing/%s/">'
-            '<span class="e-meta"><time datetime="%s">%s</time><span class="e-len">%d min read</span></span>'
-            '<span class="e-body"><span class="e-title">%s</span>%s%s<span class="e-hit" hidden></span></span></a></li>'
-            % (e["group"], e["slug"], E(search_text(e), quote=True), e["slug"], e["date"], short_date(e["date"]),
-               minutes(e), E(e["title"]), sub, exc))
+def first_line(e):
+    """The opening words, shown under the title. Skipped when it only repeats the subtitle."""
+    x = e["excerpt"]
+    return "" if norm_title(x) == norm_title(e["subtitle"]) else x
 
 
-def pillar_li(e, n):
-    return ('<li data-kind="creed" data-slug="%s" data-text="%s"><a class="pillar-card" href="/writing/%s/">'
-            '<span class="p-num" aria-hidden="true">%s</span>'
-            '<span class="p-name"><span class="sr-only">Pillar %s: </span>%s</span>'
-            '<span class="p-len">%d min read</span><span class="e-hit" hidden></span></a></li>'
-            % (e["slug"], E(search_text(e), quote=True), e["slug"], ROMAN[n], ROMAN[n], E(pillar_name(e["title"])),
-               minutes(e)))
+def row_li(e, num=""):
+    """One line of the contents: date in the margin (or the pillar's numeral), the title with a dotted
+    leader to its length, then the subtitle and the opening words."""
+    margin = ('<span class="r-num" aria-hidden="true">%s</span>' % num if num else
+              '<time class="r-date" datetime="%s">%s</time>' % (e["date"], short_date(e["date"])))
+    name = pillar_name(e["title"]) if num else e["title"]
+    sr = '<span class="sr-only">Pillar %s: </span>' % num if num else ""
+    sub = '<span class="r-sub">%s</span>' % E(e["subtitle"]) if e["subtitle"] and not num else ""
+    opening = first_line(e) if not num else ""
+    opening = '<span class="r-open">%s</span>' % E(opening) if opening else ""
+    return ('<li data-kind="%s" data-slug="%s" data-text="%s"><a class="row%s" href="/writing/%s/">%s'
+            '<span class="r-main"><span class="r-line"><span class="r-title">%s%s</span>'
+            '<span class="r-dots" aria-hidden="true"></span><span class="r-len">%d min</span></span>'
+            '%s%s<span class="e-hit" hidden></span></span></a></li>'
+            % (e["group"], e["slug"], E(search_text(e), quote=True), " pillar-row" if num else "", e["slug"], margin,
+               sr, E(name), minutes(e), sub, opening))
 
 
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
 GROUP_ID = {"essay": "essays", "creed": "creed", "paper": "papers"}
-GROUP_NOTE = {
-    "essay": "Newest first.",
-    "creed": "Seven pillars. Read them in order.",
-    "paper": "Long-form, with notes and sources.",
-}
 
 
 def sorted_group(essays, g):
@@ -489,10 +487,9 @@ def archive_page(base, essays, has_creed):
                  '<h1 class="hero"><span class="line one">From the</span> <span class="line two"><span class="molten">desk.</span></span></h1>\n'
                  '<p class="lede">%s</p>\n</header>' % E(TAGLINE)]
 
-        # Finder: the tabs are plain jump links without JavaScript; js/archive.js turns them into filters
-        # and shows the search box (titles and summaries at once, the full text once it has loaded).
-        tabs = ['<a href="#%s" data-filter="all" aria-pressed="true">All<span class="n">%d</span></a>'
-                % (GROUP_ID[groups[0][0]], len(essays))]
+        # The finder reads as a line of text: the kinds of writing, then "Find a word". Without JavaScript
+        # the kinds are jump links and there is no search box; js/archive.js makes them filters.
+        tabs = ['<a href="#%s" data-filter="all" aria-pressed="true">Everything</a>' % GROUP_ID[groups[0][0]]]
         for g, label, items in groups:
             tabs.append('<a href="#%s" data-filter="%s" aria-pressed="false">%s<span class="n">%d</span></a>'
                         % (GROUP_ID[g], g, E(label), len(items)))
@@ -500,41 +497,35 @@ def archive_page(base, essays, has_creed):
             '<div class="finder" role="search" aria-label="Find writing">\n'
             '<nav class="tabs" aria-label="Kinds of writing">%s</nav>\n'
             '<div class="search" data-search hidden>\n'
-            '<label class="sr-only" for="find">Search the writing</label>\n'
-            '<input id="find" type="search" placeholder="Search titles, summaries and full text" autocomplete="off" spellcheck="false">\n'
+            '<label for="find">Find a word</label>\n'
+            '<input id="find" type="search" autocomplete="off" spellcheck="false">\n'
             '</div>\n'
             '<p class="find-status" role="status" aria-live="polite"></p>\n'
             '</div>' % "".join(tabs))
 
         newest = max(essays, key=lambda e: (e["date"], e["title"]))
-        exc = newest["excerpt"]
+        opening = first_line(newest)
         parts.append(
-            '<section class="featured" aria-labelledby="feat-h" data-featured>\n'
-            '<h2 class="label" id="feat-h">Latest</h2>\n'
-            '<a class="feat-card" href="/writing/%s/">\n'
-            '<span class="f-kind">%s</span>\n<span class="f-title">%s</span>\n%s'
-            '<span class="f-excerpt">%s</span>\n'
-            '<span class="f-meta"><time datetime="%s">%s</time> &middot; %d min read</span>\n'
-            '<span class="f-go" aria-hidden="true">Read &rarr;</span>\n</a>\n</section>'
-            % (newest["slug"], E(GROUP_KICKER[newest["group"]]), E(newest["title"]),
-               '<span class="f-sub">%s</span>\n' % E(newest["subtitle"]) if newest["subtitle"] else "",
-               E(exc), newest["date"], human_date(newest["date"]), minutes(newest)))
+            '<section class="lead" aria-labelledby="lead-h" data-featured>\n'
+            '<p class="lead-when">Newest &middot; <time datetime="%s">%s</time> &middot; %d minutes</p>\n'
+            '<h2 class="lead-title" id="lead-h"><a href="/writing/%s/">%s</a></h2>\n%s%s</section>'
+            % (newest["date"], human_date(newest["date"]), minutes(newest), newest["slug"], E(newest["title"]),
+               '<p class="lead-sub">%s</p>\n' % E(newest["subtitle"]) if newest["subtitle"] else "",
+               '<p class="lead-open">%s</p>\n' % E(opening) if opening else ""))
 
         for g, label, items in groups:
-            gid = GROUP_ID[g]
             if g == "creed":
-                lis = "\n".join(pillar_li(e, e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1)
+                lis = "\n".join(row_li(e, ROMAN[e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1])
                                 for i, e in enumerate(items))
-                body = '<ol class="pillars-grid">\n%s\n</ol>' % lis
             else:
-                body = '<ol class="entries">\n%s\n</ol>' % "\n".join(entry_li(e) for e in items)
+                lis = "\n".join(row_li(e) for e in items)
             parts.append(
                 '<section class="group group-%s" id="%s" data-group="%s" aria-labelledby="g-%s">\n'
-                '<h2 class="group-h" id="g-%s">%s<span class="n">%d</span></h2>\n<p class="group-note">%s</p>\n%s\n</section>'
-                % (g, gid, g, g, g, E(label), len(items), GROUP_NOTE[g], body))
+                '<h2 class="part" id="g-%s">%s</h2>\n<ol class="contents">\n%s\n</ol>\n</section>'
+                % (g, GROUP_ID[g], g, g, g, E(label), lis))
         if has_creed:
             parts.append('<p class="more"><a href="/creed/">Read the Chimera Creed in full &rarr;</a></p>')
-        parts.append('<p class="no-match" hidden>Nothing matches that. Try a shorter word, or <button type="button" data-clear>show everything</button>.</p>')
+        parts.append('<p class="no-match" hidden><span data-none></span> <button type="button" data-clear>Show everything.</button></p>')
         parts.append('<section class="signup-box" aria-labelledby="arch-h">\n<h2 class="label" id="arch-h">New essays by email</h2>\n'
                      + signup_form("archive", "/writing/") + '\n</section>\n</main>')
         main = "\n".join(parts)
