@@ -412,6 +412,59 @@ h1 .two {
   background: linear-gradient(var(--gold-bright), var(--blood));
 }
 
+/* ---------- Introduction (moved from The Hidden Forge) ---------- */
+
+.intro {
+  max-width: 27rem;
+  margin: 2.2rem 0 0;
+  padding-left: 1.25rem;
+  animation: rise-fast 0.7s var(--ease) 0.2s backwards;
+}
+
+.intro .motto {
+  margin: 0 0 0.6rem;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.intro .story {
+  margin: 0;
+  color: var(--parchment-soft);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.intro-more {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--gold-bright);
+  font-size: 1.02rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.25em;
+  transition: color 300ms ease;
+}
+
+.intro-more i { font-style: normal; display: inline-block; transition: translate 400ms var(--ease); }
+
+.intro-more:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .intro-more:hover { color: var(--gold-white); }
+  .intro-more:hover i { translate: 4px 0; }
+}
+
 /* ---------- Doors ---------- */
 
 #places {

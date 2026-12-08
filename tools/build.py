@@ -32,8 +32,8 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "11"
-CSS_READ_V = "8"
+CSS_STYLE_V = "12"
+CSS_READ_V = "9"
 JS_READ_V = "2"
 JS_NAV_V = "2"
 JS_ARCHIVE_V = "4"
@@ -585,7 +585,6 @@ def creed_page(base, creed, essays):
 
 ABOUT_LINKS = [
     ("Writing", "/writing/", "josiahkoplick.com"),
-    ("The Forge", "https://josiahk28.github.io/hidden-forge/", "Site"),
     ("Daybook", "https://josiahk28.github.io/daybook-releases/", "Site"),
     ("X", "https://x.com/EchelonsJK", "@EchelonsJK"),
     ("Instagram", "https://www.instagram.com/s1ah_28/", "@s1ah_28"),
@@ -593,17 +592,25 @@ ABOUT_LINKS = [
 ]
 
 
-# About page body. Josiah's approved text (2026-12-07). Edit here, then rebuild.
+# About page body. Josiah's approved text (2026-12-07), opened with the introduction from The Hidden Forge's home
+# page (moved here 2026-12-08 when the Forge was folded into this site). Edit here, then rebuild.
+ABOUT_MOTTO = "Character is not declared. It is built."
 ABOUT_PARAS = [
-    "I write from Brisbane on virtue, faith and politics.",
-    "The ground is Christian natural law. The position is my own: the Hybrid Right. It belongs to no party.",
+    "In 2026 I lost most of what I\u2019d spent years building \u2014 the relationships, the independence, the sense that "
+    "I had things under control \u2014 and had to start over with less than I began with. "
+    "This site is what came out of the rebuild.",
+    "The Hybrid Right is the name for what came out of it: unflinching realism about power and incentives, "
+    "hard-earned pragmatism about male purpose, national populism that puts actual citizens first, and biblical "
+    "truth as the only foundation that has ever produced enduring civilizations. Not a party. Not a meme. "
+    "A synthesis, tested against an actual life.",
+    "I write from Brisbane on virtue, faith and politics. The ground is Christian natural law.",
     "Most of what I write comes back to one question: how a man governs himself when the world around him will not. "
     "My answer is the Chimera Creed, seven pillars, from the Sovereignty of Christ to the Vocation of Renewal.",
     "I write essays to test it, and papers when the essays need evidence.",
     "Beside the writing, I build software: Daybook, an Android app for sleep, spending and habits, and the tools I write with.",
     "Everything here is argued, not announced. If I am wrong, tell me on X.",
 ]
-ABOUT_HTML = "\n".join("<p>%s</p>" % E(p) for p in ABOUT_PARAS)
+ABOUT_HTML = ('<p class="motto">%s</p>\n' % E(ABOUT_MOTTO)) + "\n".join("<p>%s</p>" % E(p) for p in ABOUT_PARAS)
 
 
 def about_page(base):

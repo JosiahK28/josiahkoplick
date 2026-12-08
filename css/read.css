@@ -1083,6 +1083,16 @@ html { scroll-padding-top: 5rem; }
 
 .about p { margin: 0 0 1.1em; max-width: 60ch; }
 
+.about .motto {
+  margin: 0 0 0.9em;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-style: italic;
+  font-variation-settings: "opsz" 48;
+  line-height: 1.2;
+}
+
 .links {
   margin: 1.6rem 0 0;
   padding: 0;
