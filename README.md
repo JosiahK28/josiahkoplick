@@ -25,13 +25,14 @@ Frontmatter (only these fields are read; anything else, such as `note` or `statu
     slug: optional-slug     # default: from the title
     group: essay            # essay | creed | paper (default essay)
     order: 1                # creed pillars only
+    summary: Optional one-line description for the lists, feed and link previews (wins over precis)
     precis: Optional short summary, or put a "## Precis" section at the top of the body
     ---
 
 Obsidian `[[wikilinks]]` become plain text, `![[embeds]]` and `%% comments %%` are dropped, `> [!note] Title` callouts become a quote
 with a bold title, a `## Related Notes` section is dropped (it names private vault notes), and a leading `# Title` that repeats
 the title is removed (also when a `---` rule sits above it). If the body uses `#` headings (Parts), every body heading moves down
-one level so the page keeps a single `<h1>`. Without a `precis`, the description is the first paragraph of 12 words or more.
+one level so the page keeps a single `<h1>`. Without a `summary` or `precis`, the description is the first paragraph of 12 words or more.
 Everything in `content/essays/` is published: the build ignores `status: draft`.
 
 To publish an essay: put the file in `content/essays/`, run `python3 tools/build.py`, check `git status`, commit the generated files

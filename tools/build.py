@@ -238,7 +238,10 @@ def load_essay(path):
     text = plain(re.sub(r'<div class="footnote">.*', "", body_html, flags=re.S))
     words = len(text.split())
 
-    if precis_src:
+    summary = str(meta.get("summary") or "").strip()
+    if summary:
+        excerpt = summary  # a one-line description written for lists and link previews
+    elif precis_src:
         excerpt = plain(precis_html)
     else:
         # First real paragraph: skip short lines such as a byline or a pillar's numbered name.
