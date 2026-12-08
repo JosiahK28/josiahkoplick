@@ -32,10 +32,11 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "8"
-CSS_READ_V = "4"
+CSS_STYLE_V = "9"
+CSS_READ_V = "5"
 JS_READ_V = "2"
-JS_NAV_V = "1"
+JS_NAV_V = "2"
+JS_ARCHIVE_V = "2"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
@@ -353,7 +354,7 @@ def essay_page(base, e, prev_e, next_e):
     path = "/writing/%s/" % e["slug"]
     url = base + path
     pieces = ['<main class="read-wrap" id="main">\n<article>\n<header>']
-    pieces.append('<p class="kicker">%s</p>' % E(GROUP_KICKER[e["group"]]))
+    pieces.append('<p class="kicker"><a href="/writing/#%s">%s</a></p>' % (GROUP_ID[e["group"]], E(GROUP_KICKER[e["group"]])))
     pieces.append("<h1>%s</h1>" % E(e["title"]))
     if e["subtitle"]:
         pieces.append('<p class="subtitle">%s</p>' % E(e["subtitle"]))
@@ -415,14 +416,55 @@ def essay_page(base, e, prev_e, next_e):
     }
     return shell(base, title="%s — %s" % (e["title"], SITE_NAME), desc=e["excerpt"] or TAGLINE,
                  path=path, main="\n".join(pieces), og_type="article", ld=ld, scripts=(YEAR_JS, "/js/read.js?v=" + JS_READ_V),
-                 back=("/writing/", "All writing"), progress=True)
+                 back=("/writing/", "All writing"), progress=True, body_class="read essay-page")
+
+
+def minutes(e):
+    return max(1, math.ceil(e["words"] / WPM))
+
+
+def short_date(iso):
+    d = datetime.date.fromisoformat(iso)
+    return "%d %s %d" % (d.day, MONTHS[d.month - 1][:3], d.year)
+
+
+def pillar_name(title):
+    """"Chimera Creed IV: Discerning Loyalty" -> "Discerning Loyalty" (the card shows the numeral)."""
+    return re.sub(r"^(?:The\s+)?Chimera Creed\s+[IVXLC]+\s*[:.\u2014-]\s*", "", title).strip() or title
+
+
+def search_text(e):
+    return " ".join(x for x in (e["title"], e["subtitle"], e["excerpt"]) if x).lower()
 
 
 def entry_li(e):
+    """One row in the archive: date and length on the left, title, subtitle and a short summary on the right."""
     sub = '<span class="e-sub">%s</span>' % E(e["subtitle"]) if e["subtitle"] else ""
-    return ('<li><a class="entry" href="/writing/%s/"><time class="e-date" datetime="%s">%s</time>'
-            '<span class="e-title">%s</span>%s</a></li>'
-            % (e["slug"], e["date"], human_date(e["date"]), E(e["title"]), sub))
+    exc = e["excerpt"] if norm_title(e["excerpt"]) != norm_title(e["subtitle"]) else ""
+    exc = '<span class="e-excerpt">%s</span>' % E(exc) if exc else ""
+    return ('<li data-kind="%s" data-slug="%s" data-text="%s"><a class="entry" href="/writing/%s/">'
+            '<span class="e-meta"><time datetime="%s">%s</time><span class="e-len">%d min read</span></span>'
+            '<span class="e-body"><span class="e-title">%s</span>%s%s<span class="e-hit" hidden></span></span></a></li>'
+            % (e["group"], e["slug"], E(search_text(e), quote=True), e["slug"], e["date"], short_date(e["date"]),
+               minutes(e), E(e["title"]), sub, exc))
+
+
+def pillar_li(e, n):
+    return ('<li data-kind="creed" data-slug="%s" data-text="%s"><a class="pillar-card" href="/writing/%s/">'
+            '<span class="p-num" aria-hidden="true">%s</span>'
+            '<span class="p-name"><span class="sr-only">Pillar %s: </span>%s</span>'
+            '<span class="p-len">%d min read</span><span class="e-hit" hidden></span></a></li>'
+            % (e["slug"], E(search_text(e), quote=True), e["slug"], ROMAN[n], ROMAN[n], E(pillar_name(e["title"])),
+               minutes(e)))
+
+
+ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
+GROUP_ID = {"essay": "essays", "creed": "creed", "paper": "papers"}
+GROUP_NOTE = {
+    "essay": "Newest first.",
+    "creed": "Seven pillars. Read them in order.",
+    "paper": "Long-form, with notes and sources.",
+}
 
 
 def sorted_group(essays, g):
@@ -441,23 +483,64 @@ def archive_page(base, essays, has_creed):
             '</header>\n<section class="signup-box" aria-labelledby="empty-h">\n'
             '<h2 class="label" id="empty-h">New essays by email</h2>\n' + signup_form("archive", "/writing/") + '\n</section>\n</main>')
     else:
-        parts = ['<main class="read-wrap" id="main">\n<header>\n<p class="kicker">Writing</p>\n'
+        groups = [(g, label, sorted_group(essays, g)) for g, label in GROUPS]
+        groups = [x for x in groups if x[2]]
+        parts = ['<main class="read-wrap archive" id="main">\n<header class="archive-head">\n<p class="kicker">Writing</p>\n'
                  '<h1 class="hero"><span class="line one">From the</span> <span class="line two"><span class="molten">desk.</span></span></h1>\n'
-                 '<p class="lede">%s</p>\n</header>\n<div class="head-rule" role="presentation"></div>' % E(TAGLINE)]
-        for g, label in GROUPS:
-            items = sorted_group(essays, g)
-            if not items:
-                continue
-            parts.append('<section class="group" aria-labelledby="g-%s">\n<h2 class="group-h" id="g-%s">%s</h2>\n<ol class="entries">\n%s\n</ol>\n</section>'
-                         % (g, g, E(label), "\n".join(entry_li(e) for e in items)))
+                 '<p class="lede">%s</p>\n</header>' % E(TAGLINE)]
+
+        # Finder: the tabs are plain jump links without JavaScript; js/archive.js turns them into filters
+        # and shows the search box (titles and summaries at once, the full text once it has loaded).
+        tabs = ['<a href="#%s" data-filter="all" aria-pressed="true">All<span class="n">%d</span></a>'
+                % (GROUP_ID[groups[0][0]], len(essays))]
+        for g, label, items in groups:
+            tabs.append('<a href="#%s" data-filter="%s" aria-pressed="false">%s<span class="n">%d</span></a>'
+                        % (GROUP_ID[g], g, E(label), len(items)))
+        parts.append(
+            '<div class="finder" role="search" aria-label="Find writing">\n'
+            '<nav class="tabs" aria-label="Kinds of writing">%s</nav>\n'
+            '<div class="search" data-search hidden>\n'
+            '<label class="sr-only" for="find">Search the writing</label>\n'
+            '<input id="find" type="search" placeholder="Search titles, summaries and full text" autocomplete="off" spellcheck="false">\n'
+            '</div>\n'
+            '<p class="find-status" role="status" aria-live="polite"></p>\n'
+            '</div>' % "".join(tabs))
+
+        newest = max(essays, key=lambda e: (e["date"], e["title"]))
+        exc = newest["excerpt"]
+        parts.append(
+            '<section class="featured" aria-labelledby="feat-h" data-featured>\n'
+            '<h2 class="label" id="feat-h">Latest</h2>\n'
+            '<a class="feat-card" href="/writing/%s/">\n'
+            '<span class="f-kind">%s</span>\n<span class="f-title">%s</span>\n%s'
+            '<span class="f-excerpt">%s</span>\n'
+            '<span class="f-meta"><time datetime="%s">%s</time> &middot; %d min read</span>\n'
+            '<span class="f-go" aria-hidden="true">Read &rarr;</span>\n</a>\n</section>'
+            % (newest["slug"], E(GROUP_KICKER[newest["group"]]), E(newest["title"]),
+               '<span class="f-sub">%s</span>\n' % E(newest["subtitle"]) if newest["subtitle"] else "",
+               E(exc), newest["date"], human_date(newest["date"]), minutes(newest)))
+
+        for g, label, items in groups:
+            gid = GROUP_ID[g]
+            if g == "creed":
+                lis = "\n".join(pillar_li(e, e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1)
+                                for i, e in enumerate(items))
+                body = '<ol class="pillars-grid">\n%s\n</ol>' % lis
+            else:
+                body = '<ol class="entries">\n%s\n</ol>' % "\n".join(entry_li(e) for e in items)
+            parts.append(
+                '<section class="group group-%s" id="%s" data-group="%s" aria-labelledby="g-%s">\n'
+                '<h2 class="group-h" id="g-%s">%s<span class="n">%d</span></h2>\n<p class="group-note">%s</p>\n%s\n</section>'
+                % (g, gid, g, g, g, E(label), len(items), GROUP_NOTE[g], body))
         if has_creed:
             parts.append('<p class="more"><a href="/creed/">Read the Chimera Creed in full &rarr;</a></p>')
+        parts.append('<p class="no-match" hidden>Nothing matches that. Try a shorter word, or <button type="button" data-clear>show everything</button>.</p>')
         parts.append('<section class="signup-box" aria-labelledby="arch-h">\n<h2 class="label" id="arch-h">New essays by email</h2>\n'
                      + signup_form("archive", "/writing/") + '\n</section>\n</main>')
         main = "\n".join(parts)
     return shell(base, title="Writing — %s" % SITE_NAME,
                  desc="Essays by Josiah Koplick. " + TAGLINE, path="/writing/", main=main,
-                 scripts=(YEAR_JS,), current="/writing/")
+                 scripts=(YEAR_JS, "/js/archive.js?v=" + JS_ARCHIVE_V), current="/writing/")
 
 
 def creed_page(base, creed, essays):
@@ -669,6 +752,14 @@ def main():
     latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": "/writing/%s/" % r["slug"], "date": r["date"]}
               for r in rows[:3]]
     write(wdir / "latest.json", json.dumps({"posts": latest}, ensure_ascii=False, indent=2) + "\n")
+    # Full text for the archive's search box. Loaded only when someone starts searching.
+    # One line per paragraph, heading or list item, so a search snippet never runs a heading into the text.
+    def lines(h):
+        h = re.sub(r"<sup[^>]*>.*?</sup>", "", h, flags=re.S)
+        h = re.sub(r"</(?:p|h[1-6]|li|blockquote|td|th|dt|dd)>", "\n", h)
+        return "\n".join(x for x in (plain(l) for l in h.split("\n")) if x)
+    search = [{"slug": e["slug"], "text": lines(e["body_html"])} for e in essays]
+    write(wdir / "search.json", json.dumps(search, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     cdir = out / "creed"
     if has_creed:

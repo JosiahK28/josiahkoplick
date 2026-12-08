@@ -72,6 +72,10 @@
 html {
   background: var(--ink-deep);
   color-scheme: dark;
+  /* Big screens get the same page, larger: past a 1920 x 1060 window everything scales up together
+     (a 4K screen at 100% sees the 1080p layout at double size, not a small island in the middle).
+     Never smaller than the reader's own default size. */
+  font-size: clamp(100%, min(100vw / 120, 100vh / 66.25), 200%);
 }
 
 body {
@@ -820,6 +824,19 @@ h1 .two {
    flicker. Drop it there; dense screens keep the moving grain. */
 @media (max-resolution: 1.25dppx) {
   .grain { display: none; }
+
+  /* At 1x the finest hairlines of the display face fall between pixels and break up, and small
+     spaced-out capitals blur. Use the sturdier cut of Fraunces and give the labels a little more size. */
+  h1,
+  .lost-num { font-variation-settings: "opsz" 96; }
+
+  .topbar,
+  .kicker,
+  .latest-h,
+  .e-date,
+  .go,
+  .latest-all,
+  .foot { font-size: 0.78rem; letter-spacing: 0.15em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
