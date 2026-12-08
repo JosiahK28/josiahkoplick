@@ -23,7 +23,7 @@ Frontmatter (only these fields are read; anything else, such as `note` or `statu
     date: 2026-12-25        # required, YYYY-MM-DD
     updated: 2027-01-03     # optional, shown as "Updated ..."
     slug: optional-slug     # default: from the title
-    group: essay            # essay | creed | paper (default essay)
+    group: essay            # essay | creed | paper | poem (default essay)
     order: 1                # creed pillars only
     summary: Optional one-line description for the lists, feed and link previews (wins over precis)
     precis: Optional short summary, or put a "## Precis" section at the top of the body

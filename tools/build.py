@@ -41,9 +41,9 @@ NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
 
-GROUPS = (("essay", "Essays"), ("creed", "The Chimera Creed"), ("paper", "Papers"))
-PAGER_LABEL = {"essay": "More essays", "creed": "More of the Chimera Creed", "paper": "More papers"}
-GROUP_KICKER = {"essay": "Essay", "creed": "The Chimera Creed", "paper": "Paper"}
+GROUPS = (("essay", "Essays"), ("creed", "The Chimera Creed"), ("paper", "Papers"), ("poem", "Poems"))
+PAGER_LABEL = {"essay": "More essays", "creed": "More of the Chimera Creed", "paper": "More papers", "poem": "More poems"}
+GROUP_KICKER = {"essay": "Essay", "creed": "The Chimera Creed", "paper": "Paper", "poem": "Poem"}
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
@@ -187,7 +187,7 @@ def load_essay(path):
     subtitle = str(meta.get("subtitle") or "").strip()
     group = str(meta.get("group") or "essay").strip()
     if group not in GROUP_KICKER:
-        fail("%s: group must be essay, creed or paper (got %r)" % (path, group))
+        fail("%s: group must be essay, creed, paper or poem (got %r)" % (path, group))
     slug = slugify(str(meta.get("slug") or title))[:80].strip("-")
     if not slug:
         fail("%s: cannot make a slug" % path)
@@ -245,7 +245,8 @@ def load_essay(path):
         excerpt = plain(precis_html)
     else:
         # First real paragraph: skip short lines such as a byline or a pillar's numbered name.
-        paras = [plain(x) for x in re.findall(r"<p>(.*?)</p>", body_html, re.S)]
+        # A line break inside a paragraph is a verse line: quote it the usual way, with a slash.
+        paras = [plain(re.sub(r"\s*<br\s*/?>\s*", " / ", x)) for x in re.findall(r"<p>(.*?)</p>", body_html, re.S)]
         excerpt = next((x for x in paras if len(x.split()) >= 12), paras[0] if paras else "")
     excerpt = truncate(excerpt)
 
@@ -480,7 +481,7 @@ def row_li(e, num=""):
 
 
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
-GROUP_ID = {"essay": "essays", "creed": "creed", "paper": "papers"}
+GROUP_ID = {"essay": "essays", "creed": "creed", "paper": "papers", "poem": "poems"}
 
 
 def sorted_group(essays, g):
@@ -740,7 +741,7 @@ def main():
     has_creed = creed_src.is_file()
 
     # Essay pages. Previous and next stay inside the piece's own series, in reading order:
-    # the Creed by pillar number, essays and papers from older to newer.
+    # the Creed by pillar number, the others from older to newer.
     wdir = out / "writing"
     for g, _ in GROUPS:
         series = sorted_group(essays, g)
