@@ -597,8 +597,7 @@ ABOUT_LINKS = [
 ABOUT_MOTTO = "Character is not declared. It is built."
 ABOUT_PARAS = [
     "In 2026 I lost most of what I\u2019d spent years building \u2014 the relationships, the independence, the sense that "
-    "I had things under control \u2014 and had to start over with less than I began with. "
-    "This site is what came out of the rebuild.",
+    "I had things under control \u2014 and had to start over with less than I began with.",
     "The Hybrid Right is the name for what came out of it: unflinching realism about power and incentives, "
     "hard-earned pragmatism about male purpose, national populism that puts actual citizens first, and biblical "
     "truth as the only foundation that has ever produced enduring civilizations. Not a party. Not a meme. "
