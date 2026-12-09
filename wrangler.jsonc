@@ -2,6 +2,14 @@
   "name": "josiahkoplick",
   "compatibility_date": "2026-11-17",
   "main": "worker.js",
+  // No *.workers.dev address and no preview URLs: the account's workers.dev name gives away a private
+  // address, and a second public origin would sit outside any zone rules. The site lives only here:
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "josiahkoplick.com", "custom_domain": true },
+    { "pattern": "www.josiahkoplick.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
