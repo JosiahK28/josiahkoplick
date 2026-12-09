@@ -24,8 +24,7 @@
     {
       "binding": "DB",
       "database_name": "josiahkoplick-letters",
-      // PLACEHOLDER. Replaced at launch with the id printed by `wrangler d1 create josiahkoplick-letters`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "29a4bca9-94be-468a-aa76-04674cc74819",
       "migrations_dir": "migrations"
     }
   ]
