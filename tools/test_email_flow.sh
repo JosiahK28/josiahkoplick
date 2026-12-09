@@ -22,7 +22,7 @@ loc()  { curl -s -o /dev/null -w '%{redirect_url}' "$@"; }
 mails() { sleep 0.6; grep -c '^\[dev mail\]' "$LOG"; }
 
 $W d1 migrations apply josiahkoplick-letters --local --persist-to "$PERSIST" >/dev/null 2>&1 || { echo "migrations failed"; exit 1; }
-$W dev --local --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE >"$LOG" 2>&1 &
+$W dev --local --infer-origin-from-routes=false --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null; pkill -P $PID 2>/dev/null; rm -rf "$WORK"' EXIT
 for i in $(seq 1 60); do curl -s -o /dev/null "$BASE/" && break; sleep 1; done
