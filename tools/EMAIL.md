@@ -72,4 +72,6 @@ npx wrangler@latest d1 execute josiahkoplick-letters --remote --command "SELECT 
 ## Testing on your laptop
 
 `bash tools/test_email_flow.sh` starts a local copy on port 8787 with a throwaway database and runs every path.
-Nothing is sent: with no `RESEND_API_KEY`, the confirmation email is printed in the log instead.
+Nothing is sent: with no `RESEND_API_KEY` and a localhost `SITE_URL`, the confirmation email is printed in the log instead. On the real site a missing key sends nothing and logs an error (no addresses in the logs).
+
+Abuse limits (worker.js): 20 signups per IP per hour (IPv6: per /64); at most 3 confirmation emails per inbox per 24 hours (Gmail dots and `+tags` count as one inbox); at most 60 confirmation emails per hour site-wide. The reply is the same, and takes the same time, whether or not the address is already on the list.

@@ -57,7 +57,7 @@ external resource must be added there. Fonts are self-hosted in `fonts/` (latin 
 
 `og.png` is the 1200×630 card shown when the link is shared. `DESIGN.md` is the full design system (colors, type, components, motion, voice) for making anything else in this style.
 
-Every request runs through `worker.js` first (`run_worker_first`), so `www.` gets a 301 to the bare domain.
+Every request runs through `worker.js` first (`run_worker_first`), so `www.` gets a 308 to the bare domain.
 Any address that is not a file gets `404.html`, styled like the index, with a real 404 status.
 
 ## Backups

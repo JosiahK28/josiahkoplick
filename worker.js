@@ -30,7 +30,9 @@ const CONSENT_TEXT =
 const DEFAULT_FROM = "Josiah Koplick <letters@josiahkoplick.com>";
 const CONFIRM_TTL = 7 * 24 * 3600;
 const RESEND_COOLDOWN = 60; // seconds before a pending address is mailed another confirm link
-const RATE_MAX = 20; // signups per IP hash per hour
+const RATE_MAX = 20; // signups per IP hash (IPv6: per /64) per hour
+const ADDR_MAX = 3; // confirmation emails per address per 24 hours (Gmail dots and +tags count as one address)
+const GLOBAL_MAX = 60; // confirmation emails per hour across the whole site: a ceiling on abuse of the form
 const MAX_BODY = 8192;
 
 function secure(res) {
@@ -44,10 +46,10 @@ export default {
     const url = new URL(request.url);
     if (url.hostname.startsWith("www.")) {
       url.hostname = url.hostname.slice(4);
-      return secure(Response.redirect(url.toString(), 301));
+      return secure(Response.redirect(url.toString(), 308)); // 308 keeps a POST a POST
     }
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      return secure(await api(request, env, url));
+      return secure(await api(request, env, url, ctx));
     }
     if (url.pathname === "/subscribe/" && url.searchParams.has("status")) {
       return secure(await statusPage(request, env, url));
@@ -58,7 +60,7 @@ export default {
 
 /* ---------- API ---------- */
 
-async function api(request, env, url) {
+async function api(request, env, url, ctx) {
   const routes = {
     "/api/subscribe": { POST: subscribe },
     "/api/confirm": { GET: confirm },
@@ -71,14 +73,14 @@ async function api(request, env, url) {
   const handler = route[method];
   if (!handler) return json({ error: "method_not_allowed" }, 405, { allow: Object.keys(route).join(", ") });
   try {
-    return await handler(request, env, url);
+    return await handler(request, env, url, ctx);
   } catch (e) {
     console.error("api error", url.pathname, e && e.message);
     return wantsJson(request) ? json({ error: "server_error" }, 500) : redirect(env, "/subscribe/?status=error");
   }
 }
 
-async function subscribe(request, env, url) {
+async function subscribe(request, env, url, ctx) {
   const asJson = wantsJson(request);
   const done = (status, code = 200, extra = {}) =>
     asJson ? json({ ok: status === "check", status, ...extra }, code) : redirect(env, `/subscribe/?status=${status}`);
@@ -99,15 +101,26 @@ async function subscribe(request, env, url) {
   if (!(await underRateLimit(request, env))) return done("error", 429);
 
   const source = cleanSource(body.source);
+  const site = siteUrl(env, url);
+  // Everything that depends on whether the address is already on the list (database lookup, write, email)
+  // runs after the reply has gone, so the reply looks and takes the same for every address: nobody can
+  // learn who is subscribed from the answer or its timing.
+  const work = signupWork(env, email, source, site).catch((e) => console.error("signup error", e && e.message));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(work);
+  else await work;
+  return done("check");
+}
+
+async function signupWork(env, email, source, site) {
   const now = Math.floor(Date.now() / 1000);
   const existing = await env.DB.prepare("SELECT id, status, confirm_sent_at FROM subscribers WHERE email = ?").bind(email).first();
 
-  // Already confirmed: look identical to a new signup, send nothing (no enumeration).
-  if (existing && existing.status === "confirmed") return done("check");
+  // Already confirmed: send nothing.
+  if (existing && existing.status === "confirmed") return;
   // Pending and a link went out a moment ago: do not mail again.
-  if (existing && existing.status === "pending" && existing.confirm_sent_at && now - existing.confirm_sent_at < RESEND_COOLDOWN) {
-    return done("check");
-  }
+  if (existing && existing.status === "pending" && existing.confirm_sent_at && now - existing.confirm_sent_at < RESEND_COOLDOWN) return;
+  // Caps on confirmation mail, so the form cannot be used to flood someone's inbox or burn the sending quota.
+  if (!(await mailAllowed(env, email))) return;
 
   const token = randomToken();
   const hash = await sha256Hex(token);
@@ -123,7 +136,6 @@ async function subscribe(request, env, url) {
     ).bind(email, hash, now + CONFIRM_TTL, now, randomToken(), source, now, CONSENT_TEXT).run();
   }
 
-  const site = siteUrl(env, url);
   const link = `${site}/api/confirm?token=${token}`;
   const sent = await sendMail(env, {
     to: email,
@@ -131,8 +143,7 @@ async function subscribe(request, env, url) {
     text: render(confirmTxt, { confirm_url: link, site_url: site }, false),
     html: render(confirmHtml, { confirm_url: link, site_url: site }, true),
   });
-  if (!sent) return done("error", 502);
-  return done("check");
+  if (!sent) console.error("confirm email not sent");
 }
 
 async function confirm(request, env, url) {
@@ -243,17 +254,71 @@ async function sha256Hex(s) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function salt(env) {
+  return env.IP_SALT || "josiahkoplick-letters";
+}
+
+// IPv4 as is; IPv6 cut to its /64, because one connection usually holds a whole /64.
+function ipBucket(ip) {
+  if (!ip.includes(":")) return ip;
+  let [head, tail] = ip.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail !== undefined ? (tail ? tail.split(":") : []) : [];
+  const full = tail !== undefined ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return full.slice(0, 4).map((g) => (g || "0").toLowerCase().replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
+// One address however it is spelled: case, Gmail dots and "+tag" all reach the same inbox.
+function canonicalEmail(email) {
+  let [local, domain] = email.split("@");
+  local = local.split("+")[0];
+  if (domain === "gmail.com" || domain === "googlemail.com") {
+    local = local.replace(/\./g, "");
+    domain = "gmail.com";
+  }
+  return `${local}@${domain}`;
+}
+
+function hourNow() {
+  return Math.floor(Date.now() / 3600000);
+}
+
+async function countSince(env, key, fromWindow) {
+  const row = await env.DB.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM rate_limits WHERE key = ? AND window >= ?")
+    .bind(key, fromWindow).first();
+  return row ? row.n : 0;
+}
+
+async function bump(env, key, window) {
+  await env.DB.prepare(
+    "INSERT INTO rate_limits (key, window, count) VALUES (?, ?, 1) ON CONFLICT (key, window) DO UPDATE SET count = count + 1"
+  ).bind(key, window).run();
+}
+
 async function underRateLimit(request, env) {
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   if (!env.IP_SALT) console.warn("IP_SALT is not set: rate-limit keys use a public default salt (EMAIL.md step 5)");
-  const key = (await sha256Hex(`${env.IP_SALT || "josiahkoplick-letters"}|${ip}`)).slice(0, 32);
-  const hour = Math.floor(Date.now() / 3600000);
-  const row = await env.DB.prepare(
-    "INSERT INTO rate_limits (key, window, count) VALUES (?, ?, 1) ON CONFLICT (key, window) DO UPDATE SET count = count + 1 RETURNING count"
-  ).bind(key, hour).first();
-  // Tidy old windows now and then.
-  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(hour - 2).run();
-  return row.count <= RATE_MAX;
+  const key = (await sha256Hex(`${salt(env)}|${ipBucket(ip)}`)).slice(0, 32);
+  const hour = hourNow();
+  // Over the limit: refuse without writing, so a flood cannot also run up database writes.
+  if ((await countSince(env, key, hour)) >= RATE_MAX) return false;
+  await bump(env, key, hour);
+  // Tidy old windows now and then (address counts look back 24 hours).
+  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE window < ?").bind(hour - 25).run();
+  return true;
+}
+
+async function mailAllowed(env, email) {
+  const hour = hourNow();
+  if ((await countSince(env, "global", hour)) >= GLOBAL_MAX) {
+    console.warn("confirmation mail ceiling reached this hour");
+    return false;
+  }
+  const addrKey = "addr:" + (await sha256Hex(`${salt(env)}|${canonicalEmail(email)}`)).slice(0, 32);
+  if ((await countSince(env, addrKey, hour - 23)) >= ADDR_MAX) return false;
+  await bump(env, "global", hour);
+  await bump(env, addrKey, hour);
+  return true;
 }
 
 // {{name}} placeholders. HTML templates get escaped values.
@@ -264,10 +329,16 @@ function render(tpl, vars, html) {
   });
 }
 
-// Resend HTTP API. With no RESEND_API_KEY (local dev) the email is printed instead of sent.
+// Resend HTTP API. With no RESEND_API_KEY the email is printed instead of sent, but only on a localhost
+// SITE_URL (local dev and tests). On the real site a missing key is an error: never print addresses or links
+// to the production logs, and never tell a reader to check an inbox nothing was sent to.
 async function sendMail(env, { to, subject, text, html }) {
   const from = env.MAIL_FROM || DEFAULT_FROM;
   if (!env.RESEND_API_KEY) {
+    if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(String(env.SITE_URL || ""))) {
+      console.error("RESEND_API_KEY is not set: email not sent");
+      return false;
+    }
     console.log(`[dev mail] no RESEND_API_KEY, not sending.\nFrom: ${from}\nTo: ${to}\nSubject: ${subject}\n\n${text}\n[end dev mail]`);
     return true;
   }

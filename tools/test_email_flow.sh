@@ -18,7 +18,8 @@ q() { $W d1 execute josiahkoplick-letters --local --persist-to "$PERSIST" --json
 val() { q "$1" | python3 -c 'import sys,json; r=json.load(sys.stdin)[0]["results"]; print(list(r[0].values())[0] if r else "")'; }
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 loc()  { curl -s -o /dev/null -w '%{redirect_url}' "$@"; }
-mails() { grep -c '^\[dev mail\]' "$LOG"; }
+# Signup work (lookup, write, mail) runs after the reply (ctx.waitUntil), so let it land before counting.
+mails() { sleep 0.6; grep -c '^\[dev mail\]' "$LOG"; }
 
 $W d1 migrations apply josiahkoplick-letters --local --persist-to "$PERSIST" >/dev/null 2>&1 || { echo "migrations failed"; exit 1; }
 $W dev --local --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE >"$LOG" 2>&1 &
@@ -137,7 +138,22 @@ check "POST /api/confirm -> 405" "$(code -X POST $BASE/api/confirm)" "405"
 # --- rate limit ---
 for i in $(seq 1 22); do R="$(code -X POST -H 'cf-connecting-ip: 203.0.113.9' -d "email=rate$i@example.com" $BASE/api/subscribe)"; done
 check "rate limit kicks in (last of 22 -> 303 to error)" "$(loc -X POST -H 'cf-connecting-ip: 203.0.113.9' -d 'email=rate99@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=error"
+check "over the limit writes nothing more" "$(val "select max(count) from rate_limits where key not like 'addr:%' and key != 'global'")" "20"
 check "no raw IP stored" "$(val "select count(*) from rate_limits where key like '%203.0.113.9%'")" "0"
+
+# --- IPv6: one /64 shares a bucket ---
+for i in $(seq 1 20); do curl -s -o /dev/null -X POST -H "cf-connecting-ip: 2001:db8:aa:bb::$i" -d "email=v6n$i@example.com" $BASE/api/subscribe; done
+check "IPv6 addresses in one /64 share a limit" "$(loc -X POST -H 'cf-connecting-ip: 2001:db8:aa:bb:ffff::1' -d 'email=v6x@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=error"
+check "another /64 is not limited" "$(loc -X POST -H 'cf-connecting-ip: 2001:db8:aa:bc::1' -d 'email=v6y@example.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
+
+# --- one inbox gets at most 3 confirmation mails a day, however it is spelled ---
+B5="$(mails)"
+for v in bomb.target bombtarget+a b.o.m.b.target+b Bomb.Target+c bo.mbtarget+d; do
+  q "update subscribers set confirm_sent_at = 1" >/dev/null   # skip the 60 s cooldown
+  curl -s -o /dev/null -X POST -H "cf-connecting-ip: 198.51.100.$RANDOM" --data-urlencode "email=$v@gmail.com" $BASE/api/subscribe
+done
+check "Gmail dots and +tags capped at 3 mails a day" "$(( $(mails) - B5 ))" "3"
+check "capped signup still looks the same to the caller" "$(loc -X POST -H 'cf-connecting-ip: 198.51.100.250' --data-urlencode 'email=bombtarget+z@gmail.com' $BASE/api/subscribe)" "$BASE/subscribe/?status=check"
 
 # --- site basics ---
 H="$(curl -s -D - -o /dev/null $BASE/)"
@@ -146,7 +162,7 @@ echo "$H" | grep -qi "form-action 'none'" && bad "CSP no longer 'none'" "still n
 for h in strict-transport-security x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
   echo "$H" | grep -qi "^$h:" && ok "header $h on /" || bad "header $h on /" "missing"
 done
-check "www -> 301 to bare domain" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.localhost:8787' $BASE/ )" "301 http://localhost:8787/"
+check "www -> 308 to bare domain" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -H 'Host: www.localhost:8787' $BASE/ )" "308 http://localhost:8787/"
 echo "$(curl -s -D - -o /dev/null -H 'Host: www.localhost:8787' $BASE/)" | grep -qi "^content-security-policy" && ok "security headers on www redirect" || bad "security headers on www redirect" "missing"
 
 echo; echo "passed: $pass  failed: $fail"
