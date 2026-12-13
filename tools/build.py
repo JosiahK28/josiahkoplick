@@ -704,7 +704,7 @@ def subscribe_page(base):
     statuses = [
         ("check", "Check your email to confirm."),
         ("confirmed", "You're on the list."),
-        ("invalid", "That email address or link did not work. Check it and sign up again below."),
+        ("invalid", "That link did not work, or it has expired. Sign up again below and use the link in the newest email."),
         ("left", "You're unsubscribed. No more email."),
         ("error", "Something went wrong. Try again in a minute."),
     ]

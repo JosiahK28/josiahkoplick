@@ -22,7 +22,7 @@ loc()  { curl -s -o /dev/null -w '%{redirect_url}' "$@"; }
 mails() { sleep 0.6; grep -c '^\[dev mail\]' "$LOG"; }
 
 $W d1 migrations apply josiahkoplick-letters --local --persist-to "$PERSIST" >/dev/null 2>&1 || { echo "migrations failed"; exit 1; }
-$W dev --local --infer-origin-from-routes=false --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE >"$LOG" 2>&1 &
+$W dev --local --infer-origin-from-routes=false --port $PORT --persist-to "$PERSIST" --var SITE_URL:$BASE --var IP_SALT:test-salt >"$LOG" 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null; pkill -P $PID 2>/dev/null; rm -rf "$WORK"' EXIT
 for i in $(seq 1 60); do curl -s -o /dev/null "$BASE/" && break; sleep 1; done
@@ -102,6 +102,16 @@ B3="$(mails)"
 curl -s -o /dev/null -X POST -d 'email=reader1@example.com' $BASE/api/subscribe
 check "unsubscribed address can sign up again (pending, mail sent)" "$(val "select status from subscribers where email='reader1@example.com'")|$(( $(mails) - B3 ))" "pending|1"
 check "unsub token stable across resubscribe" "$(val "select unsub_token from subscribers where email='reader1@example.com'")" "$UT"
+
+# --- a repeat signup resends the same link, so the older email still works (added 2026-12-13) ---
+curl -s -o /dev/null -X POST -d 'email=reader9@example.com' $BASE/api/subscribe; sleep 0.6
+L9A="$(grep -o "http[^ ]*/api/confirm?token=[A-Za-z0-9_-]*" "$LOG" | tail -1)"
+q "update subscribers set confirm_sent_at = 1 where email='reader9@example.com'" >/dev/null   # skip the cooldown
+curl -s -o /dev/null -X POST -d 'email=reader9@example.com' $BASE/api/subscribe; sleep 0.6
+L9B="$(grep -o "http[^ ]*/api/confirm?token=[A-Za-z0-9_-]*" "$LOG" | tail -1)"
+check "repeat signup sends the same link" "$([ -n "$L9A" ] && [ "$L9A" = "$L9B" ] && echo same || echo different)" "same"
+check "first email's link confirms after a repeat signup" "$(loc "$L9A")" "$BASE/subscribe/?status=confirmed"
+check "repeat-signup row confirmed" "$(val "select status from subscribers where email='reader9@example.com'")" "confirmed"
 
 # --- confirm survives mail scanners (added 2026-12-07 review) ---
 IP3="-H cf-connecting-ip:198.51.100.7"

@@ -113,7 +113,7 @@ async function subscribe(request, env, url, ctx) {
 
 async function signupWork(env, email, source, site) {
   const now = Math.floor(Date.now() / 1000);
-  const existing = await env.DB.prepare("SELECT id, status, confirm_sent_at FROM subscribers WHERE email = ?").bind(email).first();
+  const existing = await env.DB.prepare("SELECT id, status, confirm_sent_at, confirm_expires_at FROM subscribers WHERE email = ?").bind(email).first();
 
   // Already confirmed: send nothing.
   if (existing && existing.status === "confirmed") return;
@@ -122,18 +122,22 @@ async function signupWork(env, email, source, site) {
   // Caps on confirmation mail, so the form cannot be used to flood someone's inbox or burn the sending quota.
   if (!(await mailAllowed(env, email))) return;
 
-  const token = randomToken();
+  // A repeat signup while a link is still live sends that same link again, so an older email in the
+  // reader's inbox (Gmail shows them together) still works. Only a lapsed or cleared link is replaced.
+  const live = existing && existing.status === "pending" && existing.confirm_expires_at > now + 3600;
+  const expires = live ? existing.confirm_expires_at : now + CONFIRM_TTL;
+  const token = await confirmToken(env, email, expires);
   const hash = await sha256Hex(token);
   if (existing) {
     await env.DB.prepare(
       "UPDATE subscribers SET status = 'pending', confirm_token_hash = ?, confirm_expires_at = ?, confirm_sent_at = ?, " +
         "source = ?, consent_text = ?, created_at = ?, unsubscribed_at = NULL WHERE id = ?"
-    ).bind(hash, now + CONFIRM_TTL, now, source, CONSENT_TEXT, now, existing.id).run();
+    ).bind(hash, expires, now, source, CONSENT_TEXT, now, existing.id).run();
   } else {
     await env.DB.prepare(
       "INSERT INTO subscribers (email, status, confirm_token_hash, confirm_expires_at, confirm_sent_at, unsub_token, source, created_at, consent_text) " +
         "VALUES (?, 'pending', ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(email, hash, now + CONFIRM_TTL, now, randomToken(), source, now, CONSENT_TEXT).run();
+    ).bind(email, hash, expires, now, randomToken(), source, now, CONSENT_TEXT).run();
   }
 
   const link = `${site}/api/confirm?token=${token}`;
@@ -242,11 +246,24 @@ function siteUrl(env, url) {
   return String(env.SITE_URL || url.origin).replace(/\/+$/, "");
 }
 
-function randomToken() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
+function b64url(bytes) {
   let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function randomToken() {
+  return b64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+// The confirm token for one address and one expiry time: the same inputs always give the same link, so a
+// repeat signup can resend it. Keyed with the IP_SALT secret, so nobody can work it out from the address.
+// Without the secret it falls back to a random token (each email then replaces the last link).
+async function confirmToken(env, email, expires) {
+  if (!env.IP_SALT) return randomToken();
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.IP_SALT),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`confirm\n${email}\n${expires}`)));
 }
 
 async function sha256Hex(s) {
