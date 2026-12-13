@@ -1,6 +1,6 @@
 ---
 title: "Chimera Creed IV: Discerning Loyalty"
-date: "2026-12-14"
+date: "2026-12-13"
 group: "creed"
 order: 4
 ---

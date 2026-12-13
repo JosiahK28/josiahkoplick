@@ -1,6 +1,6 @@
 ---
 title: "Chimera Creed V: Unclouded Realism"
-date: "2026-12-14"
+date: "2026-12-13"
 group: "creed"
 order: 5
 ---

@@ -1,7 +1,7 @@
 ---
 title: "The Synthesis of Order"
 subtitle: "The Serpent and the Dove"
-date: "2026-12-14"
+date: "2026-12-13"
 group: "essay"
 slug: "the-serpent-and-the-dove"
 summary: "The Right is meant to be Christian, yet it has split Christ's command in half: Doves keep innocence and give up knowledge, Serpents keep knowledge and give up innocence. This is the case for the third path, the dove that has studied the serpent."

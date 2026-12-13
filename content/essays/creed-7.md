@@ -1,6 +1,6 @@
 ---
 title: "Chimera Creed VII: The Vocation of Renewal"
-date: "2026-12-14"
+date: "2026-12-13"
 group: "creed"
 order: 7
 ---

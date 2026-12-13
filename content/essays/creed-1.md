@@ -1,7 +1,7 @@
 ---
 title: "Chimera Creed I: The Sovereignty of Christ"
 date: "2026-07-19"
-updated: "2026-12-14"
+updated: "2026-12-13"
 group: "creed"
 order: 1
 ---

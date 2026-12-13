@@ -1,7 +1,7 @@
 ---
 title: "Chimera Creed II: Radical Accountability"
 date: "2026-07-23"
-updated: "2026-12-14"
+updated: "2026-12-13"
 group: "creed"
 order: 2
 ---
