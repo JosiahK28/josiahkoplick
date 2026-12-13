@@ -414,7 +414,8 @@ h1 .two {
 
 /* ---------- Introduction (moved from The Hidden Forge) ---------- */
 
-.intro {
+/* Scoped to the masthead: the signup blocks also use .intro and sit flush, not indented. */
+.mast .intro {
   max-width: 27rem;
   margin: 2.2rem 0 0;
   padding-left: 1.25rem;
@@ -463,6 +464,53 @@ h1 .two {
 @media (hover: hover) {
   .intro-more:hover { color: var(--gold-white); }
   .intro-more:hover i { translate: 4px 0; }
+}
+
+/* The one link a first-time reader needs: where to begin. */
+.start-here {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  margin: 1.6rem 0 0 1.25rem;
+  padding: 0.55rem 0 0.45rem;
+  border-bottom: 1px solid rgba(184, 137, 74, 0.5);
+  color: var(--parchment);
+  text-decoration: none;
+  animation: rise-fast 0.7s var(--ease) 0.16s backwards;
+  transition: border-color 300ms ease, color 300ms ease;
+}
+
+.start-here .sh-label {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: max(0.74rem, 11.5px);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.start-here .sh-title {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-variation-settings: "opsz" 48;
+}
+
+.start-here .sh-min {
+  color: var(--gold-bright);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+.start-here i { font-style: normal; display: inline-block; transition: translate 400ms var(--ease); }
+
+.start-here:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .start-here:hover { color: var(--gold-white); border-color: var(--gold-bright); }
+  .start-here:hover i { translate: 4px 0; }
 }
 
 /* ---------- Doors ---------- */

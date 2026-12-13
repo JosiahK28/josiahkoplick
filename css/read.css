@@ -1201,6 +1201,12 @@ html { scroll-padding-top: 5rem; }
   .site-nav { gap: 1rem; }
 }
 
+/* Small phones: the back link and three menu items share one line, so the spacing tightens. */
+@media (max-width: 26.5rem) {
+  .read .topbar { gap: 0.45rem; letter-spacing: 0.08em; }
+  .site-nav { gap: 0.6rem; }
+}
+
 /* ---------- Print ---------- */
 
 @media print {
@@ -1350,3 +1356,47 @@ html { scroll-padding-top: 5rem; }
 .from-back { margin: 0 0 1rem; font-style: italic; }
 .from-back a { color: var(--gold-bright); text-decoration: none; }
 .from-back a:hover { color: var(--gold-white); }
+
+/* A pillar's pointer back to the essay that makes the whole case. */
+.series-note {
+  margin: 0.9rem 0 0;
+  color: var(--parchment-soft);
+  font-style: italic;
+}
+
+.series-note a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.25em;
+}
+
+/* The starting essay's hand-off to Pillar I. */
+.where-next {
+  max-width: var(--measure);
+  margin-top: 3.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--gold);
+}
+
+.where-next p { margin: 0 0 0.8rem; color: var(--parchment-soft); }
+
+.where-next a {
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.25em;
+}
+
+.where-next a i { font-style: normal; display: inline-block; transition: translate 400ms var(--ease); }
+
+@media (hover: hover) {
+  .series-note a:hover,
+  .where-next a:hover { color: var(--gold-white); }
+  .where-next a:hover i { translate: 4px 0; }
+}
+
+/* The Where next block already draws the rule above the email box. */
+.where-next + .endmatter { margin-top: 2.6rem; }

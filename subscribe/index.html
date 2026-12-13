@@ -24,8 +24,8 @@
 <link rel="alternate" type="application/atom+xml" title="Josiah Koplick" href="/feed.xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=12">
-<link rel="stylesheet" href="/css/read.css?v=10">
+<link rel="stylesheet" href="/css/style.css?v=13">
+<link rel="stylesheet" href="/css/read.css?v=11">
 </head>
 <body class="read">
 <a class="skip" href="#main">Skip to the text</a>
@@ -54,9 +54,6 @@
 <p class="status" data-status="invalid" role="status" hidden>That email address or link did not work. Check it and sign up again below.</p>
 <p class="status" data-status="left" role="status" hidden>You&#x27;re unsubscribed. No more email.</p>
 <p class="status" data-status="error" role="status" hidden>Something went wrong. Try again in a minute.</p>
-<div class="prose">
-<p>You get an email when a new essay goes up. Nothing else. You can unsubscribe any time.</p>
-</div>
 <div class="signup-box" data-signup>
 <form class="signup" action="/api/subscribe" method="post">
   <label for="signup-email-subscribe">Your email address</label>
@@ -64,7 +61,7 @@
   <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
   <input type="hidden" name="source" value="/subscribe/">
   <button type="submit">Subscribe</button>
-  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. Unsubscribe any time.</p>
+  <p class="signup-note">First you get an email from Josiah Koplick asking you to confirm. Click the link in it to finish. Unsubscribe any time.</p>
 </form>
 </div>
 <form class="signup unsub" action="/api/unsubscribe" method="post" data-leave hidden>
@@ -79,7 +76,7 @@
   <footer class="foot">
     <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
     <span class="foot-mark" aria-hidden="true">&#10022;</span>
-    <nav class="foot-nav" aria-label="Footer"><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/feed.xml">Feed</a></nav>
+    <nav class="foot-nav" aria-label="Footer"><a href="/writing/">Writing</a><a href="/about/">About</a><a href="/subscribe/" aria-current="page">Subscribe</a><a href="/feed.xml">RSS feed</a></nav>
   </footer>
 </div>
 

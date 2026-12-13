@@ -32,8 +32,8 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "12"
-CSS_READ_V = "10"
+CSS_STYLE_V = "13"
+CSS_READ_V = "11"
 JS_READ_V = "3"
 JS_NAV_V = "2"
 JS_ARCHIVE_V = "4"
@@ -305,6 +305,14 @@ def cross_link(essays):
 
 # ---------- page shell ----------
 
+# Said under every signup form, so nobody waits for an essay without knowing to confirm first.
+SIGNUP_NOTE = ("First you get an email from Josiah Koplick asking you to confirm. Click the link in it to finish. "
+               "Unsubscribe any time.")
+
+# The piece a new reader should start with; it hands on to the Creed's first pillar.
+START_SLUG = "the-serpent-and-the-dove"
+
+
 def signup_form(uid, source, note=True):
     return (
         '<form class="signup" action="/api/subscribe" method="post">\n'
@@ -314,8 +322,7 @@ def signup_form(uid, source, note=True):
         '  <input type="hidden" name="source" value="%s">\n'
         '  <button type="submit">Subscribe</button>\n'
         '%s</form>' % (uid, uid, E(source, quote=True),
-                       '  <p class="signup-note">One email from Josiah Koplick when a new essay goes up. Nothing else. '
-                       'Unsubscribe any time.</p>\n' if note else "")
+                       '  <p class="signup-note">%s</p>\n' % SIGNUP_NOTE if note else "")
     )
 
 
@@ -333,9 +340,12 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
     def links(items):
         return "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if h == current else "", E(n))
                        for h, n in items)
-    nav_items = (("/writing/", "Writing"), ("/about/", "About"))
+    # The top bar leaves out the page you are on, so it fits on a phone; the footer keeps every link.
+    def top_links(items):
+        return links(tuple(i for i in items if i[0] != current))
+    nav_items = (("/writing/", "Writing"), ("/about/", "About"), ("/subscribe/", "Subscribe"))
     if back[0] != "/":
-        nav_items = (("/", "Home"), ("/about/", "About"))
+        nav_items = (("/", "Home"), ("/about/", "About"), ("/subscribe/", "Subscribe"))
     rule = ('<span class="rule" aria-hidden="true"><span class="rule-fill"></span></span>' if progress
             else '<span class="rule" aria-hidden="true"></span>')
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
@@ -396,8 +406,9 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 </html>
 """.format(t=t, desc=og_desc, robots=robots, url=url, og_type=og_type, site=SITE_NAME, base=base,
            sv=CSS_STYLE_V, rv=CSS_READ_V, ld=ld_html, bc=body_class, draft=draft_comment, skip=skip_target,
-           main=main, js=js, bh=back[0], bt=E(back[1]), rule=rule, nav=links(nav_items),
-           fnav=links((("/writing/", "Writing"), ("/about/", "About"), ("/feed.xml", "Feed"))))
+           main=main, js=js, bh=back[0], bt=E(back[1]), rule=rule, nav=top_links(nav_items),
+           fnav=links((("/writing/", "Writing"), ("/about/", "About"), ("/subscribe/", "Subscribe"),
+                        ("/feed.xml", "RSS feed"))))
 
 
 def meta_list(e):
@@ -410,7 +421,7 @@ def meta_list(e):
 
 # ---------- page builders ----------
 
-def essay_page(base, e, prev_e, next_e):
+def essay_page(base, e, prev_e, next_e, start=None, first_pillar=None):
     path = "/writing/%s/" % e["slug"]
     url = base + path
     pieces = ['<main class="read-wrap" id="main">\n<article>\n<header>']
@@ -422,6 +433,10 @@ def essay_page(base, e, prev_e, next_e):
     if e["subtitle"]:
         pieces.append('<p class="subtitle">%s</p>' % E(e["subtitle"]))
     pieces.append(meta_list(e))
+    # Each pillar points back to the essay that makes the whole case.
+    if e["group"] == "creed" and start:
+        pieces.append('<p class="series-note">Part of the Chimera Creed. The full case is in '
+                      '<a href="/writing/%s/"><em>%s</em></a>.</p>' % (start["slug"], E(start["subtitle"] or start["title"])))
     pieces.append('<hr class="head-rule">\n</header>')
 
     if e["precis_html"]:
@@ -441,6 +456,14 @@ def essay_page(base, e, prev_e, next_e):
 
     pieces.append('<div class="prose" id="essay-body">\n%s\n</div>\n</article>' % e["body_html"])
 
+    # The starting essay hands the reader on to the Creed, one pillar at a time.
+    if e["slug"] == START_SLUG and first_pillar:
+        pieces.append(
+            '<nav class="where-next" aria-labelledby="next-h">\n<h2 class="label" id="next-h">Where next</h2>\n'
+            '<p>The seven pillars of the Chimera Creed, one at a time.</p>\n'
+            '<a href="/writing/%s/">Start with Pillar I: %s <i aria-hidden="true">&rarr;</i></a>\n</nav>'
+            % (first_pillar["slug"], E(pillar_name(first_pillar["title"]))))
+
     share = "https://x.com/intent/post?url=%s&text=%s" % (
         urllib.parse.quote(url, safe=""), urllib.parse.quote(e["title"], safe=""))
     uid = "essay"
@@ -448,7 +471,7 @@ def essay_page(base, e, prev_e, next_e):
         '<section class="endmatter" aria-labelledby="end-h">\n'
         '<h2 class="label" id="end-h">New essays by email</h2>\n'
         '<p class="intro">An email when a new essay goes up, and nothing else.</p>\n'
-        + signup_form(uid, path, note=False) + '\n'
+        + signup_form(uid, path) + '\n'
         '<div class="actions">\n'
         '<button type="button" class="btn" data-copy data-url="%s" hidden>Copy the link</button>\n'
         '<input class="copy-field" type="text" readonly aria-label="Link to this essay" hidden>\n'
@@ -692,9 +715,6 @@ def subscribe_page(base):
         '<p class="subtitle">One email when a new essay goes up. Nothing else.</p>\n'
         '<hr class="head-rule">\n</header>\n'
         + st + '\n'
-        '<div class="prose">\n'
-        '<p>You get an email when a new essay goes up. Nothing else. You can unsubscribe any time.</p>\n'
-        '</div>\n'
         '<div class="signup-box" data-signup>\n' + signup_form("subscribe", "/subscribe/") + '\n</div>\n'
         '<form class="signup unsub" action="/api/unsubscribe" method="post" data-leave hidden>\n'
         '  <p class="prose">Press the button to leave the list.</p>\n'
@@ -708,7 +728,8 @@ def subscribe_page(base):
         '</main>')
     return shell(base, title="Subscribe — %s" % SITE_NAME,
                  desc="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.",
-                 path="/subscribe/", main=main, scripts=(YEAR_JS, "/js/subscribe.js?v=" + JS_SUB_V))
+                 path="/subscribe/", main=main, scripts=(YEAR_JS, "/js/subscribe.js?v=" + JS_SUB_V),
+                 current="/subscribe/")
 
 
 # ---------- feeds and indexes ----------
@@ -797,13 +818,17 @@ def main():
     # Essay pages. Previous and next stay inside the piece's own series, in reading order:
     # the Creed by pillar number, the others from older to newer.
     wdir = out / "writing"
+    start = next((e for e in essays if e["slug"] == START_SLUG), None)
+    pillars = sorted_group(essays, "creed")
+    first_pillar = pillars[0] if pillars else None
     for g, _ in GROUPS:
         series = sorted_group(essays, g)
         if g != "creed":
             series.reverse()
         for i, e in enumerate(series):
             write(wdir / e["slug"] / "index.html",
-                  essay_page(base, e, series[i - 1] if i > 0 else None, series[i + 1] if i + 1 < len(series) else None))
+                  essay_page(base, e, series[i - 1] if i > 0 else None, series[i + 1] if i + 1 < len(series) else None,
+                             start=start, first_pillar=first_pillar))
 
     # Remove generated essay folders that no longer have a source.
     if wdir.is_dir():
