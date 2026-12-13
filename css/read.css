@@ -1344,3 +1344,9 @@ html { scroll-padding-top: 5rem; }
 
   .read .frame { display: none; }
 }
+
+/* Links between pieces, and the way back (js/read.js). Landing on a link by address puts it mid-screen. */
+.prose a.xref { scroll-margin-top: 35vh; }
+.from-back { margin: 0 0 1rem; font-style: italic; }
+.from-back a { color: var(--gold-bright); text-decoration: none; }
+.from-back a:hover { color: var(--gold-white); }

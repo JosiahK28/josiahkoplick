@@ -33,13 +33,15 @@ WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
 CSS_STYLE_V = "12"
-CSS_READ_V = "9"
-JS_READ_V = "2"
+CSS_READ_V = "10"
+JS_READ_V = "3"
 JS_NAV_V = "2"
 JS_ARCHIVE_V = "4"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
 YEAR_JS = "/js/year.js?v=1"
+# Titles never linked on their own (see cross_link).
+NOT_LINKED_ALONE = {"thesynthesisoforder"}
 
 GROUPS = (("essay", "Essays"), ("creed", "The Chimera Creed"), ("paper", "Papers"), ("poem", "Poems"))
 PAGER_LABEL = {"essay": "More essays", "creed": "More of the Chimera Creed", "paper": "More papers", "poem": "More poems"}
@@ -255,6 +257,50 @@ def load_essay(path):
         "group": group, "order": order, "precis_html": precis_html, "body_html": body_html,
         "h2s": h2s, "words": words, "excerpt": excerpt, "src": path.name,
     }
+
+
+def cross_link(essays):
+    """Link the site's own pieces where a text names them: an italic title (*The Absurdity of Life*) or a
+    pillar named in bold at the start of a list item (**Discerning Loyalty.**). The vault text stays plain;
+    links are made here. Each link carries ?from=<page>&at=<link id> so the page it opens can offer a way
+    back to the exact spot (js/read.js). Headings and existing links are left alone."""
+    names = {}
+    for e in essays:
+        # A piece is matched by its title, its subtitle, or both joined. A title that also names an
+        # older work not on this site is matched only in full: "The Synthesis of Order" alone means
+        # the July 2026 essay, not "The Synthesis of Order: The Serpent and the Dove".
+        ns = [e["subtitle"], "%s: %s" % (e["title"], e["subtitle"])] if e["subtitle"] else []
+        if norm_title(e["title"]) not in NOT_LINKED_ALONE:
+            ns.append(e["title"])
+        for n in ns:
+            names[norm_title(n)] = e
+        if e["group"] == "creed":
+            names[norm_title(pillar_name(e["title"]))] = e
+
+    for src in essays:
+        count = [0]
+
+        def link(target, inner):
+            count[0] += 1
+            xid = "xref-%d" % count[0]
+            return '<a class="xref" id="%s" href="/writing/%s/?from=%s&amp;at=%s">%s</a>' % (
+                xid, target["slug"], src["slug"], xid, inner)
+
+        def em(m):
+            t = names.get(norm_title(plain(m.group(1))))
+            return link(t, m.group(0)) if t and t is not src else m.group(0)
+
+        def pillar(m):
+            t = names.get(norm_title(m.group(3)))
+            if not t or t is src or t["group"] != "creed":
+                return m.group(0)
+            return "%s<strong>%s%s</strong>" % (m.group(1), link(t, m.group(3)), m.group(4))
+
+        parts = re.split(r"(<a\b.*?</a>|<h[1-6]\b.*?</h[1-6]>)", src["body_html"], flags=re.S)
+        for i in range(0, len(parts), 2):
+            p = re.sub(r"(<li>\s*(?:<p>)?\s*)(<strong>)([^<]{3,80}?)([.:]?)</strong>", pillar, parts[i])
+            parts[i] = re.sub(r"<em>([^<]{3,120})</em>", em, p)
+        src["body_html"] = "".join(parts)
 
 
 # ---------- page shell ----------
@@ -742,6 +788,8 @@ def main():
             fail("duplicate slug %r in %s and %s" % (e["slug"], seen[e["slug"]], f.name))
         seen[e["slug"]] = f.name
         essays.append(e)
+
+    cross_link(essays)
 
     creed_src = content.parent / "creed.md"
     has_creed = creed_src.is_file()
