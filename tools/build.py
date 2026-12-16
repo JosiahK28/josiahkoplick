@@ -32,8 +32,8 @@ TAGLINE = "Essays on virtue and politics, and the software built beside them."
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "13"
-CSS_READ_V = "11"
+CSS_STYLE_V = "14"
+CSS_READ_V = "12"
 JS_READ_V = "3"
 JS_NAV_V = "2"
 JS_ARCHIVE_V = "4"
@@ -259,6 +259,41 @@ def load_essay(path):
     }
 
 
+CANON_RE = re.compile(r'\A\s*<p>([IVXLC]+)\.\s+([^<]{2,80})</p>\s*<p>(.*?)</p>', re.S)
+
+
+def set_canon(e):
+    """A Creed pillar opens with its numbered name ("IV. Discerning Loyalty") and then the canonical article.
+    Set the article as what it is: the Creed's own text, quoted, under a small caption. The words are unchanged;
+    the numbered name, which repeats the page title, becomes the caption."""
+    if e["group"] != "creed":
+        return
+    m = CANON_RE.match(e["body_html"])
+    if not m or norm_title(m.group(2)) != norm_title(pillar_name(e["title"])):
+        return
+    e["body_html"] = (
+        '<figure class="canon">\n<figcaption>The article &middot; %s</figcaption>\n'
+        '<blockquote>\n<p>%s</p>\n</blockquote>\n</figure>' % (m.group(1), m.group(3))
+        + e["body_html"][m.end():])
+
+
+def set_opening(e):
+    """Essays and papers open on a gold initial, as a printed book does: the first paragraph of the text
+    proper (not an epigraph, a quote or a short line) of 12 words or more that starts with a letter."""
+    if e["group"] not in ("essay", "paper"):
+        return
+    h = e["body_html"]
+    # Only paragraphs that sit directly in the body: skip blockquotes, lists, tables and notes.
+    depth = 0
+    for m in re.finditer(r"<(/?)(blockquote|ul|ol|table|div|figure)\b[^>]*>|<p>(.*?)</p>", h, re.S):
+        if m.group(2):
+            depth += -1 if m.group(1) else 1
+            continue
+        if depth == 0 and len(plain(m.group(3)).split()) >= 12 and re.match(r"[A-Za-z]", m.group(3)):
+            e["body_html"] = h[:m.start()] + '<p class="opening">' + h[m.start() + 3:]
+            return
+
+
 def cross_link(essays):
     """Link the site's own pieces where a text names them: an italic title (*The Absurdity of Life*) or a
     pillar named in bold at the start of a list item (**Discerning Loyalty.**). The vault text stays plain;
@@ -454,7 +489,8 @@ def essay_page(base, e, prev_e, next_e, start=None, first_pillar=None):
         pieces.append('<nav class="toc%s" aria-label="Contents">\n<p class="label">Contents</p>\n<ol>%s</ol>\n</nav>'
                       % (" numbered" if numbered else "", lis))
 
-    pieces.append('<div class="prose" id="essay-body">\n%s\n</div>\n</article>' % e["body_html"])
+    pieces.append('<div class="prose" id="essay-body">\n%s\n</div>' % e["body_html"])
+    pieces.append(AUTHOR_NOTE + "\n</article>")
 
     # The starting essay hands the reader on to the Creed, one pillar at a time.
     if e["slug"] == START_SLUG and first_pillar:
@@ -678,6 +714,17 @@ ABOUT_PARAS = [
     "Beside the writing, I build software: Daybook, an Android app for sleep, spending and habits, and the tools I write with.",
     "Everything here is argued, not announced. If I am wrong, tell me on X.",
 ]
+# Under every piece: who wrote it, in his own approved words (the About page), and where to answer him.
+AUTHOR_NOTE = (
+    '<footer class="author" aria-label="About the author">\n'
+    '<svg class="author-seal" viewBox="0 0 200 200" aria-hidden="true" focusable="false">'
+    '<circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="64"/>'
+    '<text x="100" y="100">JK</text></svg>\n'
+    '<div class="author-text">\n<p class="author-name"><a href="/about/">Josiah <em>Koplick</em></a></p>\n'
+    '<p>%s %s</p>\n</div>\n</footer>' % (
+        E(ABOUT_PARAS[2]),
+        E(ABOUT_PARAS[-1]).replace("tell me on X.", '<a href="https://x.com/EchelonsJK" rel="noopener noreferrer">'
+                                   'tell me on X</a>.')))
 ABOUT_HTML = ('<p class="motto">%s</p>\n' % E(ABOUT_MOTTO)) + "\n".join("<p>%s</p>" % E(p) for p in ABOUT_PARAS)
 
 
@@ -730,6 +777,36 @@ def subscribe_page(base):
                  desc="Get an email when a new essay goes up. Nothing else. Unsubscribe any time.",
                  path="/subscribe/", main=main, scripts=(YEAR_JS, "/js/subscribe.js?v=" + JS_SUB_V),
                  current="/subscribe/")
+
+
+# ---------- the home page's Creed ----------
+
+HOME_CREED_RE = re.compile(r"(<!-- creed:start[^>]*-->\n).*?(\s*<!-- creed:end -->)", re.S)
+
+
+def home_creed(pillars):
+    """The seven pillars on the home page, set like the Writing page's Creed. Written into index.html between
+    the creed:start and creed:end markers; without pillars the block is empty and nothing shows."""
+    if not pillars:
+        return ""
+    rows = "\n".join(row_li(e, ROMAN[e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1])
+                     for i, e in enumerate(pillars))
+    question = ABOUT_PARAS[3].split(". ")[0] + "."  # "Most of what I write comes back to one question: ..."
+    return ('<section class="home-part home-creed" aria-labelledby="creed-h">\n'
+            '<h2 class="part" id="creed-h">The Chimera Creed</h2>\n'
+            '<p class="intro">%s</p>\n<ol class="contents">\n%s\n</ol>\n</section>' % (E(question), rows))
+
+
+def write_home_creed(out, pillars):
+    home = out / "index.html"
+    if not home.is_file():
+        return
+    text = home.read_text(encoding="utf-8")
+    if not HOME_CREED_RE.search(text):
+        fail("index.html: creed:start / creed:end markers are missing")
+    new = HOME_CREED_RE.sub(lambda m: m.group(1) + home_creed(pillars) + m.group(2), text, count=1)
+    if new != text:
+        home.write_text(new, encoding="utf-8")
 
 
 # ---------- feeds and indexes ----------
@@ -811,6 +888,9 @@ def main():
         essays.append(e)
 
     cross_link(essays)
+    for e in essays:
+        set_canon(e)
+        set_opening(e)
 
     creed_src = content.parent / "creed.md"
     has_creed = creed_src.is_file()
@@ -842,7 +922,7 @@ def main():
     by_slug = {e["slug"]: e for e in essays}
     latest = [{"title": r["title"], "subtitle": r["subtitle"], "url": "/writing/%s/" % r["slug"], "date": r["date"],
                "minutes": minutes(by_slug[r["slug"]]), "opening": first_line(by_slug[r["slug"]])}
-              for r in rows[:3]]
+              for r in [r for r in rows if r["group"] != "creed"][:3]]
     write(wdir / "latest.json", json.dumps({"posts": latest}, ensure_ascii=False, indent=2) + "\n")
     # Full text for the archive's search box. Loaded only when someone starts searching.
     # One line per paragraph, heading or list item, so a search snippet never runs a heading into the text.
@@ -863,6 +943,7 @@ def main():
         except OSError:
             pass
 
+    write_home_creed(out, pillars)
     write(out / "about" / "index.html", about_page(base))
     write(out / "subscribe" / "index.html", subscribe_page(base))
     write(out / "feed.xml", feed_xml(base, essays))

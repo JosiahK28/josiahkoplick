@@ -656,7 +656,8 @@ h1 .two {
 
 /* ---------- Latest essays ---------- */
 
-.latest {
+.latest,
+.home-part {
   grid-column: 1 / -1;
   padding-top: clamp(1rem, 3vh, 2rem);
 }
@@ -768,9 +769,22 @@ h1 .two {
 
 .latest .contents,
 .latest .part,
+.home-part .contents,
+.home-part .part,
+.home-part .intro,
 .home-signup .part,
 .home-signup .signup,
 .home-signup .intro { max-width: 46rem; }
+
+/* The home page's Creed: the same contents rows as Writing, with the question it answers above them. */
+.home-creed .intro {
+  margin: 0.9rem 0 0.4rem;
+  color: var(--parchment-soft);
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
 
 .latest-all {
   display: inline-flex;

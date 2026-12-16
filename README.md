@@ -41,6 +41,15 @@ To publish an essay: put the file in `content/essays/`, run `python3 tools/build
 `creed.md` is read from its parent. Test build: `python3 tools/build.py --content tools/fixtures/essays --out /tmp/site-test`.
 Test essays are in `tools/fixtures/` and must never be built into the repo root.
 
+Presentation added by the build (the source text is never changed): a Creed pillar that opens with its numbered name
+(`IV. Discerning Loyalty`) followed by the canonical article gets that article set as a quoted block under the caption
+"The article · IV"; essays and papers get a gold opening initial on their first real paragraph; every piece ends with a
+short author note taken from the About text (`ABOUT_PARAS`), so it changes when that text does.
+
+The home page is hand-written, except the Chimera Creed list between `<!-- creed:start -->` and `<!-- creed:end -->` in
+`index.html`, which the build rewrites from the pillars. The home page's "Latest from the desk" (`writing/latest.json`)
+leaves the pillars out, since they have that list of their own.
+
 Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
 `writing/latest.json` (newest three, read by the home page), `feed.xml` (Atom), `sitemap.xml`, `about/` and `subscribe/`.
 If `content/creed.md` exists the build also makes `/creed/`: `## Pillar name` headings with the canonical text under each; pillar N links to the creed essay with `order: N`. Without that file there is no `/creed/` page and no link to it.

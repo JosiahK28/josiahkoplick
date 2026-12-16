@@ -247,7 +247,7 @@ html { scroll-padding-top: 5rem; }
 
 .prose > :first-child { margin-top: 0; }
 
-.prose p { margin: 0 0 0.95em; }
+.prose p { margin: 0 0 0.95em; text-wrap: pretty; }
 
 .prose h2,
 .prose h3,
@@ -1207,6 +1207,144 @@ html { scroll-padding-top: 5rem; }
   .site-nav { gap: 0.6rem; }
 }
 
+/* ---------- A Creed pillar's article ----------
+   The canonical text of the pillar, set apart as the Creed's own words: a caption in italic, then the article
+   in the display face under a rule that runs from gold into the fire (the same rule as the home tagline). */
+
+.prose .canon { margin: 0 0 2.4em; }
+
+.canon figcaption {
+  margin: 0 0 0.9rem;
+  color: var(--gold);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.prose .canon blockquote {
+  position: relative;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 1.4rem;
+  border-left: 0;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.12em;
+  font-style: normal;
+  font-variation-settings: "opsz" 36;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+}
+
+.prose .canon blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  bottom: 0.4em;
+  width: 1px;
+  background: linear-gradient(var(--gold-bright), var(--blood));
+}
+
+/* ---------- The opening initial ----------
+   Essays and papers open on a gold capital three lines deep, as a printed book does (tools/build.py marks the
+   paragraph). Browsers with initial-letter sink it exactly; the rest float it at the same size. */
+
+.prose p.opening::first-letter {
+  float: left;
+  margin: 0.06em 0.12em 0 -0.02em;
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 4.15em;
+  font-style: normal;
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  line-height: 0.8;
+  text-shadow: 0 0 22px rgba(224, 102, 47, 0.28);
+}
+
+@supports (initial-letter: 3) or (-webkit-initial-letter: 3) {
+  .prose p.opening::first-letter {
+    float: none;
+    margin: 0 0.14em 0 0;
+    font-size: inherit;
+    line-height: inherit;
+    -webkit-initial-letter: 3;
+    initial-letter: 3;
+  }
+}
+
+/* ---------- Under every piece: the author ---------- */
+
+.author {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 1fr);
+  gap: 0 1.3rem;
+  align-items: start;
+  max-width: var(--measure);
+  margin-top: 3.2rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--iron);
+}
+
+.author-seal { width: 3.6rem; height: auto; overflow: visible; }
+
+.author-seal circle { fill: none; stroke: var(--gold); stroke-width: 1.5; opacity: 0.6; }
+
+.author-seal text {
+  fill: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 66px;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.04em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.author-text p {
+  margin: 0;
+  color: var(--parchment-soft);
+  font-size: 1.02rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.author-text .author-name {
+  margin: 0.05rem 0 0.35rem;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.author-name a { color: var(--parchment); text-decoration: none; transition: color 300ms ease; }
+
+.author-name em { color: var(--gold-bright); font-weight: 300; }
+
+.author-text p:not(.author-name) a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.5);
+  text-underline-offset: 0.22em;
+}
+
+@media (hover: hover) {
+  .author-name a:hover,
+  .author-text a:hover { color: var(--gold-white); }
+}
+
+/* The author note already draws the rule above the next block. */
+.author + .where-next,
+.author + .endmatter { margin-top: 2.6rem; }
+
+@media (max-width: 34rem) {
+  .prose .canon blockquote { padding-left: 1.1rem; font-size: 1.04em; }
+
+  .author { grid-template-columns: 2.8rem minmax(0, 1fr); gap: 0 1rem; }
+  .author-seal { width: 2.8rem; }
+}
+
 /* ---------- Print ---------- */
 
 @media print {
@@ -1221,6 +1359,7 @@ html { scroll-padding-top: 5rem; }
   .read .topbar,
   .read .foot,
   .read .skip,
+  .author-seal,
   .endmatter,
   .pager,
   .endnav,
@@ -1256,6 +1395,12 @@ html { scroll-padding-top: 5rem; }
   .head-rule { background: #000; }
 
   .precis { border-color: #000; background: none; }
+
+  .prose p.opening::first-letter { color: #000; text-shadow: none; }
+
+  .prose .canon blockquote { color: #000; }
+
+  .prose .canon blockquote::before { background: #000; }
 
   .precis,
   .pillars .pillar,

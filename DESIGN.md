@@ -190,6 +190,15 @@ fill, square. May pulse a soft ember glow (`0 0 50px 4px rgba(224, 102, 47, 0.45
 
 **Kicker.** Mono uppercase gold label followed by a short gold hairline: `JOSIAH NOEL KOPLICK ———`.
 
+**Canonical article (Creed pillars).** Italic gold caption "The article · IV", then the pillar's canonical text in
+Fraunces (opsz 36, about 1.12× body), roman, parchment, behind a 1px rule that runs gold-bright → blood (the tagline rule).
+
+**Opening initial.** The first paragraph of an essay or paper opens on a gold-bright Fraunces capital three lines deep
+(`initial-letter: 3`, floated where unsupported), with a faint ember glow. Not on poems or pillars.
+
+**Author note.** Ends every piece: a small static seal (two gold rings, italic JK), "Josiah *Koplick*" with the surname
+in light italic gold, and two sentences from the About page in parchment-soft. 1px iron rule above.
+
 **Live dot.** 7px ember circle with an ember glow, pulsing outward every 2.6s. Means "this is current".
 
 **Icon / favicon.** A square in ink, a 1px iron inner border, and a single horizontal gold-bright bar (the glowing billet).
