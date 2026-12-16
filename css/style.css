@@ -91,6 +91,37 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --x: 50vw;
   --y: 40vh;
+
+  /* ---- Design system (2026-12, phase four). The palette above stays; these name its jobs. ---- */
+  --bg: var(--ink);                /* #100e0b, the page */
+  --bg-2: #171410;                 /* a quieter band: the story */
+  --surface: #1d1813;              /* raised: tiles, the Creed, the letters */
+  --surface-hot: #272017;          /* raised and pressed or hovered */
+  /* Contrast figures measured with the WCAG 2 formula; parchment values are in read.css. */
+  --text: var(--parchment);        /* #ece2c6: 14.9:1 on --bg, 13.6:1 on --surface */
+  --text-2: var(--parchment-soft); /* #c3b596: 9.5:1 on --bg, 7.9:1 on --surface-hot */
+  --text-3: #a3957a;               /* small print: 6.5:1 on --bg, 5.5:1 on --surface-hot */
+  --accent: var(--gold);           /* #b8894a: numerals and labels, 6.2:1 on --bg, 5.1:1 on --surface-hot */
+  --accent-hi: var(--gold-bright); /* #d9a45c: links, buttons, focus, 8.6:1 on --bg; ink on it 8.6:1 */
+  --line: rgba(184, 137, 74, 0.26);        /* the edge of a region */
+  --line-strong: rgba(217, 164, 92, 0.6);  /* the edge of a control */
+  --rule: rgba(58, 53, 42, 0.9);           /* rows inside a region */
+  --focus: var(--gold-bright);
+  --radius: 3px;
+
+  /* spacing: 4 8 12 16 24 32 48 64 96 px */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem;
+
+  --w-page: 70rem;
+  --w-read: 38rem;
+  --bar-h: 3.75rem;                /* the header: 60px */
+
+  --t-fast: 150ms;
+  --t: 220ms;
+  --t-slow: 300ms;
+  /* Breakpoints (media queries cannot read variables): 22rem narrow phone, 30rem large phone,
+     52rem two columns, 64rem the full header. */
 }
 
 * { box-sizing: border-box; }
@@ -102,8 +133,8 @@ html {
      (a 4K screen at 100% sees the 1080p layout at double size, not a small island in the middle).
      Never smaller than the reader's own default size. */
   font-size: clamp(100%, min(100vw / 120, 100vh / 66.25), 200%);
-  /* The sticky bar on reading pages must never cover the element that has focus. */
-  scroll-padding-top: 5rem;
+  /* The sticky header must never cover the element that has focus or a heading jumped to (WCAG 2.4.11). */
+  scroll-padding-top: calc(var(--bar-h) + 1.25rem);
 }
 
 body {
@@ -223,57 +254,10 @@ body {
 .stage {
   position: relative;
   z-index: 3;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--bar-h));
   display: flex;
   flex-direction: column;
-  padding:
-    max(2.6rem, calc(env(safe-area-inset-top) + 1.6rem))
-    max(2.4rem, calc(env(safe-area-inset-right) + 1.6rem))
-    max(2rem, calc(env(safe-area-inset-bottom) + 1.4rem))
-    max(2.4rem, calc(env(safe-area-inset-left) + 1.6rem));
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: min(70rem, 100%);
-  margin: 0 auto;
-  color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  animation: fade 1.2s ease 0.1s backwards;
-}
-
-.topbar .rule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--iron), rgba(184, 137, 74, 0.5), var(--iron));
-}
-
-.live::before {
-  content: "";
-  display: inline-block;
-  width: 0.42rem;
-  height: 0.42rem;
-  margin-right: 0.6rem;
-  border-radius: 50%;
-  background: var(--ember);
-  box-shadow: 0 0 10px var(--ember);
-  vertical-align: 0.05em;
-  animation: pulse 2.6s ease-out infinite;
-}
-
-.wrap {
-  width: min(70rem, 100%);
-  margin: auto;
-  padding: clamp(2rem, 5vh, 3.5rem) 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(2.5rem, 6vw, 5.5rem);
-  align-items: center;
+  padding: 0 max(2.4rem, calc(env(safe-area-inset-right) + 1.6rem)) 0 max(2.4rem, calc(env(safe-area-inset-left) + 1.6rem));
 }
 
 /* ---------- Masthead ---------- */
@@ -390,420 +374,1176 @@ h1 .two {
 }
 
 .lede {
-  position: relative;
-  max-width: 27rem;
-  margin: 2rem 0 0;
-  padding-left: 1.25rem;
-  color: var(--parchment-soft);
-  font-size: 1.24rem;
-  font-style: italic;
+  max-width: 30rem;
+  margin: var(--s-4) 0 0;
+  color: var(--text-2);
+  font-size: 1.15rem;
   line-height: 1.5;
   text-wrap: pretty;
   animation: rise-fast 0.7s var(--ease) 0.12s backwards;
 }
 
-.lede::before {
+/* =====================================================================
+   The site header and its menu (every page)
+   ===================================================================== */
+
+.skip { z-index: 40; }
+
+.sitebar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: env(safe-area-inset-top) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
+  background: rgba(16, 14, 11, 0.97);
+  border-bottom: 1px solid var(--line);
+  transition: box-shadow var(--t-slow) ease;
+}
+
+.sitebar.is-scrolled { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+
+.sb-in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: min(var(--w-page), 100%);
+  height: var(--bar-h);
+  margin: 0 auto;
+}
+
+.sb-home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sb-mono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--accent-hi);
+  font-family: var(--display);
+  font-size: 1.02rem;
+  font-style: italic;
+  font-weight: 500;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.04em;
+  transition: border-color var(--t) ease, color var(--t) ease;
+}
+
+.sb-name {
+  font-family: var(--display);
+  font-size: 1.18rem;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.sb-sur {
+  color: var(--accent-hi);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.sb-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.sb-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  color: var(--text);
+  font-size: 1.02rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--t) ease;
+}
+
+/* The page you are on: a short gold bar under its name. */
+.sb-nav a[aria-current="page"] { color: var(--gold-white); }
+
+.sb-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: 9px;
+  height: 2px;
+  background: var(--accent-hi);
+}
+
+.sb-x { display: none !important; }
+
+.sb-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  min-width: 44px;
+  margin-left: var(--s-1);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent-hi);
+  font-family: var(--body);
+  font-size: 0.98rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--t) ease, color var(--t) ease, border-color var(--t) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sb-menu[hidden] { display: none; }
+
+/* Two bars that turn into a cross while the menu is open. */
+.sb-icon {
+  position: relative;
+  width: 1rem;
+  height: 0.6rem;
+}
+
+.sb-icon::before,
+.sb-icon::after {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.35em;
-  bottom: 0.35em;
-  width: 1px;
-  background: linear-gradient(var(--gold-bright), var(--blood));
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform var(--t) var(--ease), top var(--t) var(--ease);
 }
 
-/* ---------- Introduction (moved from The Hidden Forge) ---------- */
+.sb-icon::before { top: 0; }
+.sb-icon::after { top: calc(100% - 1.5px); }
 
-/* Scoped to the masthead: the signup blocks also use .intro and sit flush, not indented. */
-.mast .intro {
-  max-width: 27rem;
-  margin: 2.2rem 0 0;
-  padding-left: 1.25rem;
-  animation: rise-fast 0.7s var(--ease) 0.2s backwards;
+.sb-menu[aria-expanded="true"] .sb-icon::before { top: calc(50% - 0.75px); transform: rotate(45deg); }
+.sb-menu[aria-expanded="true"] .sb-icon::after { top: calc(50% - 0.75px); transform: rotate(-45deg); }
+
+.sb-menu[aria-expanded="true"] {
+  background: var(--surface-hot);
+  color: var(--gold-white);
 }
 
-.intro .motto {
-  margin: 0 0 0.6rem;
-  color: var(--parchment);
+.sb-menu:active { background: var(--surface-hot); }
+
+.sitebar a:focus-visible,
+.sitebar button:focus-visible,
+.menu a:focus-visible,
+.foot a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) {
+  .sb-nav a:hover,
+  .sb-home:hover .sb-name { color: var(--gold-white); }
+  .sb-home:hover .sb-mono { border-color: var(--accent-hi); color: var(--gold-white); }
+  .sb-menu:hover { background: var(--surface); color: var(--gold-white); border-color: var(--accent-hi); }
+}
+
+/* Essays: the reading line along the bar's lower edge. */
+.sb-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  overflow: hidden;
+}
+
+.rule-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright) 80%, var(--gold-white));
+  transform: scaleX(var(--read, 0));
+  transform-origin: left center;
+}
+
+/* Phones: the name steps back to the monogram, so Writing, Philosophy and Menu keep their room. */
+@media (max-width: 30rem) {
+  /* Kept for screen readers (the link's name), shown only as the monogram. */
+  .sb-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .sb-nav a { padding: 0 var(--s-2); }
+  .sb-nav a[aria-current="page"]::after { left: var(--s-2); right: var(--s-2); }
+}
+
+/* The narrowest phones: Menu keeps its icon and its spoken name. */
+@media (max-width: 22rem) {
+  .sb-menu-l {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .sb-menu { padding: 0; justify-content: center; }
+  .sb-nav a { padding: 0 0.4rem; font-size: 0.98rem; }
+}
+
+/* Wide screens: every main destination in the bar; the menu is not needed. */
+@media (min-width: 64rem) {
+  .sb-x { display: inline-flex !important; }
+  .sb-menu { display: none !important; }
+  .sb-nav { gap: var(--s-2); }
+}
+
+/* The menu panel: opens under the bar and covers the page, which stays still behind it. */
+html.menu-open { overflow: hidden; }
+
+.menu {
+  position: fixed;
+  top: calc(var(--bar-h) + env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 29;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(12, 10, 8, 0.985);
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  transition: opacity var(--t) ease, transform var(--t) var(--ease);
+}
+
+.menu.open { opacity: 1; transform: none; }
+
+.menu[hidden] { display: none; }
+
+.menu-in {
+  width: min(34rem, 100%);
+  margin: 0 auto;
+  padding: var(--s-5) max(1.25rem, env(safe-area-inset-right)) calc(var(--s-7) + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-list a {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--rule);
+  color: var(--text);
   font-family: var(--display);
   font-size: 1.45rem;
-  font-weight: 400;
   font-variation-settings: "opsz" 48;
   letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-decoration: none;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+}
+
+.menu-list li:first-child a { border-top: 1px solid var(--rule); }
+
+.m-num {
+  color: var(--accent);
+  font-size: 1.02rem;
+  font-style: italic;
+}
+
+.m-here,
+.m-ext {
+  color: var(--accent-hi);
+  font-family: var(--body);
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+.menu-list a[aria-current="page"] {
+  color: var(--gold-white);
+  background: linear-gradient(90deg, rgba(217, 164, 92, 0.12), transparent 70%);
+  box-shadow: inset 2px 0 0 var(--accent-hi);
+}
+
+.menu-list a:active { background: var(--surface-hot); }
+
+.menu-else,
+.foot-else {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-5);
+  margin: var(--s-5) 0 0;
+}
+
+.menu-else a,
+.foot-else a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-2);
+  text-decoration: underline;
+  text-decoration-color: rgba(195, 181, 150, 0.45);
+  text-underline-offset: 0.22em;
+}
+
+.m-label {
+  width: 100%;
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+
+@media (hover: hover) {
+  .menu-list a:hover { background: var(--surface); color: var(--gold-white); }
+  .menu-else a:hover,
+  .foot-else a:hover { color: var(--gold-white); }
+}
+
+/* The hairline frame: a wide-screen ornament. It starts under the bar, and phones go without it. */
+.frame { top: calc(var(--bar-h) + clamp(0.6rem, 1.6vw, 1.25rem)); }
+
+@media (max-width: 52rem) {
+  .frame { display: none; }
+}
+
+/* =====================================================================
+   Shared pieces: buttons, section heads, text links
+   ===================================================================== */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 3.1rem;
+  padding: 0.7rem 1.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--body);
+  font-size: 1.08rem;
+  font-weight: 600;
   line-height: 1.2;
+  text-decoration: none;
+  transition: background-color var(--t) ease, color var(--t) ease, border-color var(--t) ease, transform var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cta-gold {
+  background: var(--accent-hi);
+  color: var(--ink);
+}
+
+.cta-sub {
+  color: rgba(16, 14, 11, 0.78);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.cta-line {
+  border-color: var(--line-strong);
+  background: rgba(16, 14, 11, 0.5);
+  color: var(--accent-hi);
+  font-weight: 500;
+}
+
+.cta:active { transform: translateY(1px); }
+.cta-gold:active { background: #c8924b; }
+.cta-line:active { background: var(--surface-hot); }
+
+.cta:focus-visible,
+.text-link:focus-visible,
+.h-path:focus-visible,
+.h-cover:focus-visible,
+.h-pillars a:focus-visible,
+.door:focus-visible,
+.m-src a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .cta-gold:hover { background: var(--gold-white); }
+  .cta-line:hover { border-color: var(--accent-hi); background: var(--surface); color: var(--gold-white); }
+}
+
+.text-link {
+  color: var(--accent-hi);
+  font-size: 1.05rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 164, 92, 0.5);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.24em;
+  transition: color var(--t) ease;
+}
+
+@media (hover: hover) {
+  .text-link:hover { color: var(--gold-white); text-decoration-color: currentColor; }
+}
+
+/* Every home section opens on the same kind of heading: upright, large, close to what it names. */
+.h-h2 {
+  margin: 0 0 var(--s-3);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 400;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-wrap: balance;
 }
 
-.intro .story {
-  margin: 0;
-  color: var(--parchment-soft);
-  font-size: 1.05rem;
-  line-height: 1.55;
-  text-wrap: pretty;
+.h-intro {
+  max-width: 34rem;
+  margin: 0 0 var(--s-5);
+  color: var(--text-2);
+  font-size: 1.08rem;
+  line-height: 1.5;
 }
 
-.intro-more {
-  display: inline-block;
-  margin-top: 0.7rem;
-  color: var(--gold-bright);
-  font-size: 1.02rem;
-  font-style: italic;
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 137, 74, 0.5);
-  text-underline-offset: 0.25em;
-  transition: color 300ms ease;
+.h-sec { margin-top: var(--s-8); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-.intro-more i { font-style: normal; display: inline-block; transition: translate 400ms var(--ease); }
-
-.intro-more:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 3px;
+/* The line drawings: antique gold on dark. */
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--accent-hi);
 }
 
-@media (hover: hover) {
-  .intro-more:hover { color: var(--gold-white); }
-  .intro-more:hover i { translate: 4px 0; }
+.art-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
 
-/* The one link a first-time reader needs: where to begin. */
-.start-here {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.8rem;
-  margin: 1.6rem 0 0 1.25rem;
-  padding: 0.55rem 0 0.45rem;
-  border-bottom: 1px solid rgba(184, 137, 74, 0.5);
-  color: var(--parchment);
-  text-decoration: none;
-  animation: rise-fast 0.7s var(--ease) 0.16s backwards;
-  transition: border-color 300ms ease, color 300ms ease;
+.art-line .faint { opacity: 0.45; }
+
+/* =====================================================================
+   Home
+   ===================================================================== */
+
+.home-main {
+  flex: 1;
+  width: min(var(--w-page), 100%);
+  margin: 0 auto;
+  padding: 0 0 var(--s-8);
 }
 
-.start-here .sh-label {
-  color: var(--gold);
-  font-family: var(--mono);
-  font-size: max(0.74rem, 11.5px);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+/* ---- 1. Hero ---- */
+
+.hero {
+  padding-top: clamp(1.75rem, 5vh, 3.5rem);
 }
 
-.start-here .sh-title {
+.hero .seal {
+  width: clamp(4.25rem, 8vw, 6.5rem);
+  margin: 0 0 var(--s-4) -0.3rem;
+}
+
+.question {
+  max-width: 31rem;
+  margin: var(--s-5) 0 0;
+  color: var(--text);
   font-family: var(--display);
-  font-size: 1.3rem;
-  font-variation-settings: "opsz" 48;
-}
-
-.start-here .sh-min {
-  color: var(--gold-bright);
-  font-size: 0.98rem;
+  font-size: clamp(1.55rem, 3vw, 2rem);
   font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
+  text-wrap: balance;
+  animation: rise-fast 0.7s var(--ease) 0.09s backwards;
 }
 
-.start-here i { font-style: normal; display: inline-block; transition: translate 400ms var(--ease); }
+.q-line { display: block; }
 
-.start-here:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 3px;
-}
-
-@media (hover: hover) {
-  .start-here:hover { color: var(--gold-white); border-color: var(--gold-bright); }
-  .start-here:hover i { translate: 4px 0; }
-}
-
-/* ---------- Doors ---------- */
-
-#places {
+.actions {
   display: flex;
-  flex-direction: column;
-  counter-reset: door;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  animation: rise-fast 0.7s var(--ease) 0.16s backwards;
+}
+
+/* ---- 2. The sections of the site ---- */
+
+.places {
+  outline: none;
+  animation: rise-lite 0.9s var(--ease) 0.3s backwards;
 }
 
 .door {
   --mx: 50%;
   --my: 50%;
   position: relative;
-  display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
-  gap: 1rem;
-  align-items: center;
-  min-height: 5.2rem;
-  padding: 1rem 1.15rem 1rem 1rem;
-  border-top: 1px solid var(--iron);
   color: inherit;
   text-decoration: none;
-  overflow: hidden;
-  isolation: isolate;
-  animation: rise-lite 0.9s var(--ease) backwards;
-  transition: background-color 300ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.door:last-child { border-bottom: 1px solid var(--iron); }
-
-.door:nth-child(1) { animation-delay: 0.45s; }
-.door:nth-child(2) { animation-delay: 0.55s; }
-.door:nth-child(3) { animation-delay: 0.65s; }
-.door:nth-child(4) { animation-delay: 0.75s; }
-.door:nth-child(5) { animation-delay: 0.85s; }
-
-/* heat that follows the pointer inside the door */
-.door::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(16rem 9rem at var(--mx) var(--my), rgba(224, 102, 47, 0.2), transparent 70%),
-    linear-gradient(90deg, rgba(36, 28, 18, 0.95), rgba(23, 19, 14, 0.6));
-  opacity: 0;
-  transition: opacity 320ms ease;
-}
-
-/* a gold seam that is drawn across on hover */
-.door::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-bright) 30%, var(--gold-white) 50%, var(--gold-bright) 70%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 520ms var(--ease);
-}
-
-.door:focus-visible::before { opacity: 1; }
-
-.door:focus-visible::after { transform: scaleX(1); }
-
-.door:focus-visible {
-  outline: 1px solid var(--gold-bright);
-  outline-offset: 4px;
-}
-
 .idx {
-  color: var(--gold);
+  color: var(--accent);
   font-family: var(--display);
-  font-size: 1.05rem;
   font-style: italic;
   font-weight: 400;
-  text-align: center;
-  transition: color 300ms ease, text-shadow 300ms ease;
 }
 
 .copy {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
   min-width: 0;
 }
 
 .title {
   font-family: var(--display);
-  font-size: 1.75rem;
   font-weight: 400;
   font-variation-settings: "opsz" 72;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  transition: letter-spacing 400ms var(--ease), color 300ms ease, translate 400ms var(--ease);
 }
 
-.note {
-  color: var(--parchment-soft);
-  font-size: 0.96rem;
-  opacity: 0.85;
-  transition: opacity 300ms ease;
-}
+.note { color: var(--text-2); }
 
 .go {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--gold);
+  color: var(--accent);
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
-  transition: color 300ms ease;
+  transition: color var(--t) ease;
 }
 
 .go i {
   font-style: normal;
   display: inline-block;
-  transition: translate 400ms var(--ease);
+  transition: translate var(--t-slow) var(--ease);
 }
 
-.door:focus-visible .title {
+/* Phones and tablets: a two-by-two set of tiles, Daybook a quieter full-width row under them. */
+@media (max-width: 52rem) {
+  .places {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+  }
+
+  .door {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-height: 8.25rem;
+    padding: var(--s-4) var(--s-4) var(--s-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+
+  .door .idx { font-size: 1rem; line-height: 1; }
+  .door .copy { gap: var(--s-1); flex: 1; }
+  .door .title { font-size: 1.32rem; }
+  .door .note { font-size: 0.92rem; line-height: 1.35; }
+
+  /* Only the arrow of the label shows, at the tile's lower right. */
+  .door .go { align-self: flex-end; font-size: 0; }
+  .door .go i { font-size: 1.05rem; color: var(--accent-hi); }
+
+  .door:active { background: var(--surface-hot); border-color: var(--line-strong); }
+
+  .door-quiet {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 0;
+    padding: var(--s-3) var(--s-4);
+    background: transparent;
+    border-style: dashed;
+  }
+
+  .door-quiet .copy { flex: 1; }
+  .door-quiet .title { font-size: 1.15rem; }
+  .door-quiet .go { align-self: center; }
+
+  /* The 404's three ways back: one compact row each. */
+  .lost .places { grid-template-columns: 1fr; }
+  .lost .door { min-height: 0; flex-direction: row; align-items: center; gap: var(--s-4); }
+  .lost .door .copy { flex: 1; }
+  .lost .door .go { align-self: center; }
+}
+
+/* Narrow phones and large text: one tile per row. */
+@media (max-width: 22rem) {
+  .places { grid-template-columns: minmax(0, 1fr); }
+  .door { min-height: 0; flex-direction: row; align-items: center; gap: var(--s-4); }
+  .door .copy { flex: 1; }
+  .door .go { align-self: center; }
+}
+
+/* Wide screens: the doors, as before: a list of rows beside the name. */
+@media (min-width: 52.01rem) {
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+
+  .places { display: flex; flex-direction: column; padding-top: clamp(1.75rem, 5vh, 3.5rem); }
+
+  .door {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    min-height: 5.2rem;
+    padding: 1rem 1.15rem 1rem 1rem;
+    border-top: 1px solid var(--iron);
+    overflow: hidden;
+    isolation: isolate;
+    transition: background-color var(--t-slow) ease;
+  }
+
+  .door:last-child { border-bottom: 1px solid var(--iron); }
+
+  .door .idx { font-size: 1.05rem; text-align: center; transition: color var(--t-slow) ease, text-shadow var(--t-slow) ease; }
+  .door .copy { gap: 0.1rem; }
+  .door .title { font-size: 1.75rem; transition: letter-spacing 400ms var(--ease), color var(--t-slow) ease, translate 400ms var(--ease); }
+  .door .note { font-size: 0.96rem; opacity: 0.9; transition: opacity var(--t-slow) ease; }
+  .door-quiet .title { font-size: 1.55rem; }
+
+  /* heat that follows the pointer inside the door */
+  .door::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(16rem 9rem at var(--mx) var(--my), rgba(224, 102, 47, 0.2), transparent 70%),
+      linear-gradient(90deg, rgba(36, 28, 18, 0.95), rgba(23, 19, 14, 0.6));
+    opacity: 0;
+    transition: opacity var(--t-slow) ease;
+  }
+
+  /* a gold seam drawn across on hover */
+  .door::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-bright) 30%, var(--gold-white) 50%, var(--gold-bright) 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 520ms var(--ease);
+  }
+
+  .door:focus-visible::before,
+  .door:active::before { opacity: 1; }
+  .door:focus-visible::after { transform: scaleX(1); }
+  .door:focus-visible .title { color: var(--gold-white); translate: 6px 0; }
+  .door:focus-visible .go { color: var(--gold-bright); }
+}
+
+@media (min-width: 52.01rem) and (hover: hover) {
+  .door:hover::before { opacity: 1; }
+  .door:hover::after { transform: scaleX(1); }
+  .door:hover .title { color: var(--gold-white); font-style: italic; letter-spacing: -0.01em; translate: 6px 0; }
+  .door:hover .idx { color: var(--gold-bright); text-shadow: 0 0 14px rgba(224, 102, 47, 0.7); }
+  .door:hover .note { opacity: 1; }
+  .door:hover .go { color: var(--gold-bright); }
+  .door:hover .go i { translate: 5px 0; }
+}
+
+/* Between two columns and the full header the doors drop their small label (the whole row is the link). */
+@media (min-width: 52.01rem) and (max-width: 72rem) {
+  .door .go { display: none; }
+  .door { grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.8rem; }
+  .door .title { font-size: 1.55rem; }
+  .door-quiet .title { font-size: 1.4rem; }
+}
+
+/* ---- 3. The story ---- */
+
+.story {
+  margin-top: var(--s-8);
+  padding: var(--s-7) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgba(23, 20, 16, 0.92);
+}
+
+.story-text { max-width: var(--w-read); }
+
+.story-text p {
+  margin: 0 0 var(--s-4);
+  color: var(--text);
+  font-size: 1.12rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.story .motto {
+  margin: 0 0 var(--s-5);
+  color: var(--text-2);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-variation-settings: "opsz" 36;
+  line-height: 1.3;
+}
+
+/* The question the story turns on: the one italic in the section, and its focal point. */
+.story-q {
+  position: relative;
+  margin: var(--s-7) 0 var(--s-6);
+  padding: var(--s-5) 0 var(--s-5);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.story-q::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.62em;
+  left: 0;
+  padding-right: 0.25em;
+  background: rgb(23, 20, 16);
+  color: var(--accent-hi);
+  font-family: var(--display);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.story-text .story-q p {
+  margin: 0;
   color: var(--gold-white);
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
   font-style: italic;
+  font-variation-settings: "opsz" 72;
   letter-spacing: -0.01em;
-  translate: 6px 0;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-.door:focus-visible .idx {
-  color: var(--gold-bright);
-  text-shadow: 0 0 14px rgba(224, 102, 47, 0.7);
+.story-text .story-name {
+  margin: var(--s-2) 0 var(--s-5);
+  color: var(--accent-hi);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-variation-settings: "opsz" 48;
 }
 
-.door:focus-visible .note { opacity: 1; }
+.story-text .story-more { margin: 0; }
 
-.door:focus-visible .go { color: var(--gold-bright); }
+/* The marginal line from the work: beside the story on wide screens, left out on phones. */
+.marginal { display: none; }
 
-.door:focus-visible .go i { translate: 5px 0; }
-
-/* ---------- Latest essays ---------- */
-
-.latest,
-.home-part {
-  grid-column: 1 / -1;
-  padding-top: clamp(1rem, 3vh, 2rem);
+.m-quote {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+  font-style: italic;
+  font-weight: 300;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
-.latest[hidden] { display: none; }
+.m-src { margin: var(--s-4) 0 0; font-size: 0.95rem; }
 
-.latest-h {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 1.4rem;
-  color: var(--gold-bright);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+.m-src a {
+  color: var(--accent-hi);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 164, 92, 0.45);
+  text-underline-offset: 0.22em;
 }
 
-.latest-h::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(184, 137, 74, 0.5), var(--iron) 60%, transparent);
+@media (max-width: 52rem) {
+  /* Phones: the story runs the full width of the screen, so its text keeps a full measure. */
+  .story {
+    margin-left: calc(-1 * var(--page-pad));
+    margin-right: calc(-1 * var(--page-pad));
+    padding: var(--s-7) var(--page-pad);
+    border-width: 1px 0;
+    border-radius: 0;
+  }
 }
 
-.essays {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+@media (min-width: 52.01rem) {
+  .story { padding: var(--s-8) clamp(2.5rem, 5vw, 4rem); }
+}
+
+/* The marginal line only once there is room for it beside a full reading measure. */
+@media (min-width: 64rem) {
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, var(--w-read)) minmax(12rem, 1fr);
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: center;
+  }
+
+  .marginal {
+    display: block;
+    padding-left: clamp(1.5rem, 3vw, 2.5rem);
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* ---- 4. Where to begin ---- */
+
+.h-paths,
+.h-covers,
+.h-pillars {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.essay {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
+.h-paths { display: grid; gap: var(--s-3); }
+
+.h-path {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
   height: 100%;
-  padding: 1.15rem 1.2rem 1.3rem;
-  border: 1px solid var(--iron);
-  background: rgba(23, 19, 14, 0.7);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
-  overflow: hidden;
-  isolation: isolate;
-  animation: rise-lite 0.9s var(--ease) backwards;
-  transition: border-color 300ms ease, background-color 300ms ease;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.essay::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-bright) 30%, var(--gold-white) 50%, var(--gold-bright) 70%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 520ms var(--ease);
+.h-path .art {
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
 }
 
-.essay:focus-visible {
-  border-color: rgba(184, 137, 74, 0.6);
-  background: var(--ink-card-hot);
+.h-path-text,
+.cover-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
 }
 
-.essay:focus-visible::after { transform: scaleX(1); }
-
-.essay:focus-visible {
-  outline: 1px solid var(--gold-bright);
-  outline-offset: 4px;
+.h-kind {
+  color: var(--accent);
+  font-size: 0.92rem;
 }
 
-.e-date {
-  color: var(--gold);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.e-title {
+.h-num {
   font-family: var(--display);
-  font-size: 1.3rem;
-  font-weight: 400;
-  font-variation-settings: "opsz" 72;
+  font-style: italic;
+  margin-right: 0.2em;
+}
+
+.h-title {
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 1.4rem;
+  font-variation-settings: "opsz" 48;
   letter-spacing: -0.015em;
-  line-height: 1.2;
+  line-height: 1.15;
   text-wrap: balance;
-  transition: color 300ms ease;
 }
 
-.essay:focus-visible .e-title {
-  color: var(--gold-white);
-  font-style: italic;
-}
-
-.e-sub {
-  color: var(--parchment-soft);
-  font-size: 0.95rem;
-  font-style: italic;
+.h-sub {
+  color: var(--text-2);
+  font-size: 0.98rem;
   line-height: 1.45;
-  opacity: 0.85;
 }
 
-.latest .contents,
-.latest .part,
-.home-part .contents,
-.home-part .part,
-.home-part .intro,
-.home-signup .part,
-.home-signup .signup,
-.home-signup .intro { max-width: 46rem; }
+.h-meta {
+  margin-top: var(--s-2);
+  color: var(--accent-hi);
+  font-size: 0.98rem;
+}
 
-/* The home page's Creed: the same contents rows as Writing, with the question it answers above them. */
-.home-creed .intro {
-  margin: 0.9rem 0 0.4rem;
-  color: var(--parchment-soft);
-  font-size: 1.05rem;
+.h-go {
+  display: inline-block;
+  transition: translate var(--t) var(--ease);
+}
+
+.h-path:active,
+.h-cover:active { background: var(--surface-hot); border-color: var(--line-strong); }
+
+@media (hover: hover) {
+  .h-path:hover,
+  .h-cover:hover { background: var(--surface-hot); border-color: var(--line-strong); }
+  .h-path:hover .h-title,
+  .h-cover:hover .h-title { color: var(--gold-white); }
+  .h-path:hover .h-go,
+  .h-cover:hover .h-go { translate: 4px 0; }
+}
+
+@media (min-width: 52.01rem) {
+  .h-paths { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
+
+  .h-path {
+    grid-template-columns: 1fr;
+    padding: var(--s-5);
+  }
+
+  .h-path .art { width: 7rem; padding: var(--s-3); }
+}
+
+/* ---- 5. The Chimera Creed ---- */
+
+.h-creed {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-6) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(60% 80% at 0% 0%, rgba(217, 164, 92, 0.07), transparent 70%),
+    var(--surface);
+}
+
+.h-creed-head .h-intro { margin-bottom: var(--s-5); }
+
+.h-pillars li + li a { border-top: 1px solid var(--rule); }
+
+.h-pillars a {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto;
+  gap: var(--s-3);
+  align-items: baseline;
+  min-height: 3.25rem;
+  padding: var(--s-3) var(--s-2);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--t-fast) ease, color var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-num {
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 1.1rem;
   font-style: italic;
-  line-height: 1.5;
-  text-wrap: pretty;
+  text-align: right;
 }
 
-.latest-all {
+.p-t {
+  font-family: var(--display);
+  font-size: 1.22rem;
+  font-variation-settings: "opsz" 36;
+  line-height: 1.25;
+}
+
+.p-len {
+  color: var(--accent);
+  font-size: 0.92rem;
+  white-space: nowrap;
+}
+
+.p-go {
+  color: var(--accent-hi);
+  transition: translate var(--t) var(--ease);
+}
+
+.h-pillars a:active { background: var(--surface-hot); }
+
+@media (hover: hover) {
+  .h-pillars a:hover { background: var(--surface-hot); color: var(--gold-white); }
+  .h-pillars a:hover .p-go { translate: 4px 0; }
+}
+
+/* Phones: the button to the overview comes after the seven rows. */
+@media (max-width: 52rem) {
+  .h-creed { display: flex; flex-direction: column; gap: 0; }
+  .h-creed-head { display: contents; }
+  .h-creed .h-pillars { order: 1; margin-bottom: var(--s-5); }
+  .h-all { order: 2; align-self: flex-start; }
+  .h-creed-head .h-intro { margin-bottom: var(--s-4); }
+}
+
+@media (min-width: 52.01rem) {
+  .h-creed {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    padding: var(--s-7) clamp(2rem, 4vw, 3rem);
+  }
+}
+
+/* ---- 6. Selected works ---- */
+
+.h-covers { display: grid; gap: var(--s-4); }
+
+.h-cover {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover-art {
+  display: grid;
+  place-items: center;
+  height: 9.5rem;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(60% 90% at 50% 100%, rgba(122, 36, 32, 0.3), transparent 70%),
+    radial-gradient(50% 70% at 50% 40%, rgba(217, 164, 92, 0.08), transparent 70%),
+    var(--bg);
+}
+
+.cover-art .art { width: 7.5rem; }
+
+.cover-letter {
+  color: transparent;
+  font-family: var(--display);
+  font-size: 6rem;
+  font-style: italic;
+  font-weight: 300;
+  -webkit-text-stroke: 1px var(--accent-hi);
+}
+
+.cover-text { padding: var(--s-5) var(--s-5) var(--s-5); flex: 1; }
+
+.h-cover .h-title { font-size: 1.55rem; }
+
+.h-subtitle {
+  color: var(--text-2);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.h-excerpt {
+  margin-top: var(--s-2);
+  color: var(--text);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.h-cover .h-meta { margin-top: auto; padding-top: var(--s-3); }
+
+.h-after { margin: var(--s-5) 0 0; }
+
+@media (min-width: 52.01rem) {
+  .h-covers { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-5); }
+  .h-covers li:first-child .cover-art { height: 12rem; }
+  .h-covers li:first-child .cover-art .art { width: 9.5rem; }
+  .h-covers li:first-child .h-title { font-size: 1.9rem; }
+}
+
+/* ---- 7. Letters from the desk ---- */
+
+.letters {
+  padding: var(--s-6) var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #211a13, #15110c);
+}
+
+.letters-art {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+  margin-bottom: var(--s-4);
+  color: var(--accent-hi);
+}
+
+.letters .h-intro { margin-bottom: var(--s-5); }
+
+@media (min-width: 52.01rem) {
+  .letters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding: var(--s-7) clamp(2rem, 4vw, 3rem);
+  }
+
+  .letters .h-intro { margin-bottom: 0; }
+}
+
+/* =====================================================================
+   Footer (every page)
+   ===================================================================== */
+
+.foot {
+  width: min(var(--w-page), 100%);
+  margin: var(--s-7) auto 0;
+  padding: var(--s-6) 0 calc(var(--s-6) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 0.98rem;
+}
+
+.foot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+}
+
+.foot .foot-nav a {
   display: inline-flex;
-  gap: 0.5rem;
-  margin-top: 1.1rem;
-  color: var(--gold-bright);
-  font-size: 1.05rem;
-  font-style: italic;
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 137, 74, 0.5);
-  text-underline-offset: 0.25em;
-  transition: color 300ms ease;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  margin: 0;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.latest-all i { font-style: normal; transition: translate 400ms var(--ease); }
+.foot .foot-nav a[aria-current="page"] { color: var(--accent-hi); }
 
-/* ---------- 404 ---------- */
+.foot-else { margin-top: var(--s-3); }
 
-.lost h1 { font-size: clamp(3.2rem, 7vw, 6.4rem); }
+.foot-line {
+  margin: var(--s-5) 0 0;
+  color: var(--text-3);
+  font-size: 0.9rem;
+}
+
+.foot-mark { color: var(--accent); margin: 0 0.4em; }
+
+@media (hover: hover) {
+  .foot .foot-nav a:hover { color: var(--gold-white); text-decoration: underline; text-underline-offset: 0.22em; }
+}
+
+/* =====================================================================
+   404
+   ===================================================================== */
 
 .lost-num {
   margin: 0 0 0.6rem -0.04em;
@@ -819,74 +1559,43 @@ h1 .two {
   animation: rise-fast 0.7s var(--ease) backwards;
 }
 
+.lost h1 { font-size: clamp(3.2rem, 7vw, 6.4rem); }
+
 .lost .door:first-child .idx { font-style: normal; }
 
-/* ---------- Hover (mouse and trackpad only) ---------- */
+/* =====================================================================
+   Page margins and phones
+   ===================================================================== */
 
-@media (hover: hover) {
-  .door:hover::before { opacity: 1; }
+:root { --page-pad: max(2.4rem, calc(env(safe-area-inset-left) + 1.6rem)); }
 
-  .door:hover::after { transform: scaleX(1); }
+@media (max-width: 52rem) {
+  :root { --page-pad: max(1.25rem, calc(env(safe-area-inset-left) + 0.75rem)); }
 
-  .door:hover .title {
-    color: var(--gold-white);
-    font-style: italic;
-    letter-spacing: -0.01em;
-    translate: 6px 0;
-  }
+  .stage { padding: 0 var(--page-pad); }
 
-  .door:hover .idx {
-    color: var(--gold-bright);
-    text-shadow: 0 0 14px rgba(224, 102, 47, 0.7);
-  }
+  h1 .two { padding-left: 0.55em; }
 
-  .door:hover .note { opacity: 1; }
-
-  .door:hover .go { color: var(--gold-bright); }
-
-  .door:hover .go i { translate: 5px 0; }
-
-  .essay:hover {
-    border-color: rgba(184, 137, 74, 0.6);
-    background: var(--ink-card-hot);
-  }
-
-  .essay:hover::after { transform: scaleX(1); }
-
-  .essay:hover .e-title {
-    color: var(--gold-white);
-    font-style: italic;
-  }
-
-  .latest-all:hover { color: var(--gold-bright); }
-
-  .latest-all:hover i { translate: 5px 0; }
+  .glow { display: none; }
 }
 
-/* ---------- Footer ---------- */
-
-.foot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  width: min(70rem, 100%);
-  margin: 0 auto;
-  color: rgba(195, 181, 150, 0.8); /* 0.55 measured 3.5:1 on the ink-to-blood base; 0.8 gives margin over AA */
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  animation: fade 1.2s ease 1s backwards;
+@media (max-width: 30rem) {
+  h1 { font-size: clamp(3.4rem, 17vw, 4.4rem); }
+  .q-line { display: inline; }
+  .actions .cta { flex: 1 1 100%; justify-content: space-between; }
+  .h-sec { margin-top: var(--s-7); }
+  .story { margin-top: var(--s-7); }
+  .h-creed,
+  .letters { padding-left: var(--s-4); padding-right: var(--s-4); }
+  .cover-text { padding: var(--s-4); }
 }
 
-.foot-mark { color: var(--gold); }
+/* =====================================================================
+   Motion
+   ===================================================================== */
 
-/* ---------- Motion ---------- */
-
-/* The name and tagline are the first thing a visitor sees, so they start
-   moving at once and without blur; the browser counts the page as shown
-   as soon as they paint. */
+/* The name and tagline are the first thing a visitor sees, so they start moving at once and without blur;
+   the browser counts the page as shown as soon as they paint. */
 @keyframes rise-fast {
   from { opacity: 0; translate: 0 10px; }
   to { opacity: 1; translate: 0 0; }
@@ -936,63 +1645,21 @@ h1 .two {
   100% { background-position: 0 0; }
 }
 
-/* ---------- Small screens ---------- */
-
-@media (max-width: 52rem) {
-  .stage {
-    padding:
-      max(2rem, calc(env(safe-area-inset-top) + 1.4rem))
-      max(1.6rem, calc(env(safe-area-inset-right) + 1.2rem))
-      max(1.6rem, calc(env(safe-area-inset-bottom) + 1.2rem))
-      max(1.6rem, calc(env(safe-area-inset-left) + 1.2rem));
-  }
-
-  .wrap {
-    grid-template-columns: 1fr;
-    gap: 2.6rem;
-  }
-
-  .seal { width: 5rem; margin-bottom: 1.2rem; }
-
-  h1 .two { padding-left: 0.6em; }
-
-  .go { display: none; }
-
-  .door {
-    grid-template-columns: 2rem minmax(0, 1fr);
-    min-height: 4.6rem;
-    padding-left: 0.4rem;
-  }
-
-  .title { font-size: 1.5rem; }
-
-  .essays { grid-template-columns: 1fr; }
-
-  .foot { flex-wrap: wrap; gap: 0.5rem 0.8rem; }
-
-  .glow { display: none; }
-}
-
 @media (hover: none) {
   .glow { display: none; }
 }
 
-/* Low-density screens (1x, e.g. a 1080p monitor): each noise speck is a
-   full device pixel, so the grain reads as coarse static and, moving, as
-   flicker. Drop it there; dense screens keep the moving grain. */
+/* Low-density screens (1x, e.g. a 1080p monitor): each noise speck is a full device pixel, so the grain reads
+   as coarse static and, moving, as flicker. Drop it there; dense screens keep the moving grain. */
 @media (max-resolution: 1.25dppx) {
   .grain { display: none; }
 
-  /* At 1x the finest hairlines of the display face fall between pixels and break up, and small
-     spaced-out capitals blur. Use the sturdier cut of Fraunces and give the labels a little more size. */
+  /* At 1x the finest hairlines of the display face fall between pixels and break up: use the sturdier cut. */
   h1,
   .lost-num { font-variation-settings: "opsz" 96; }
 
-  .topbar,
   .kicker,
-  .latest-h,
-  .go,
-  .foot { font-size: 0.78rem; letter-spacing: 0.15em; }
+  .go { font-size: 0.78rem; letter-spacing: 0.15em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1016,17 +1683,18 @@ h1 .two {
   .glow,
   .grain,
   .frame,
-  .topbar,
+  .sitebar,
+  .menu,
   .seal,
   .go,
-  .latest-all,
-  .skip { display: none; }
+  .actions,
+  .letters,
+  .skip { display: none !important; }
 
   body { background: #fff; color: #111; }
 
   .molten { color: #111; background: none; filter: none; }
 
-  .kicker,
   .lede,
   .note,
   .idx,
@@ -1035,304 +1703,11 @@ h1 .two {
   a { color: inherit; text-decoration: none; }
 }
 
-/* ---------- Home, phase two: the question, the way in, the story ----------
-   Order on the page: seal, name, the question, what the writing is, the way in (one plain link and one
-   quieter), then the story. The doors sit beside it; the lower half is a second spread of the same grid. */
-
-.question {
-  max-width: 30rem;
-  margin: 1.8rem 0 0;
-  color: var(--parchment);
-  font-family: var(--display);
-  font-size: clamp(1.5rem, 2.5vw, 2.05rem);
-  font-weight: 400;
-  font-style: italic;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.012em;
-  line-height: 1.22;
-  text-wrap: balance;
-  animation: rise-fast 0.7s var(--ease) 0.08s backwards;
-}
-
-.question .q-line { display: block; }
-
-.mast .lede { margin-top: 1.2rem; font-size: 1.12rem; }
-
-.begin-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.2rem;
-  margin: 1.5rem 0 0 1.25rem;
-  animation: rise-fast 0.7s var(--ease) 0.16s backwards;
-}
-
-.begin-links .start-here { margin: 0; animation: none; }
-
-.start-here .sh-title { font-size: 1.45rem; }
-
-.start-alt {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.6rem;
-  padding: 0.65rem 0 0.5rem;
-  color: var(--parchment-soft);
-  font-size: 1.05rem;
-  text-decoration: none;
-  transition: color 250ms ease;
-}
-
-.start-alt cite { font-style: italic; color: var(--parchment); }
-
-.start-alt i { font-style: normal; display: inline-block; transition: translate 250ms var(--ease); }
-
-.start-alt .sh-min { color: var(--gold-bright); font-size: 0.95rem; font-style: italic; }
-
-.start-alt:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-
-@media (hover: hover) {
-  .start-alt:hover,
-  .start-alt:hover cite { color: var(--gold-white); }
-  .start-alt:hover i { translate: 4px 0; }
-}
-
-/* The story: short lines with air between them; the question it turns on, and the name it arrives at. */
-.mast .intro { margin-top: 2.6rem; }
-
-.intro .story + .story,
-.intro .story-q + .story { margin-top: 0.7rem; }
-
-.intro .story-q {
-  margin: 1.1rem 0;
-  padding-left: 1rem;
-  border-left: 1px solid rgba(184, 137, 74, 0.55);
-  color: var(--parchment);
-  font-family: var(--display);
-  font-size: 1.32rem;
-  font-style: italic;
-  font-variation-settings: "opsz" 48;
-  line-height: 1.3;
-  text-wrap: balance;
-}
-
-.intro .story-name {
-  margin: 0.8rem 0 0;
-  color: var(--gold-bright);
-  font-family: var(--display);
-  font-size: 1.45rem;
-  font-variation-settings: "opsz" 48;
-  letter-spacing: -0.01em;
-}
-
-.intro .story-name + .intro-more { margin-top: 1rem; }
-
-/* Desktop: the hero is a spread of two rows. Name, question and the way in beside the doors; the story beside
-   one line from the published work, so the right-hand page is never left blank. On a phone it reads straight
-   down: hero, story, doors (the quotation steps out). */
-@media (min-width: 52.01rem) {
-  .wrap {
-    grid-template-areas:
-      "top side"
-      "story aside"
-      "lower lower";
-    align-items: start;
-    row-gap: 0;
-  }
-
-  .mast { display: contents; }
-  .mast-top { grid-area: top; position: relative; }
-  .mast .intro { grid-area: story; }
-  .side { grid-area: side; align-self: center; }
-  .marginal { grid-area: aside; align-self: center; }
-  .lower { grid-area: lower; }
-}
-
-/* One line from the published work, set in the margin of the story. */
-.marginal {
-  max-width: 24rem;
-  padding: 0 0 0 1.4rem;
-  border-left: 1px solid rgba(184, 137, 74, 0.4);
-  animation: fade 1.4s ease 1.1s backwards;
-}
-
-.m-quote {
-  margin: 0;
-  color: var(--parchment);
-  font-family: var(--display);
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
-  font-style: italic;
-  font-weight: 300;
-  font-variation-settings: "opsz" 144;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-
-.m-src {
-  margin: 1rem 0 0;
-  color: var(--gold);
-  font-size: 0.98rem;
-  font-style: italic;
-}
-
-.m-src a {
-  display: inline-block;
-  padding: 0.5rem 0;
-  color: var(--gold-bright);
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 137, 74, 0.4);
-  text-underline-offset: 0.22em;
-}
-
-.m-src a:hover { color: var(--gold-white); }
-
-.m-src a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-
-/* The doors and, under them, the quieter ways to follow. */
-.side { min-width: 0; }
-
-.door-quiet .title { font-size: 1.55rem; }
-
-.elsewhere {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1.3rem;
-  padding-left: 0.2rem;
-  animation: fade 1.2s ease 0.95s backwards;
-}
-
-.elsewhere .by-email {
-  align-self: flex-start;
-  padding: 0.6rem 0 0.4rem;
-  margin: -0.4rem 0 -0.2rem;
-  color: var(--gold-bright);
-  font-size: 1.05rem;
-  font-style: italic;
-  text-decoration: underline;
-  text-decoration-color: rgba(184, 137, 74, 0.45);
-  text-underline-offset: 0.25em;
-  transition: color 250ms ease;
-}
-
-.elsewhere .by-email i { font-style: normal; display: inline-block; transition: translate 250ms var(--ease); }
-
-.el-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 1.1rem;
-  color: var(--parchment-soft);
-  font-size: 1rem;
-}
-
-.el-label {
-  color: var(--gold);
-  font-family: var(--mono);
-  font-size: max(0.7rem, 11.5px);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.el-links a {
-  display: inline-block;
-  padding: 0.7rem 0;
-  margin: -0.35rem 0;
-  color: var(--parchment-soft);
-  text-decoration: underline;
-  text-decoration-color: rgba(195, 181, 150, 0.35);
-  text-underline-offset: 0.22em;
-  transition: color 250ms ease;
-}
-
-.elsewhere a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
-
-@media (hover: hover) {
-  .elsewhere .by-email:hover,
-  .el-links a:hover { color: var(--gold-white); }
-  .elsewhere .by-email:hover i { translate: 4px 0; }
-}
-
-/* The lower spread: where to begin, the selected works and the letters on the left; the Creed on the right,
-   in the same proportions as the hero above it. On a phone it reads straight down. */
-.lower {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  grid-template-areas:
-    "begin creed"
-    "selected creed"
-    "signup creed";
-  align-items: start;
-  gap: 0 clamp(2.5rem, 6vw, 5.5rem);
-  padding-top: clamp(1.5rem, 5vh, 3.5rem);
-}
-
-.lower > .begin { grid-area: begin; }
-.lower > .home-creed { grid-area: creed; }
-.lower > .home-selected { grid-area: selected; }
-.lower > .home-signup { grid-area: signup; }
-
-.lower .home-part,
-.lower .home-signup,
-.lower .begin { padding-top: 0; margin: 0 0 3.2rem; }
-
-.lower .home-creed { position: sticky; top: 2rem; }
-
-.home-creed .intro { margin: 0.6rem 0 0.2rem; }
-
-.home-creed .more,
-.home-selected .more { margin: 1rem 0 0; }
-
-.lower .home-part .contents,
-.lower .home-part .part,
-.lower .begin .part,
-.lower .home-signup .part { max-width: none; }
-
-@media (max-width: 52rem) {
-  .marginal { display: none; }
-
-  .lower {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "begin" "creed" "selected" "signup";
-  }
-
-  .lower .home-creed { position: static; }
-
-  .question { font-size: clamp(1.4rem, 6.2vw, 1.75rem); }
-}
-
-@media (max-width: 26.5rem) {
-  .begin-links { margin-left: 0; }
-  .mast .intro { padding-left: 1rem; }
-}
-
-/* The footer wraps between links, never inside one. */
-.foot { flex-wrap: wrap; row-gap: 0.4rem; }
-.foot-nav { flex-wrap: wrap; justify-content: center; column-gap: 1.1rem; }
-.foot-nav a { white-space: nowrap; }
-
-/* The home page's Creed sits in the narrower column: a slightly smaller title keeps each name on one line. */
-.lower .home-creed .row { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1.1rem; }
-.lower .home-creed .pillar-row .r-title { font-size: 1.3rem; }
-.lower .begin .row { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1.1rem; }
-
-@media (max-width: 34rem) {
-  /* On a phone the question wraps by itself, balanced, rather than on the desktop's two fixed lines. */
-  .question .q-line { display: inline; }
-
-  .foot { flex-direction: column; gap: 0.7rem; text-align: center; }
-  .foot-mark { display: none; }
-  .foot-nav { row-gap: 0.2rem; }
-}
-
-/* Landscape phones, tablets and small laptops: the two columns are narrow, so the
-   door rows drop their action label (the whole row is the link) and the titles
-   step down so "The Chimera Creed" stays on one line. */
-@media (min-width: 52.01rem) and (max-width: 72rem) {
-  .go { display: none; }
-  .door { grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.8rem; }
-  .title { font-size: 1.55rem; }
-  .door-quiet .title { font-size: 1.4rem; }
+/* Small phones (320 wide): a smaller seal and question, so the main action is on the first screen. */
+@media (max-width: 22rem) {
+  .hero { padding-top: var(--s-5); }
+  .hero .seal { width: 3.25rem; margin-bottom: var(--s-2); }
+  .question { margin-top: var(--s-4); font-size: 1.4rem; }
+  .lede { font-size: 1.05rem; }
+  .actions { margin-top: var(--s-4); }
 }

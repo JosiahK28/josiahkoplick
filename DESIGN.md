@@ -42,7 +42,7 @@ To brief another AI, paste **§1 Brief** first, then attach the sections the job
 | `parchment` | `#ece2c6` | Primary text, the name | 14.9 ✔ |
 | `parchment-soft` | `#c3b596` | Secondary text, taglines, notes | 9.5 ✔ |
 | `gold-white` | `#fff1cf` | Highlights, hovered titles, hottest point of a gradient | 17.2 ✔ |
-| `gold-bright` | `#d9a45c` | Labels, active accents, the clock, focus rings | 8.6 ✔ |
+| `gold-bright` | `#d9a45c` | Labels, active accents, buttons, focus rings | 8.6 ✔ |
 | `gold` | `#b8894a` | Resting accents, numerals, corner brackets, seal lines | 6.2 ✔ |
 | `ember` | `#e0662f` | Glow, live dot, heat. Text only at large sizes | 5.6 (large text only) |
 | `bronze` | `#7a4a1e` | Dark start of the gold gradients. Never text | 2.6 ✘ |
@@ -164,7 +164,15 @@ Self-hosted from `/fonts/` (latin subset woff2, declared in `css/style.css`).
   L-bracket (web 1.4rem / story 44px arms, 1px) with a 5px gold-bright diamond (a square rotated 45°) at the very corner.
 - **Grid (web):** max width 70rem; two columns 1.1fr / 0.9fr, name on the left, list on the right; gap `clamp(2.5rem, 6vw, 5.5rem)`.
   Single column under 52rem (832px).
-- **Top bar:** status label left (with live ember dot), hairline rule filling the middle, clock right.
+- **Site header (web):** sticky, 60px, near-opaque ink with a 1px gold hairline below (a soft shadow once scrolled).
+  Monogram left (with the name from 30rem), Writing and Philosophy always visible, a Menu button on phones and tablets;
+  from 64rem the full row of links and no menu. The old status bar and clock are gone.
+- **Menu:** a full-width panel under the header: Roman-numbered rows I to VII (at least 56px tall), "This page" on the
+  current one, an Elsewhere line. Escape and any link close it; focus stays inside while open and returns to the button.
+- **Home rhythm:** each section is a region with a clear start and end. The story sits on a quieter band (`bg-2`); the
+  Creed and the letters on raised surfaces (`surface`) with a 1px `line` edge; Where to begin and Selected works as
+  sets of framed tiles. Section headings are Fraunces, upright, in sentence case.
+- **Spacing scale (web):** 4, 8, 12, 16, 24, 32, 48, 64, 96px (`--s-1` to `--s-9`).
 - **Space:** dark space is part of the design. Leave at least ~30% of any canvas empty.
 - **Corners:** square. Exceptions: a device/phone mock-up frame (6px radius) and the round seal.
 - **Lines:** 1px only. No thick borders, no boxes around headings.
@@ -185,7 +193,21 @@ Separated by 1px iron lines above and below. Hover: background warms (ember radi
 **Card.** `ink-card` @ 70% fill, 1px iron border, square. Contents: mono date (gold, uppercase) → Fraunces title →
 italic subtitle. Hover: border gold @ 60%, fill `ink-card-hot`, gold seam draws across the top, title turns italic gold-white.
 
-**Button / call to action.** Mono uppercase label, letter-spacing 0.2em, gold-white text, 2px gold-bright border, `rgba(36, 28, 18, 0.8)`
+**Web buttons (`.cta`).** Primary: solid gold-bright with ink text (8.6:1), 3px radius, at least 48px tall, Source
+Serif 600; an optional lighter note inside ("5 min read"). Secondary: the same shape, outlined in `line-strong`, gold
+text. Full width on phones. Inline links stay underlined text (`.text-link`).
+
+**Tiles (web).** The phone directory (2×2, Daybook a dashed full-width row, one column under 22rem), Where to begin and
+the Selected works covers: `surface` fill, 1px `line` edge, 3px radius, the whole tile is the link (no links inside),
+pressed and hovered state `surface-hot` with `line-strong`. No shadows, no glass, no gradients beyond the existing glow.
+
+**Line drawings.** Original single-weight gold line art (compass, seven pillars, serpent and dove, and one per selected
+work), 120-unit box, 1.4 stroke, secondary lines at reduced opacity. Decorative: hidden from screen readers.
+
+**Form fields (web).** Boxed: near-black field (`#0c0a08`; paper `#f7f0dc`), 1px `line-strong` border, 3px radius,
+at least 48px tall, a visible label above. Never a bare underline that reads as a line of text.
+
+**Print button (posters and cards).** Mono uppercase label, letter-spacing 0.2em, gold-white text, 2px gold-bright border, `rgba(36, 28, 18, 0.8)`
 fill, square. May pulse a soft ember glow (`0 0 50px 4px rgba(224, 102, 47, 0.45)`, 1.8s).
 
 **Kicker.** Mono uppercase gold label followed by a short gold hairline: `JOSIAH NOEL KOPLICK ———`.
@@ -281,6 +303,11 @@ reduced-motion: switch off embers and loops, keep everything readable.
 ---
 
 ## 11. Tokens (machine-readable)
+
+The web stylesheet also names roles on top of these (`css/style.css` `:root`, measured contrast in its comments):
+`--bg`, `--bg-2`, `--surface`, `--surface-hot`, `--text`, `--text-2`, `--text-3`, `--accent`, `--accent-hi`, `--line`,
+`--line-strong`, `--rule`, `--focus`, `--radius`, spacing `--s-1`…`--s-9`, `--w-page`, `--w-read`, `--bar-h` and
+timing `--t-fast`/`--t`/`--t-slow`. Parchment pages redefine them in `css/read.css` (`html.parchment`).
 
 ```json
 {

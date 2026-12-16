@@ -1,34 +1,109 @@
-/* Reading pages: the top bar. It stays at the top of the window (CSS position: sticky), slides away while
-   the reader scrolls down, and comes back on a deliberate scroll up, at the top and at the end of the page.
-   On essays its middle line fills as the reader moves through the text. Without this script the bar
-   simply stays put. */
+/* The site header, on every page.
+   1. The menu. Without this script the Menu control is a plain link to the footer, which lists every
+      destination. With it, Menu opens a panel: focus moves into it, Tab stays inside the bar and the panel,
+      Escape or Close shuts it and puts focus back on the control, and the page behind is inert and does not
+      scroll.
+   2. On essays, a thin gold line along the bar's lower edge fills as the reader moves through the text.
+   The bar itself is sticky (CSS) and never hides, so the way out is always in reach. */
 (function () {
-  var bar = document.querySelector(".read .topbar");
+  var root = document.documentElement;
+  root.classList.add("js");
+  var bar = document.querySelector(".sitebar");
   if (!bar) return;
-  document.documentElement.classList.add("js");
 
+  /* ---------- 1. Menu ---------- */
+  var btn = bar.querySelector("button.sb-menu");
+  var fallback = bar.querySelector("[data-menu-fallback]");
+  var panel = document.getElementById("site-menu");
+
+  if (btn && panel) {
+    if (fallback) fallback.parentNode.removeChild(fallback);
+    btn.hidden = false;
+    var label = btn.querySelector(".sb-menu-l");
+    var outside = [];
+    var timer = 0;
+
+    var isOpen = function () { return btn.getAttribute("aria-expanded") === "true"; };
+
+    // Everything that can take focus while the menu is open, in page order: the bar, then the panel.
+    var focusables = function () {
+      var all = Array.prototype.slice.call(bar.querySelectorAll("a[href], button:not([hidden])"))
+        .concat(Array.prototype.slice.call(panel.querySelectorAll("a[href]")));
+      return all.filter(function (el) { return el.offsetWidth > 0 || el.offsetHeight > 0; });
+    };
+
+    var open = function () {
+      clearTimeout(timer);
+      panel.hidden = false;
+      // One frame later, so the panel's entrance transition runs.
+      requestAnimationFrame(function () { panel.classList.add("open"); });
+      btn.setAttribute("aria-expanded", "true");
+      if (label) label.textContent = "Close";
+      root.classList.add("menu-open");
+      outside = Array.prototype.filter.call(document.body.children, function (el) {
+        return el !== bar && el !== panel && el.tagName !== "SCRIPT";
+      });
+      outside.forEach(function (el) { el.inert = true; });
+      var first = panel.querySelector("a[href]");
+      if (first) first.focus();
+    };
+
+    var close = function (restore) {
+      if (!isOpen()) return;
+      panel.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      if (label) label.textContent = "Menu";
+      root.classList.remove("menu-open");
+      outside.forEach(function (el) { el.inert = false; });
+      outside = [];
+      timer = setTimeout(function () { panel.hidden = true; }, 240);
+      if (restore) btn.focus();
+    };
+
+    btn.addEventListener("click", function () {
+      if (isOpen()) close(true); else open();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!isOpen()) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close(true);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var list = focusables();
+      if (!list.length) return;
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    // A link inside the panel (including one to this page) closes it; so does a tap on the empty space.
+    panel.addEventListener("click", function (e) {
+      if (e.target === panel) close(true);
+      else if (e.target.closest && e.target.closest("a")) close(false);
+    });
+
+    // Wide windows show every destination in the bar and no Menu control: shut the panel if the window grows.
+    var wide = window.matchMedia("(min-width: 64rem)");
+    var onWide = function () { if (wide.matches) close(false); };
+    if (wide.addEventListener) wide.addEventListener("change", onWide);
+    else if (wide.addListener) wide.addListener(onWide);
+  }
+
+  /* ---------- 2. Reading line (essays) and the bar's shadow once the page has moved ---------- */
   var fill = bar.querySelector(".rule-fill");
   var article = document.getElementById("essay-body");
-  var lastY = window.scrollY;
-  var up = 0;
   var ticking = false;
 
   function update() {
     ticking = false;
     var y = window.scrollY;
-    var vh = window.innerHeight;
-    var end = document.documentElement.scrollHeight - vh;
-    var dy = y - lastY;
-
-    bar.classList.toggle("stuck", y > 8);
-    /* Reading down hides it at once. Coming back takes a deliberate scroll up (about a thumb's flick),
-       so the small back-and-forth of reading never flashes it in. */
-    if (y < 160 || y >= end - 40) { bar.classList.remove("away"); up = 0; }
-    else if (dy > 0) { bar.classList.add("away"); up = 0; }
-    else if (dy < 0) { up -= dy; if (up > 70) bar.classList.remove("away"); }
-    lastY = y;
-
+    bar.classList.toggle("is-scrolled", y > 4);
     if (fill && article) {
+      var vh = window.innerHeight;
       var top = article.getBoundingClientRect().top + y;
       var span = Math.max(1, article.offsetHeight - vh * 0.6);
       var p = Math.min(1, Math.max(0, (y - top + vh * 0.4) / span));

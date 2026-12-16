@@ -83,11 +83,11 @@
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="alternate" type="application/atom+xml" title="Josiah Koplick" href="/feed.xml">
-<link rel="stylesheet" href="css/style.css?v=16">
-<link rel="stylesheet" href="css/read.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/read.css?v=14">
 </head>
-<body>
-<a class="skip" href="#places">Skip to the doors</a>
+<body class="home">
+<a class="skip" href="#places">Skip to the sections</a>
 
 <canvas id="embers" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
@@ -97,58 +97,69 @@
   <span class="corner bl"></span><span class="corner br"></span>
 </div>
 
+<!-- build:header -->
+<header class="sitebar">
+<div class="sb-in">
+<a class="sb-home" href="/" aria-current="page"><span class="sb-mono" aria-hidden="true">JK</span><span class="sb-name">Josiah <span class="sb-sur">Koplick</span></span><span class="sr-only">, home</span></a>
+<nav class="sb-nav" aria-label="Main"><a href="/writing/">Writing</a><a href="/philosophy/">Philosophy</a><a class="sb-x" href="/chimera-creed/">The Chimera Creed</a><a class="sb-x" href="/about/">About</a><a class="sb-x" href="/subscribe/">Subscribe</a></nav>
+<a class="sb-menu" href="#site-foot" data-menu-fallback><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></a>
+<button class="sb-menu" type="button" aria-expanded="false" aria-controls="site-menu" hidden><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></button>
+</div>
+</header><!-- /build:header -->
+<!-- build:menu -->
+<div class="menu" id="site-menu" hidden>
+<nav class="menu-in" aria-label="Menu">
+<ol class="menu-list">
+<li><a href="/" aria-current="page"><span class="m-num" aria-hidden="true">I</span><span class="m-t">Home</span><span class="m-here">This page</span></a></li>
+<li><a href="/philosophy/"><span class="m-num" aria-hidden="true">II</span><span class="m-t">Philosophy</span></a></li>
+<li><a href="/writing/"><span class="m-num" aria-hidden="true">III</span><span class="m-t">Writing</span></a></li>
+<li><a href="/chimera-creed/"><span class="m-num" aria-hidden="true">IV</span><span class="m-t">The Chimera Creed</span></a></li>
+<li><a href="/about/"><span class="m-num" aria-hidden="true">V</span><span class="m-t">About</span></a></li>
+<li><a href="https://josiahk28.github.io/daybook-releases/"><span class="m-num" aria-hidden="true">VI</span><span class="m-t">Daybook</span><span class="m-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (another site)</span></a></li>
+<li><a href="/subscribe/"><span class="m-num" aria-hidden="true">VII</span><span class="m-t">Subscribe</span></a></li>
+</ol>
+<p class="menu-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+</nav>
+</div><!-- /build:menu -->
+
 <div class="stage">
-  <header class="topbar">
-    <span class="live">Index</span>
-    <span class="rule" aria-hidden="true"></span>
-    <time id="clock"></time>
-  </header>
+  <main class="home-main">
 
-  <main class="wrap">
-    <header class="mast">
-      <div class="mast-top">
-      <svg class="seal" viewBox="0 0 200 200" aria-hidden="true">
-        <defs>
-          <path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
-          <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#fff1cf"/>
-            <stop offset="0.45" stop-color="#d9a45c"/>
-            <stop offset="1" stop-color="#7a4a1e"/>
-          </linearGradient>
-        </defs>
-        <circle cx="100" cy="100" r="97" class="seal-line"/>
-        <circle cx="100" cy="100" r="64" class="seal-line"/>
-        <g class="seal-spin">
-          <text class="seal-text"><textPath href="#ring" textLength="500" lengthAdjust="spacing">Essays · Virtue · Politics · Software · </textPath></text>
-        </g>
-        <text x="100" y="100" class="seal-mono" fill="url(#gilt)">JK</text>
-      </svg>
+    <!-- 1. Who this is, and the two ways in -->
+    <div class="top">
+      <section class="hero" aria-labelledby="name">
+        <svg class="seal" viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/>
+            <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff1cf"/>
+              <stop offset="0.45" stop-color="#d9a45c"/>
+              <stop offset="1" stop-color="#7a4a1e"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="97" class="seal-line"/>
+          <circle cx="100" cy="100" r="64" class="seal-line"/>
+          <g class="seal-spin">
+            <text class="seal-text"><textPath href="#ring" textLength="500" lengthAdjust="spacing">Essays · Virtue · Politics · Software · </textPath></text>
+          </g>
+          <text x="100" y="100" class="seal-mono" fill="url(#gilt)">JK</text>
+        </svg>
 
-      <h1>
-        <span class="line one">Josiah</span>
-        <span class="line two"><span class="molten">Koplick</span></span>
-      </h1>
-      <p class="question"><span class="q-line">How does a man govern himself</span> <span class="q-line">when the world around him will not?</span></p>
-      <p class="lede">Essays on faith, power, virtue and the reconstruction of the individual.</p>
-      <!-- build:hero-begin -->
-<div class="begin-links">
-<a class="start-here" href="/philosophy/"><span class="sh-title">Explore the philosophy <i aria-hidden="true">&rarr;</i></span> <span class="sh-min">5 min read</span></a>
-<a class="start-alt" href="/writing/the-serpent-and-the-dove/">Read <cite>The Serpent and the Dove</cite> <i aria-hidden="true">&rarr;</i> <span class="sh-min">23 min</span></a>
-</div>      <!-- /build:hero-begin -->
-      </div>
-      <div class="intro">
-        <p class="motto">Character is not declared. It is built.</p>
-        <p class="story">In 2026, I lost most of what I had spent years building. Relationships, independence, and the certainty that I had things under control.</p>
-        <p class="story">I was left with a question.</p>
-        <p class="story-q">What remains of a man when everything he has built is taken away?</p>
-        <p class="story">My attempt to answer that question became a philosophy.</p>
-        <p class="story-name">The Hybrid Right.</p>
-        <a class="intro-more" href="/about/">The rest of the story <i aria-hidden="true">&rarr;</i></a>
-      </div>
-    </header>
+        <h1 id="name">
+          <span class="line one">Josiah</span>
+          <span class="line two"><span class="molten">Koplick</span></span>
+        </h1>
+        <p class="question"><span class="q-line">How does a man govern himself</span> <span class="q-line">when the world around him will not?</span></p>
+        <p class="lede">Essays on faith, power, virtue and the reconstruction of the individual.</p>
+        <!-- build:hero-begin -->
+<div class="actions">
+<a class="cta cta-gold" href="/philosophy/">Explore the philosophy <span class="cta-sub">5 min read</span></a>
+<a class="cta cta-line" href="/writing/">Browse writing</a>
+</div><!-- /build:hero-begin -->
+      </section>
 
-    <div class="side">
-      <nav id="places" aria-label="Places">
+      <!-- 2. The sections of the site: tiles on a phone, the doors on a wide screen -->
+      <nav id="places" class="places" aria-label="Sections of the site" tabindex="-1">
         <a class="door" href="/philosophy/">
           <span class="idx" aria-hidden="true">I</span>
           <span class="copy">
@@ -184,89 +195,104 @@
         <a class="door door-quiet" href="https://josiahk28.github.io/daybook-releases/">
           <span class="idx" aria-hidden="true">V</span>
           <span class="copy">
-            <span class="title">Daybook</span>
+            <span class="title">Daybook <span class="sr-only">(another site)</span></span>
             <span class="note">An Android app for sleep, spending and habits.</span>
           </span>
-          <span class="go" aria-hidden="true">Site <i>&rarr;</i></span>
+          <span class="go" aria-hidden="true">Site <i>&#8599;</i></span>
         </a>
       </nav>
-      <nav class="elsewhere" aria-label="Elsewhere">
-        <a class="by-email" href="#letters">Letters from the desk <i aria-hidden="true">&rarr;</i></a>
-        <!-- build:elsewhere -->
-<span class="el-links"><span class="el-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a> <a href="https://www.instagram.com/s1ah_28/">Instagram</a> <a href="https://github.com/JosiahK28">GitHub</a> <a href="/feed.xml">RSS</a></span>        <!-- /build:elsewhere -->
-      </nav>
     </div>
 
-    <aside class="marginal" aria-label="From The Serpent and the Dove">
-      <p class="m-quote">Study the serpent. Stay the dove.</p>
-      <p class="m-src"><a href="/writing/the-serpent-and-the-dove/#xi-the-charge"><cite>The Serpent and the Dove</cite>, XI. The Charge</a></p>
-    </aside>
+    <!-- 3. The story, in full -->
+    <section class="story" aria-labelledby="story-h">
+      <div class="story-text">
+        <h2 class="h-h2" id="story-h">The Reconstruction</h2>
+        <p class="motto">Character is not declared. It is built.</p>
+        <p>In 2026, I lost most of what I had spent years building. Relationships, independence, and the certainty that I had things under control.</p>
+        <p>I was left with a question.</p>
+        <blockquote class="story-q"><p>What remains of a man when everything he has built is taken away?</p></blockquote>
+        <p>My attempt to answer that question became a philosophy.</p>
+        <p class="story-name">The Hybrid Right.</p>
+        <p class="story-more"><a class="text-link" href="/about/">The rest of the story <span aria-hidden="true">&rarr;</span></a></p>
+      </div>
+      <aside class="marginal" aria-label="From The Serpent and the Dove">
+        <p class="m-quote">Study the serpent. Stay the dove.</p>
+        <p class="m-src"><a href="/writing/the-serpent-and-the-dove/#xi-the-charge"><cite>The Serpent and the Dove</cite>, XI. The Charge</a></p>
+      </aside>
+    </section>
 
-    <div class="lower">
-      <!-- build:where-to-begin -->
-<section class="begin" aria-labelledby="begin-home" data-begin>
-<h2 class="part" id="begin-home">Where to begin</h2>
-<ol class="contents guide">
-<li><a class="row pillar-row guide-row" href="/philosophy/"><span class="r-num" aria-hidden="true">I</span><span class="r-main"><span class="r-kind">The introduction</span><span class="r-line"><span class="r-title">The Hybrid Right</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">5 min</span></span><span class="r-sub">An introduction to the philosophy behind the work.</span></span></a></li>
-<li><a class="row pillar-row guide-row" href="/chimera-creed/"><span class="r-num" aria-hidden="true">II</span><span class="r-main"><span class="r-kind">The principles</span><span class="r-line"><span class="r-title">The Chimera Creed</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">2 to 3 min each</span></span><span class="r-sub">Seven principles governing the reconstruction of the individual.</span></span></a></li>
-<li><a class="row pillar-row guide-row" href="/writing/the-serpent-and-the-dove/"><span class="r-num" aria-hidden="true">III</span><span class="r-main"><span class="r-kind">The full argument</span><span class="r-line"><span class="r-title">The Serpent and the Dove</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">23 min</span></span><span class="r-sub">Part One: the philosophy. Part Two: the politics.</span></span></a></li>
+    <!-- 4. Where to begin, 5. the Creed, 6. selected works: built from the essays by tools/build.py -->
+    <!-- build:where-to-begin -->
+<section class="h-sec h-begin" aria-labelledby="begin-h">
+<h2 class="h-h2" id="begin-h">Where to begin</h2>
+<ol class="h-paths">
+<li><a class="h-path" href="/philosophy/"><svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line"><circle cx="60" cy="60" r="46" class="faint"/><circle cx="60" cy="60" r="40"/><path d="M60 8 L66.5 53.5 L112 60 L66.5 66.5 L60 112 L53.5 66.5 L8 60 L53.5 53.5 Z"/><path d="M60 8 V112 M8 60 H112" class="faint"/><path d="M60 60 L80 40 M60 60 L80 80 M60 60 L40 80 M60 60 L40 40" class="faint"/><path d="M80 40 l3 -3 M80 80 l3 3 M40 80 l-3 3 M40 40 l-3 -3"/><circle cx="60" cy="60" r="4"/></g></svg><span class="h-path-text"><span class="h-kind"><span class="h-num" aria-hidden="true">I</span> The introduction</span><span class="h-title">The Hybrid Right</span><span class="h-sub">An introduction to the philosophy behind the work.</span><span class="h-meta">5 min <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>
+<li><a class="h-path" href="/chimera-creed/"><svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line"><path d="M16 40 L60 17 L104 40 Z"/><circle cx="60" cy="31" r="3.2" class="faint"/><path d="M12 40 H108 M14 46 H106"/><path d="M22 51 V91 M34.67 51 V91 M47.33 51 V91 M60 51 V91 M72.67 51 V91 M85.33 51 V91 M98 51 V91"/><path d="M19 51 H25 M31.67 51 H37.67 M44.33 51 H50.33 M57 51 H63 M69.67 51 H75.67 M82.33 51 H88.33 M95 51 H101"/><path d="M14 95 H106 M10 101 H110"/></g></svg><span class="h-path-text"><span class="h-kind"><span class="h-num" aria-hidden="true">II</span> The principles</span><span class="h-title">The Chimera Creed</span><span class="h-sub">Seven principles governing the reconstruction of the individual.</span><span class="h-meta">2 to 3 min each <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>
+<li><a class="h-path" href="/writing/the-serpent-and-the-dove/"><svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line"><path d="M60 34 C65 38 65.5 50 60 58 C54.5 50 55 38 60 34 Z"/><path d="M60 34 C57 31 57.5 26 60.5 25 C63 24.5 64.5 26.5 64 29 L67 30 L63.6 31.2 C63 32.6 61.8 33.6 60 34"/><path d="M57.5 39 C52 30 44 24 30 21 L34 25.5 L26 25.5 L31.5 29.5 L23.5 31 L30.5 34 L23.5 37.5 L32 38.5 C40 40.5 48 44 55 47"/><path d="M62.5 39 C68 30 76 24 90 21 L86 25.5 L94 25.5 L88.5 29.5 L96.5 31 L89.5 34 L96.5 37.5 L88 38.5 C80 40.5 72 44 65 47"/><path d="M58 57 L54 68 L60 65 L66 68 L62 57"/><path d="M14 97 C24 81 36 81 44 93 S62 109 74 95 S92 79 101 87"/><path d="M14 97 C10 103 14 107 20 105"/><path d="M101 87 C104 84 108 85 108 88 C108 91 104 92 101 89"/><path d="M108 88 L113 86 M108 88 L113 90" class="faint"/></g></svg><span class="h-path-text"><span class="h-kind"><span class="h-num" aria-hidden="true">III</span> The full argument</span><span class="h-title">The Serpent and the Dove</span><span class="h-sub">Part One: the philosophy. Part Two: the politics.</span><span class="h-meta">23 min <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>
 </ol>
-</section>      <!-- /build:where-to-begin -->
+</section><!-- /build:where-to-begin -->
 
-      <!-- build:creed -->
-<section class="home-part home-creed" aria-labelledby="creed-h">
-<h2 class="part" id="creed-h">The Chimera Creed</h2>
-<p class="intro">Seven principles of reconstruction.</p>
-<ol class="contents">
-<li data-kind="creed" data-slug="chimera-creed-i-the-sovereignty-of-christ" data-text="chimera creed i: the sovereignty of christ all authority, personal ambition, and earthly systems must ultimately submit to the king of kings as revealed in holy scripture. there is no true sovereignty, no lasting order, and no final meaning apart from him. this is the absolute anchor; without it, all other principles eventually drift into moral relativism."><a class="row pillar-row" href="/writing/chimera-creed-i-the-sovereignty-of-christ/"><span class="r-num" aria-hidden="true">I</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar I: </span>The Sovereignty of Christ</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">3 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-ii-radical-accountability" data-text="chimera creed ii: radical accountability a man must own his past, his present, and his future without qualification. excuses, systemic blame, and victim narratives are the chains of the weak. true agency begins with the terrifying acceptance that a man is solely accountable before god and history for what he builds and what he allows to be destroyed."><a class="row pillar-row" href="/writing/chimera-creed-ii-radical-accountability/"><span class="r-num" aria-hidden="true">II</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar II: </span>Radical Accountability</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">2 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-iii-the-dominion-of-self" data-text="chimera creed iii: the dominion of self before a man can lead others, protect a family, or build anything of lasting value, he must conquer himself. the disciplined body, the ordered mind, and the tempered will are the bedrock of all external authority. a man who cannot govern his own appetites will inevitably be governed by those who know how to exploit them."><a class="row pillar-row" href="/writing/chimera-creed-iii-the-dominion-of-self/"><span class="r-num" aria-hidden="true">III</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar III: </span>The Dominion of Self</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">2 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-iv-discerning-loyalty" data-text="chimera creed iv: discerning loyalty strength does not exist for self-aggrandisement; its purpose is to shield what is good, true, and ordered. loyalty, effort, and protection must be fiercely given, but only to the worthy: family bound by covenant and brothers tested by shared adversity. institutions that still strive for the good may have a man&#x27;s effort and protection, never his loyalty. loyalty without discernment is…"><a class="row pillar-row" href="/writing/chimera-creed-iv-discerning-loyalty/"><span class="r-num" aria-hidden="true">IV</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar IV: </span>Discerning Loyalty</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">3 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-v-unclouded-realism" data-text="chimera creed v: unclouded realism a man must condition himself to see men, women, power structures, and human nature exactly as they are—not as idealism desires them to be. acknowledging the tragic fallenness of man is not cynicism; it is the prerequisite for effective action and genuine love. illusions are fatal. victory can only be built upon the harsh ground of reality."><a class="row pillar-row" href="/writing/chimera-creed-v-unclouded-realism/"><span class="r-num" aria-hidden="true">V</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar V: </span>Unclouded Realism</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">3 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-vi-principled-shrewdness" data-text="chimera creed vi: principled shrewdness in a deeply flawed world, the defence of the innocent often requires navigating difficult moral terrain. a man must possess the pragmatism to do what is necessary to protect order, acting as &quot;wise as serpents and innocent as doves.&quot; this means engaging with the realities of power without letting the darkness corrupt the soul. pragmatism in the service of high principles is not a compromise; it…"><a class="row pillar-row" href="/writing/chimera-creed-vi-principled-shrewdness/"><span class="r-num" aria-hidden="true">VI</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar VI: </span>Principled Shrewdness</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">3 min</span></span><span class="e-hit" hidden></span></span></a></li>
-<li data-kind="creed" data-slug="chimera-creed-vii-the-vocation-of-renewal" data-text="chimera creed vii: the vocation of renewal personal transformation is not an endpoint, nor is it a vanity project. the ultimate purpose of a rebuilt man is the rebuilding of his civilisation. by rejecting both the globalist dissolution of identity and the descent into tribal individualism, a man takes up the ultimate vocation: the restoration of ordered liberty under god, ensuring that his nation and his people have a foundation upon…"><a class="row pillar-row" href="/writing/chimera-creed-vii-the-vocation-of-renewal/"><span class="r-num" aria-hidden="true">VII</span><span class="r-main"><span class="r-line"><span class="r-title"><span class="sr-only">Pillar VII: </span>The Vocation of Renewal</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">3 min</span></span><span class="e-hit" hidden></span></span></a></li>
+    <!-- build:creed -->
+<section class="h-sec h-creed" aria-labelledby="creed-h">
+<div class="h-creed-head">
+<h2 class="h-h2" id="creed-h">The Chimera Creed</h2>
+<p class="h-intro">Seven principles of reconstruction.</p>
+<a class="cta cta-line h-all" href="/chimera-creed/">Explore all seven pillars <span aria-hidden="true">&rarr;</span></a>
+</div>
+<ol class="h-pillars">
+<li><a href="/writing/chimera-creed-i-the-sovereignty-of-christ/"><span class="p-num" aria-hidden="true">I</span><span class="p-t"><span class="sr-only">Pillar I: </span>The Sovereignty of Christ</span><span class="p-len">3 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-ii-radical-accountability/"><span class="p-num" aria-hidden="true">II</span><span class="p-t"><span class="sr-only">Pillar II: </span>Radical Accountability</span><span class="p-len">2 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-iii-the-dominion-of-self/"><span class="p-num" aria-hidden="true">III</span><span class="p-t"><span class="sr-only">Pillar III: </span>The Dominion of Self</span><span class="p-len">2 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-iv-discerning-loyalty/"><span class="p-num" aria-hidden="true">IV</span><span class="p-t"><span class="sr-only">Pillar IV: </span>Discerning Loyalty</span><span class="p-len">3 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-v-unclouded-realism/"><span class="p-num" aria-hidden="true">V</span><span class="p-t"><span class="sr-only">Pillar V: </span>Unclouded Realism</span><span class="p-len">3 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-vi-principled-shrewdness/"><span class="p-num" aria-hidden="true">VI</span><span class="p-t"><span class="sr-only">Pillar VI: </span>Principled Shrewdness</span><span class="p-len">3 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
+<li><a href="/writing/chimera-creed-vii-the-vocation-of-renewal/"><span class="p-num" aria-hidden="true">VII</span><span class="p-t"><span class="sr-only">Pillar VII: </span>The Vocation of Renewal</span><span class="p-len">3 min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>
 </ol>
-<p class="more"><a href="/chimera-creed/">The seven pillars with their articles&nbsp;<i aria-hidden="true">&rarr;</i></a></p>
-</section>      <!-- /build:creed -->
+</section><!-- /build:creed -->
 
-      <!-- build:selected -->
-<section class="home-part home-selected" aria-labelledby="selected-h">
-<h2 class="part" id="selected-h">Selected works</h2>
-<ol class="contents selected">
-<li><a class="row sel-row" href="/writing/the-absurdity-of-life/"><span class="r-kind">Essay</span><span class="r-main"><span class="r-line"><span class="r-title">The Absurdity of Life</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">31 min</span></span><span class="r-sub">A Hybrid Right Answer</span><span class="r-open">A silence has no one behind it. A curse does. Nobody can lift a silence. A curse can be lifted, and the claim at the centre of this essay is that the One who spoke it came under it himself to lift it.</span></span></a></li>
-<li><a class="row sel-row" href="/writing/where-the-left-begins-and-where-it-ends/"><span class="r-kind">Paper</span><span class="r-main"><span class="r-line"><span class="r-title">Where the Left Begins and Where It Ends</span><span class="r-dots" aria-hidden="true"></span><span class="r-len">75 min</span></span><span class="r-open">The distinction has outlived the furniture — and in two hundred years the left has never once declared itself satisfied. That is the fact requiring explanation: left-wing doctrine names no terminus, and names none because its founding premise forbids one.</span></span></a></li>
+    <!-- build:selected -->
+<section class="h-sec h-works" aria-labelledby="selected-h">
+<h2 class="h-h2" id="selected-h">Selected works</h2>
+<ol class="h-covers">
+<li><a class="h-cover" href="/writing/the-absurdity-of-life/"><span class="cover-art"><svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line"><path d="M8 104 L84 34 L112 104"/><path d="M4 104 H116" class="faint"/><circle cx="43" cy="58" r="10"/><path d="M84 34 V12 M77 19 H91"/><path d="M22 100 L30 93 M34 89 L42 82" class="faint"/></g></svg></span><span class="cover-text"><span class="h-kind">Essay <span aria-hidden="true">&middot;</span> <time datetime="2026-11-16">16 November 2026</time></span><span class="h-title">The Absurdity of Life</span><span class="h-subtitle">A Hybrid Right Answer</span><span class="h-excerpt">A silence has no one behind it. A curse does. Nobody can lift a silence. A curse can be lifted, and the claim at the centre of this essay is that the One who spoke it came under it himself to lift it.</span><span class="h-meta">31 min <span aria-hidden="true">&middot;</span> Read the essay <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>
+<li><a class="h-cover" href="/writing/where-the-left-begins-and-where-it-ends/"><span class="cover-art"><svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line"><circle cx="16" cy="60" r="3.5"/><path d="M19.5 58 C38 46 54 38 78 38"/><path d="M80 26 V50 M80 26 H92 L89 30 L92 34 H80"/><path d="M19.5 62 C38 74 56 82 84 82 H96"/><path d="M101 82 H105 M109 82 H111 M114 82 H115"/></g></svg></span><span class="cover-text"><span class="h-kind">Paper <span aria-hidden="true">&middot;</span> <time datetime="2026-09-20">20 September 2026</time></span><span class="h-title">Where the Left Begins and Where It Ends</span><span class="h-subtitle">One tradition&#x27;s doctrine names a stopping point. The other&#x27;s does not. Here is what would prove me wrong.</span><span class="h-excerpt">The distinction has outlived the furniture — and in two hundred years the left has never once declared itself satisfied. That is the fact requiring explanation: left-wing doctrine names no terminus, and names none because its founding premise forbids one.</span><span class="h-meta">75 min <span aria-hidden="true">&middot;</span> Read the paper <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>
 </ol>
-<p class="more"><a href="/writing/">Everything in the archive&nbsp;<i aria-hidden="true">&rarr;</i></a></p>
-</section>      <!-- /build:selected -->
+<p class="h-after"><a class="text-link" href="/writing/">Everything in the archive <span aria-hidden="true">&rarr;</span></a></p>
+</section><!-- /build:selected -->
 
-      <section class="home-signup" id="letters" aria-labelledby="signup-h">
-        <h2 class="part" id="signup-h">Letters from the desk.</h2>
-        <p class="intro">New essays on faith, power, virtue and the reconstruction of the individual. Delivered directly to your inbox.</p>
-        <form class="signup" action="/api/subscribe" method="post">
-          <label for="signup-email-home">Your email address</label>
-          <input id="signup-email-home" type="email" name="email" required autocomplete="email" inputmode="email">
-          <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-          <input type="hidden" name="source" value="/">
-          <button type="submit">Subscribe</button>
-          <p class="signup-status" role="status" aria-live="polite"></p>
-          <p class="signup-note">One email when a new essay goes up, and nothing else. First you get an email from Josiah Koplick asking you to confirm. Click the link in it to finish. Unsubscribe any time.</p>
-        </form>
-      </section>
-    </div>
+    <!-- 7. Letters -->
+    <section class="h-sec letters" id="letters" aria-labelledby="signup-h">
+      <div class="letters-head">
+        <svg class="letters-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line">
+          <path d="M14 34 H106 V90 H14 Z"/><path d="M14 34 L60 66 L106 34"/><path d="M14 90 L48 58 M106 90 L72 58" class="faint"/>
+          <circle cx="60" cy="72" r="11"/><path d="M55 72 H65 M60 67 V77" class="faint"/>
+        </g></svg>
+        <h2 class="h-h2" id="signup-h">Letters from the desk.</h2>
+        <p class="h-intro">New essays on faith, power, virtue and the reconstruction of the individual. Delivered directly to your inbox.</p>
+      </div>
+      <form class="signup" action="/api/subscribe" method="post">
+        <label for="signup-email-home">Your email address</label>
+        <input id="signup-email-home" type="email" name="email" required autocomplete="email" inputmode="email">
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+        <input type="hidden" name="source" value="/">
+        <button type="submit">Subscribe</button>
+        <p class="signup-status" role="status" aria-live="polite"></p>
+        <p class="signup-note">One email when a new essay goes up, and nothing else. First you get an email from Josiah Koplick asking you to confirm. Click the link in it to finish. Unsubscribe any time.</p>
+      </form>
+    </section>
   </main>
 
-  <footer class="foot">
-    <span>© <span id="year">2026</span> Josiah Noel Koplick</span>
-    <span class="foot-mark" aria-hidden="true">✦</span>
-    <!-- build:foot-nav -->
-<nav class="foot-nav" aria-label="Footer"><a href="/philosophy/">Philosophy</a><a href="/writing/">Writing</a><a href="/chimera-creed/">The Chimera Creed</a><a href="/about/">About</a><a href="/subscribe/">Subscribe</a><a href="/feed.xml">RSS feed</a></nav>    <!-- /build:foot-nav -->
-    <span class="foot-mark" aria-hidden="true">✦</span>
-    <span>Iron · Parchment · Gold</span>
-  </footer>
+  <!-- build:footer -->
+<footer class="foot" id="site-foot">
+<nav class="foot-nav" aria-label="Footer"><a href="/" aria-current="page">Home</a><a href="/philosophy/">Philosophy</a><a href="/writing/">Writing</a><a href="/chimera-creed/">The Chimera Creed</a><a href="/about/">About</a><a href="https://josiahk28.github.io/daybook-releases/">Daybook</a><a href="/subscribe/">Subscribe</a></nav>
+<p class="foot-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+<p class="foot-line">&copy; <span id="year">2026</span> Josiah Noel Koplick <span class="foot-mark" aria-hidden="true">&#10022;</span> Iron &middot; Parchment &middot; Gold</p>
+</footer><!-- /build:footer -->
 </div>
 
-<script src="js/clock.js"></script>
+<script src="js/year.js?v=1"></script>
 <script src="js/forge.js?v=6"></script>
+<script src="js/nav.js?v=3"></script>
 <script src="js/signup.js?v=1"></script>
 </body>
 </html>

@@ -31,8 +31,8 @@
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=16">
-<link rel="stylesheet" href="/css/read.css?v=13">
+<link rel="stylesheet" href="/css/style.css?v=17">
+<link rel="stylesheet" href="/css/read.css?v=14">
 <script src="/js/theme.js?v=1"></script>
 <script type="application/ld+json">
 {
@@ -130,13 +130,31 @@
   <span class="corner bl"></span><span class="corner br"></span>
 </div>
 
-<div class="stage">
-  <header class="topbar">
-    <a class="back" href="/writing/">&larr; All writing</a>
-    <span class="rule" aria-hidden="true"><span class="rule-fill"></span></span>
-    <nav class="site-nav" aria-label="Site"><a href="/">Home</a><a href="/philosophy/">Philosophy</a><a href="/about/" class="nav-x">About</a><a href="/subscribe/" class="nav-x">Subscribe</a></nav>
-  </header>
+<header class="sitebar">
+<div class="sb-in">
+<a class="sb-home" href="/"><span class="sb-mono" aria-hidden="true">JK</span><span class="sb-name">Josiah <span class="sb-sur">Koplick</span></span><span class="sr-only">, home</span></a>
+<nav class="sb-nav" aria-label="Main"><a href="/writing/">Writing</a><a href="/philosophy/">Philosophy</a><a class="sb-x" href="/chimera-creed/">The Chimera Creed</a><a class="sb-x" href="/about/">About</a><a class="sb-x" href="/subscribe/">Subscribe</a></nav>
+<a class="sb-menu" href="#site-foot" data-menu-fallback><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></a>
+<button class="sb-menu" type="button" aria-expanded="false" aria-controls="site-menu" hidden><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></button>
+</div>
+<span class="sb-progress" aria-hidden="true"><span class="rule-fill"></span></span>
+</header>
+<div class="menu" id="site-menu" hidden>
+<nav class="menu-in" aria-label="Menu">
+<ol class="menu-list">
+<li><a href="/"><span class="m-num" aria-hidden="true">I</span><span class="m-t">Home</span></a></li>
+<li><a href="/philosophy/"><span class="m-num" aria-hidden="true">II</span><span class="m-t">Philosophy</span></a></li>
+<li><a href="/writing/"><span class="m-num" aria-hidden="true">III</span><span class="m-t">Writing</span></a></li>
+<li><a href="/chimera-creed/"><span class="m-num" aria-hidden="true">IV</span><span class="m-t">The Chimera Creed</span></a></li>
+<li><a href="/about/"><span class="m-num" aria-hidden="true">V</span><span class="m-t">About</span></a></li>
+<li><a href="https://josiahk28.github.io/daybook-releases/"><span class="m-num" aria-hidden="true">VI</span><span class="m-t">Daybook</span><span class="m-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (another site)</span></a></li>
+<li><a href="/subscribe/"><span class="m-num" aria-hidden="true">VII</span><span class="m-t">Subscribe</span></a></li>
+</ol>
+<p class="menu-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+</nav>
+</div>
 
+<div class="stage">
 <main class="read-wrap" id="main">
 <article>
 <header>
@@ -190,16 +208,16 @@
 </nav>
 </main>
 
-  <footer class="foot">
-    <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
-    <span class="foot-mark" aria-hidden="true">&#10022;</span>
-    <nav class="foot-nav" aria-label="Footer"><a href="/">Home</a><a href="/philosophy/">Philosophy</a><a href="/writing/">Writing</a><a href="/chimera-creed/">The Chimera Creed</a><a href="/about/">About</a><a href="/subscribe/">Subscribe</a><a href="/feed.xml">RSS feed</a></nav>
-  </footer>
+<footer class="foot" id="site-foot">
+<nav class="foot-nav" aria-label="Footer"><a href="/">Home</a><a href="/philosophy/">Philosophy</a><a href="/writing/">Writing</a><a href="/chimera-creed/">The Chimera Creed</a><a href="/about/">About</a><a href="https://josiahk28.github.io/daybook-releases/">Daybook</a><a href="/subscribe/">Subscribe</a></nav>
+<p class="foot-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+<p class="foot-line">&copy; <span id="year">2026</span> Josiah Noel Koplick <span class="foot-mark" aria-hidden="true">&#10022;</span> Iron &middot; Parchment &middot; Gold</p>
+</footer>
 </div>
 
 <script src="/js/year.js?v=1"></script>
 <script src="/js/read.js?v=4"></script>
-<script src="/js/nav.js?v=2"></script>
+<script src="/js/nav.js?v=3"></script>
 <script src="/js/signup.js?v=1"></script>
 </body>
 </html>

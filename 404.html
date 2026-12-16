@@ -9,10 +9,10 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-serif-4-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=16">
+<link rel="stylesheet" href="/css/style.css?v=17">
 </head>
-<body>
-<a class="skip" href="#places">Skip to the doors</a>
+<body class="home lost-page">
+<a class="skip" href="#places">Skip to the way back</a>
 
 <canvas id="embers" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
@@ -22,60 +22,83 @@
   <span class="corner bl"></span><span class="corner br"></span>
 </div>
 
+<!-- build:header -->
+<header class="sitebar">
+<div class="sb-in">
+<a class="sb-home" href="/"><span class="sb-mono" aria-hidden="true">JK</span><span class="sb-name">Josiah <span class="sb-sur">Koplick</span></span><span class="sr-only">, home</span></a>
+<nav class="sb-nav" aria-label="Main"><a href="/writing/">Writing</a><a href="/philosophy/">Philosophy</a><a class="sb-x" href="/chimera-creed/">The Chimera Creed</a><a class="sb-x" href="/about/">About</a><a class="sb-x" href="/subscribe/">Subscribe</a></nav>
+<a class="sb-menu" href="#site-foot" data-menu-fallback><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></a>
+<button class="sb-menu" type="button" aria-expanded="false" aria-controls="site-menu" hidden><span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></button>
+</div>
+</header><!-- /build:header -->
+<!-- build:menu -->
+<div class="menu" id="site-menu" hidden>
+<nav class="menu-in" aria-label="Menu">
+<ol class="menu-list">
+<li><a href="/"><span class="m-num" aria-hidden="true">I</span><span class="m-t">Home</span></a></li>
+<li><a href="/philosophy/"><span class="m-num" aria-hidden="true">II</span><span class="m-t">Philosophy</span></a></li>
+<li><a href="/writing/"><span class="m-num" aria-hidden="true">III</span><span class="m-t">Writing</span></a></li>
+<li><a href="/chimera-creed/"><span class="m-num" aria-hidden="true">IV</span><span class="m-t">The Chimera Creed</span></a></li>
+<li><a href="/about/"><span class="m-num" aria-hidden="true">V</span><span class="m-t">About</span></a></li>
+<li><a href="https://josiahk28.github.io/daybook-releases/"><span class="m-num" aria-hidden="true">VI</span><span class="m-t">Daybook</span><span class="m-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (another site)</span></a></li>
+<li><a href="/subscribe/"><span class="m-num" aria-hidden="true">VII</span><span class="m-t">Subscribe</span></a></li>
+</ol>
+<p class="menu-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+</nav>
+</div><!-- /build:menu -->
+
 <div class="stage">
-  <header class="topbar">
-    <span class="live">Error 404</span>
-    <span class="rule" aria-hidden="true"></span>
-    <time id="clock"></time>
-  </header>
+  <main class="home-main lost">
+    <div class="top">
+      <section class="hero" aria-labelledby="lost-h">
+        <p class="lost-num" aria-hidden="true">404</p>
+        <p class="kicker">Page not found</p>
+        <h1 id="lost-h">
+          <span class="line one">Nothing forged</span>
+          <span class="line two"><span class="molten">here yet.</span></span>
+        </h1>
+        <p class="lede">This page doesn't exist, or it has moved. The doors below still open.</p>
+      </section>
 
-  <main class="wrap lost">
-    <header class="mast">
-      <p class="lost-num" aria-hidden="true">404</p>
-      <p class="kicker">Page not found</p>
-      <h1>
-        <span class="line one">Nothing forged</span>
-        <span class="line two"><span class="molten">here yet.</span></span>
-      </h1>
-      <p class="lede">This page doesn't exist, or it has moved. The doors below still open.</p>
-    </header>
-
-    <nav id="places" aria-label="Places">
-      <a class="door" href="/">
-        <span class="idx" aria-hidden="true">←</span>
-        <span class="copy">
-          <span class="title">Home</span>
-          <span class="note">Back to josiahkoplick.com</span>
-        </span>
-        <span class="go" aria-hidden="true">Index <i>→</i></span>
-      </a>
-      <a class="door" href="/philosophy/">
-        <span class="idx" aria-hidden="true">I</span>
-        <span class="copy">
-          <span class="title">Philosophy</span>
-          <span class="note">An introduction to the Hybrid Right.</span>
-        </span>
-        <span class="go" aria-hidden="true">Begin <i>→</i></span>
-      </a>
-      <a class="door" href="/writing/">
-        <span class="idx" aria-hidden="true">II</span>
-        <span class="copy">
-          <span class="title">Writing</span>
-          <span class="note">Essays, papers and poetry.</span>
-        </span>
-        <span class="go" aria-hidden="true">Archive <i>→</i></span>
-      </a>
-    </nav>
+      <nav id="places" class="places" aria-label="The way back" tabindex="-1">
+        <a class="door" href="/">
+          <span class="idx" aria-hidden="true">←</span>
+          <span class="copy">
+            <span class="title">Home</span>
+            <span class="note">Back to josiahkoplick.com</span>
+          </span>
+          <span class="go" aria-hidden="true">Index <i>→</i></span>
+        </a>
+        <a class="door" href="/philosophy/">
+          <span class="idx" aria-hidden="true">I</span>
+          <span class="copy">
+            <span class="title">Philosophy</span>
+            <span class="note">An introduction to the Hybrid Right.</span>
+          </span>
+          <span class="go" aria-hidden="true">Begin <i>→</i></span>
+        </a>
+        <a class="door" href="/writing/">
+          <span class="idx" aria-hidden="true">II</span>
+          <span class="copy">
+            <span class="title">Writing</span>
+            <span class="note">Essays, papers and poetry.</span>
+          </span>
+          <span class="go" aria-hidden="true">Archive <i>→</i></span>
+        </a>
+      </nav>
+    </div>
   </main>
 
-  <footer class="foot">
-    <span>© <span id="year">2026</span> Josiah Noel Koplick</span>
-    <span class="foot-mark" aria-hidden="true">✦</span>
-    <span>Iron · Parchment · Gold</span>
-  </footer>
+  <!-- build:footer -->
+<footer class="foot" id="site-foot">
+<nav class="foot-nav" aria-label="Footer"><a href="/">Home</a><a href="/philosophy/">Philosophy</a><a href="/writing/">Writing</a><a href="/chimera-creed/">The Chimera Creed</a><a href="/about/">About</a><a href="https://josiahk28.github.io/daybook-releases/">Daybook</a><a href="/subscribe/">Subscribe</a></nav>
+<p class="foot-else"><span class="m-label">Elsewhere</span> <a href="https://x.com/EchelonsJK">X</a><a href="https://www.instagram.com/s1ah_28/">Instagram</a><a href="https://github.com/JosiahK28">GitHub</a><a href="/feed.xml">RSS</a></p>
+<p class="foot-line">&copy; <span id="year">2026</span> Josiah Noel Koplick <span class="foot-mark" aria-hidden="true">&#10022;</span> Iron &middot; Parchment &middot; Gold</p>
+</footer><!-- /build:footer -->
 </div>
 
-<script src="/js/clock.js"></script>
+<script src="/js/year.js?v=1"></script>
 <script src="/js/forge.js?v=6"></script>
+<script src="/js/nav.js?v=3"></script>
 </body>
 </html>

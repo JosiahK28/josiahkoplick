@@ -1,128 +1,14 @@
 /* Reading pages: essays, the archive, about, subscribe, and the signup form on the home page.
-   Loaded after style.css and reuses its tokens, fonts, frame and top bar.
+   Loaded after style.css and reuses its tokens, fonts, frame, header and footer.
    Quiet by design: no embers, no glow, no grain. */
-
-.read .topbar a,
-.read .foot a {
-  color: inherit;
-  text-decoration: none;
-  transition: color 300ms ease;
-}
-
-.read .topbar a:hover { color: var(--gold-white); }
-
-/* ---------- Top bar: stays reachable on long pages ----------
-   Sticky, so "back" is never more than a short scroll up away. Without JavaScript it simply stays put.
-   With it (js/nav.js), the bar slides away while the reader scrolls down and returns on any scroll up.
-   On essays, the line in the middle fills with gold as the reader moves through the text. */
-
-.read .frame { z-index: 4; } /* the hairline frame draws over the bar and the text, as a frame should */
 
 /* While reading an essay the frame keeps only its corners: no long lines for the text to scroll under. */
 .essay-page .frame,
 .essay-page .frame::before { border-color: transparent; }
 
-.read .topbar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  margin-top: -0.9rem;
-  padding: 0.9rem 0;
-  transition: transform 320ms var(--ease, ease), opacity 320ms ease;
-}
-
-/* The band behind the bar spans the whole window and only shows once the page has moved under it. */
-.read .topbar::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  /* Full-bleed by shadow, not by size: a wider box would make phones scroll sideways. */
-  background: var(--ink);
-  box-shadow: 0 0 0 100vmax var(--ink), 0 1px 0 100vmax var(--iron);
-  clip-path: inset(0 -100vmax -1px);
-  opacity: 1;
-  transition: opacity 240ms ease;
-}
-
-.js .read .topbar::before { opacity: 0; }
-.js .read .topbar.stuck::before { opacity: 1; }
-
-.read .topbar.away:not(:focus-within) {
-  transform: translateY(-110%);
-  opacity: 0;
-}
-
-.read .topbar a {
-  display: inline-block;
-  /* A finger-sized target (44px) without changing the look: the padding is cancelled by the margin. */
-  padding: 0.95rem 0;
-  margin: -0.5rem 0;
-}
-
-/* Labels never fall below about 11.5px at any density; spaced capitals stay on the frame only. */
-.read .topbar,
-.read .foot,
-.read .kicker { font-size: max(0.74rem, 11.5px); }
-
-.read .foot { color: var(--parchment-soft); }
-
-.read .topbar .back { white-space: nowrap; }
-
-.site-nav {
-  display: flex;
-  gap: 1.4rem;
-  white-space: nowrap;
-}
-
-.read .site-nav a[aria-current="page"],
-.foot-nav a[aria-current="page"] {
-  color: var(--gold-white);
-  text-decoration: none;
-  cursor: default;
-}
-
-.read .topbar .rule { position: relative; overflow: hidden; }
-
-.rule-fill {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--gold), var(--gold-bright) 80%, var(--gold-white));
-  transform: scaleX(var(--read, 0));
-  transform-origin: left center;
-}
-
-/* Keyboard focus and jumps never land under the sticky bar (WCAG 2.4.11). */
-html { scroll-padding-top: 5rem; }
-
 /* Found-in-text links from the search (#:~:text=) highlight the word in gold, not browser yellow. */
 ::target-text { background: rgba(217, 164, 92, 0.32); color: var(--gold-white); }
 
-/* Jump targets (contents, footnotes, "back to the text") land clear of the bar. */
-.read .prose h2,
-.read .prose h3,
-.read .prose h4,
-.read .prose :target,
-.read #essay-body { scroll-margin-top: 4.5rem; }
-
-/* ---------- Footer links ---------- */
-
-.foot-nav {
-  display: flex;
-  gap: 1.1rem;
-}
-
-.read .foot-nav a,
-.foot-nav a {
-  display: inline-block;
-  padding: 0.95rem 0;
-  margin: -0.5rem 0;
-  color: var(--parchment-soft);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.foot-nav a:hover { color: var(--gold-white); }
 
 /* ---------- Leaving an essay ---------- */
 
@@ -148,9 +34,6 @@ html { scroll-padding-top: 5rem; }
 
 .endnav a:hover { color: var(--gold-white); }
 
-/* Footer links: full parchment-soft so "Feed" stays readable at small size. */
-.read .foot a { color: var(--parchment-soft); text-decoration: underline; text-underline-offset: 0.2em; }
-.read .foot a:hover { color: var(--gold-white); }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -559,35 +442,47 @@ html { scroll-padding-top: 5rem; }
 
 /* ---------- Signup form ---------- */
 
+.signup,
+.search {
+  --field: #0c0a08;
+}
+
 .signup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.6rem;
-  max-width: 32rem;
+  gap: var(--s-2) var(--s-3);
+  max-width: 34rem;
 }
+
+html.parchment .signup,
+html.parchment .search { --field: #f7f0dc; }
 
 .signup label {
   grid-column: 1 / -1;
-  color: var(--parchment-soft);
-  font-size: 1.02rem;
-  font-style: italic;
+  color: var(--text);
+  font-size: 1rem;
 }
 
+/* A field that looks like a field: a box with a visible edge (3.3:1), not a line under nothing. */
 .signup input[type="email"] {
   min-width: 0;
-  min-height: 2.75rem;
-  padding: 0.45rem 0 0.5rem;
-  border: 0;
-  border-bottom: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, so the line is visible (iron was 1.5:1) */
-  border-radius: 0;
-  background: transparent;
-  color: var(--parchment);
+  min-height: 3.1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--text);
   font-family: var(--body);
   font-size: 1.05rem;
-  transition: border-color 300ms ease;
+  transition: border-color var(--t) ease, box-shadow var(--t) ease;
 }
 
-.signup input[type="email"]:focus { border-color: var(--gold-bright); }
+html.parchment .signup input[type="email"] { border-color: #7a4f1f; }
+
+.signup input[type="email"]:focus {
+  border-color: var(--accent-hi);
+  box-shadow: 0 0 0 1px var(--accent-hi);
+}
 
 .signup .hp {
   position: absolute;
@@ -598,7 +493,28 @@ html { scroll-padding-top: 5rem; }
   overflow: hidden;
 }
 
-.signup button,
+.signup button {
+  min-height: 3.1rem;
+  padding: 0 1.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent-hi);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--t) ease, transform var(--t-fast) ease;
+}
+
+.signup button:active { transform: translateY(1px); }
+
+@media (hover: hover) {
+  .signup button:hover { background: var(--gold-white); }
+  html.parchment .signup button:hover { background: #4f300f; }
+}
+
+/* The quieter button (copy the link): a gold word with a line under it. */
 .btn {
   align-self: end;
   min-height: 2.75rem;
@@ -616,20 +532,20 @@ html { scroll-padding-top: 5rem; }
   transition: color 300ms ease;
 }
 
-.signup button::after,
 .btn::after { content: " \2192"; font-style: normal; }
 
-.signup button:hover,
 .btn:hover { color: var(--gold-white); }
 
 .signup-note {
   grid-column: 1 / -1;
   margin: 0.2rem 0 0;
-  color: var(--parchment-soft);
+  color: var(--text-2);
   font-size: 0.95rem;
-  font-style: italic;
   line-height: 1.45;
 }
+
+/* The standing note under the subscribe form, set apart from the form's own note. */
+.signup-note[data-neutral] { margin-top: var(--s-5); }
 
 .signup.unsub { grid-template-columns: auto; justify-items: start; }
 
@@ -832,7 +748,7 @@ html { scroll-padding-top: 5rem; }
 
 .search {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -844,15 +760,15 @@ html { scroll-padding-top: 5rem; }
   font-style: italic;
 }
 
+/* A boxed field, like the signup form, so it never reads as a line of text. */
 .search input {
   flex: 1;
   min-width: 0;
-  padding: 0.3rem 0 0.35rem;
-  border: 0;
-  min-height: 2.75rem;
-  border-bottom: 1px solid rgba(184, 137, 74, 0.7); /* gold at 70%: 3.5:1, a field you can find (iron was 1.6:1) */
-  border-radius: 0;
-  background: transparent;
+  min-height: 2.9rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
   color: var(--parchment);
   font-family: var(--body);
   font-size: 1.15rem;
@@ -861,7 +777,7 @@ html { scroll-padding-top: 5rem; }
 
 .search input::placeholder { color: var(--parchment-soft); font-style: italic; opacity: 0.85; }
 
-.search input:focus { border-bottom-color: var(--gold-bright); outline: none; }
+.search input:focus { border-color: var(--gold-bright); outline: none; }
 
 .search input:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
 
@@ -926,7 +842,7 @@ html { scroll-padding-top: 5rem; }
 
 /* Parts */
 
-.group { margin: 0 0 3.4rem; scroll-margin-top: 4.5rem; }
+.group { margin: 0 0 3.4rem; }
 
 .part {
   margin: 0 0 0.6rem;
@@ -1153,7 +1069,7 @@ html { scroll-padding-top: 5rem; }
 @media (max-width: 34rem) {
   .signup { grid-template-columns: minmax(0, 1fr); }
 
-  .signup button { justify-self: start; padding-left: 0; }
+  .signup button { justify-self: stretch; }
 
   .read .subtitle { font-size: 1.15rem; }
 
@@ -1196,15 +1112,6 @@ html { scroll-padding-top: 5rem; }
 
   .tabs a + a::before { display: none; }
 
-  .read .topbar { gap: 0.8rem; }
-
-  .site-nav { gap: 1rem; }
-}
-
-/* Small phones: the back link and three menu items share one line, so the spacing tightens. */
-@media (max-width: 26.5rem) {
-  .read .topbar { gap: 0.45rem; letter-spacing: 0.08em; }
-  .site-nav { gap: 0.6rem; }
 }
 
 /* ---------- A Creed pillar's article ----------
@@ -1356,7 +1263,8 @@ html { scroll-padding-top: 5rem; }
   body { background: #fff !important; color: #000; }
 
   .read .frame,
-  .read .topbar,
+  .sitebar,
+  .menu,
   .read .foot,
   .read .skip,
   .author-seal,
@@ -1473,8 +1381,6 @@ html { scroll-padding-top: 5rem; }
 @media screen and (max-resolution: 1.25dppx) {
   .read h1.hero { font-variation-settings: "opsz" 96; }
 
-  .read .topbar,
-  .read .foot,
   .read .kicker { font-size: 0.78rem; }
 
   .links .where,
@@ -1491,8 +1397,6 @@ html { scroll-padding-top: 5rem; }
 
 /* ---------- Short windows (400% zoom, landscape phones) ---------- */
 @media (max-height: 34rem) {
-  .read .topbar { position: static; }
-
   .read .frame { display: none; }
 }
 
@@ -1548,10 +1452,6 @@ html { scroll-padding-top: 5rem; }
 
 /* ---------- Phase two ---------- */
 
-/* Phones: About and Subscribe step out of the top bar (the footer carries every link). */
-@media (max-width: 34rem) {
-  .read .site-nav a.nav-x { display: none; }
-}
 
 /* Reading guides ("Where to begin", "Further reading"): the Creed's contents rows with a small italic
    label over the title, saying what kind of way in each one is. */
@@ -1659,6 +1559,14 @@ html.parchment {
   --gold-white: #2a1a08;
   --iron: #b9aa86;
   --iron-soft: rgba(120, 104, 72, 0.4);
+  /* The design-system tokens in style.css, on paper. */
+  --bg-2: #e4d8b8;
+  --surface: #e4d8b8;
+  --surface-hot: #ddcfab;
+  --text-3: #5e5141;                       /* 6.0:1 on the page */
+  --line: rgba(122, 79, 31, 0.35);
+  --line-strong: rgba(110, 69, 24, 0.7);
+  --rule: rgba(120, 104, 72, 0.4);
   color-scheme: light;
 }
 
@@ -1680,6 +1588,11 @@ html.parchment .prose p.opening::first-letter { text-shadow: none; }
 html.parchment ::selection { background: #6e4518; color: #ece2c6; }
 
 html.parchment .theme-toggle { color: var(--gold-bright); }
+
+/* The bar and the menu turn to paper with the page. */
+html.parchment .sitebar { background: rgba(236, 226, 198, 0.97); }
+html.parchment .menu { background: rgba(236, 226, 198, 0.985); }
+html.parchment .sitebar.is-scrolled { box-shadow: 0 6px 18px rgba(74, 64, 48, 0.14); }
 
 /* ---------- The end of a piece ---------- */
 
@@ -1721,7 +1634,8 @@ html.parchment .signup-status.is-error { color: #8a2a16; }
 
 .signup[aria-busy="true"] button { opacity: 0.6; cursor: progress; }
 
-.signup input[aria-invalid="true"] { border-bottom-color: #e9a27e; }
+.signup input[aria-invalid="true"] { border-color: #e9a27e; }
+html.parchment .signup input[aria-invalid="true"] { border-color: #8a2a16; }
 
 /* ---------- /philosophy/ ---------- */
 
@@ -1873,7 +1787,6 @@ html.parchment .signup-status.is-error { color: #8a2a16; }
 .articles .article {
   padding: 1.8rem 0 1.6rem;
   border-top: 1px solid var(--iron);
-  scroll-margin-top: 4.5rem;
 }
 
 .articles .article:last-child { border-bottom: 1px solid var(--iron); }
@@ -1990,11 +1903,6 @@ html.parchment .signup-status.is-error { color: #8a2a16; }
   .closing-links { display: none !important; }
 }
 
-/* The narrowest phones (320px): the bar's three links still share one line. */
-@media (max-width: 21rem) {
-  .read .topbar { gap: 0.35rem; letter-spacing: 0.04em; }
-  .site-nav { gap: 0.5rem; }
-}
 
 /* A reading guide inside the text (the introduction's Further Reading) keeps the contents look, not link style. */
 .prose .contents { margin: 0.4rem 0 0; padding: 0; }

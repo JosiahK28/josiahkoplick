@@ -49,17 +49,21 @@ Presentation added by the build (the source text is never changed): a Creed pill
 "The article · IV"; essays and papers get a gold opening initial on their first real paragraph; every piece ends with a
 short author note taken from the About text (`ABOUT_PARAS`), so it changes when that text does.
 
-The home page (`index.html`) is hand-written, except the blocks between `<!-- build:NAME -->` and `<!-- /build:NAME -->`,
-which the build rewrites every time: `head` (title, description, preview card, JSON-LD), `hero-begin` (the two calls to
-action), `elsewhere` (social links), `where-to-begin`, `creed`, `selected` and `foot-nav`. The build stops if a marker is
-missing. Edit the text around them by hand; edit what is inside them in `tools/build.py`.
+The home page (`index.html`) and `404.html` are hand-written, except the blocks between `<!-- build:NAME -->` and
+`<!-- /build:NAME -->`, which the build rewrites every time. Home: `head` (title, description, preview card, JSON-LD),
+`header`, `menu`, `hero-begin` (the two calls to action), `where-to-begin`, `creed`, `selected` and `footer`. 404:
+`header`, `menu` and `footer`. The build stops if a marker is missing. Edit the text around them by hand (the hero,
+the directory, the story and the letters section); edit what is inside them in `tools/build.py`.
+
+Home page order: header, hero, directory (`nav#places`), the story ("The Reconstruction"), Where to begin, The
+Chimera Creed, Selected works, Letters from the desk, footer.
 
 Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
 `writing/latest.json` (newest three; nothing on the site reads it now, kept for outside tools), `writing/search.json`,
 `feed.xml` (Atom), `sitemap.xml`, `about/`, `subscribe/`, `philosophy/` (from `content/philosophy.md`) and `chimera-creed/`
 (the seven pillars, when there are pillars).
 If `content/creed.md` exists the build also makes `/creed/`: `## Pillar name` headings with the canonical text under each; pillar N links to the creed essay with `order: N`. Without that file there is no `/creed/` page and no link to it.
-Reading styles are in `css/read.css`; `js/read.js` is the copy-link button, `js/nav.js` the top bar and its progress line, `js/theme.js` the parchment page
+Reading styles are in `css/read.css`; `js/read.js` is the copy-link button, `js/nav.js` the site header's menu (open and close, Escape, focus kept inside, the page behind made inert, focus returned) and the reading-progress line, `js/theme.js` the parchment page
 (saved in `localStorage` as `read-theme`, applied in `<head>` so there is no flash), `js/signup.js` sends every signup form
 without leaving the page (it falls back to a normal form post without JavaScript), and `js/subscribe.js` shows the `?status=` messages.
 
@@ -105,9 +109,19 @@ or the build stops, so an excerpt can never misquote. Keep it between 25 and 45 
 (`worker.js`) with every signup as the consent record: keep the note and that sentence saying the same thing.
 The messages after sending are in `js/signup.js`.
 
-**Edit navigation.** The bar on inner pages is `nav_items` in `shell()`; the footer on every page is `FOOT_LINKS`.
+**Edit navigation.** One header, menu and footer on every page (`site_header`, `site_menu`, `site_footer`):
+- `MENU_LINKS`: the numbered menu (I. Home to VII. Subscribe) and the footer links (`FOOT_LINKS` is the same list).
+- `BAR_LINKS`: the links shown in the header itself. Writing and Philosophy always show; those with class `sb-x`
+  show only from 64rem (1024px), where the menu button gives way to a full row of links.
+- `PROFILES` (except Substack) plus RSS: the "Elsewhere" line in the menu and footer. `PROFILES` is also the person's
+  `sameAs` in the JSON-LD: list only real, verified profiles.
+- Without JavaScript the Menu control is a plain link to the footer, which carries every link.
 The five doors on the home page are hand-written in `index.html` (`nav#places`); the 404 page has its own in `404.html`.
-Social links are `PROFILES` (also used for the person's `sameAs` in the JSON-LD: list only real, verified profiles).
+
+**Add art for a selected work.** `ART` in `tools/build.py` holds the line drawings (inline SVG in a 120-unit box, one
+stroke class, `.faint` for secondary lines). The covers use `ART[slug]`; a piece with no drawing gets its first letter
+instead. Read the piece before drawing for it, and draw what it argues, not a stock symbol. `PATH_ART` picks the
+drawings for Where to begin.
 
 **Edit the introduction (`/philosophy/`).** `content/philosophy.md`. Every paragraph and list item must be quoted word
 for word from a published piece, with a `Source:` line; the build checks each one against the essays and About and stops

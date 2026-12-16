@@ -43,12 +43,12 @@ TAGLINE = "Essays on faith, power, virtue and the reconstruction of the individu
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "16"
-CSS_READ_V = "13"
+CSS_STYLE_V = "17"
+CSS_READ_V = "14"
 JS_READ_V = "4"
 JS_THEME_V = "1"
 JS_SIGNUP_V = "1"
-JS_NAV_V = "2"
+JS_NAV_V = "3"
 JS_ARCHIVE_V = "5"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
@@ -415,10 +415,71 @@ def signup_section(uid, source, cls="endmatter"):
                                                          signup_form(uid, source)))
 
 
-# Every page's footer: the whole site in one line.
-FOOT_LINKS = (("/", "Home"), ("/philosophy/", "Philosophy"), ("/writing/", "Writing"),
-              ("/chimera-creed/", "The Chimera Creed"), ("/about/", "About"), ("/subscribe/", "Subscribe"),
-              ("/feed.xml", "RSS feed"))
+DAYBOOK = "https://josiahk28.github.io/daybook-releases/"
+
+# The menu (and the footer): every destination, in the order a new reader needs them.
+MENU_LINKS = (("/", "Home"), ("/philosophy/", "Philosophy"), ("/writing/", "Writing"),
+              ("/chimera-creed/", "The Chimera Creed"), ("/about/", "About"), (DAYBOOK, "Daybook"),
+              ("/subscribe/", "Subscribe"))
+FOOT_LINKS = MENU_LINKS
+# The header: two destinations always in sight (Writing, then Philosophy), the rest beside them on wider screens
+# (class "sb-x"); everything is also in the menu.
+BAR_LINKS = (("/writing/", "Writing", ""), ("/philosophy/", "Philosophy", ""),
+             ("/chimera-creed/", "The Chimera Creed", "sb-x"), ("/about/", "About", "sb-x"),
+             ("/subscribe/", "Subscribe", "sb-x"))
+
+
+def _cur(href, current):
+    return ' aria-current="page"' if href == current else ""
+
+
+def elsewhere_links():
+    """X, Instagram, GitHub and the feed: secondary, so they live in the menu and the footer."""
+    return "".join('<a href="%s">%s</a>' % (E(h, quote=True), E(n)) for n, h, _ in PROFILES if n != "Substack") + \
+        '<a href="/feed.xml">RSS</a>'
+
+
+def site_header(current="", progress=False):
+    """The bar at the top of every page: the monogram home, Writing and Philosophy, and the menu.
+    Without JavaScript the menu control is a link to the footer, which carries every destination."""
+    nav = "".join('<a%s href="%s"%s>%s</a>' % (' class="%s"' % c if c else "", h, _cur(h, current), E(n))
+                  for h, n, c in BAR_LINKS)
+    bar = ('<span class="sb-progress" aria-hidden="true"><span class="rule-fill"></span></span>\n' if progress else "")
+    return ('<header class="sitebar">\n<div class="sb-in">\n'
+            '<a class="sb-home" href="/"%s>'
+            '<span class="sb-mono" aria-hidden="true">JK</span>'
+            '<span class="sb-name">Josiah <span class="sb-sur">Koplick</span></span><span class="sr-only">, home</span></a>\n'
+            '<nav class="sb-nav" aria-label="Main">%s</nav>\n'
+            '<a class="sb-menu" href="#site-foot" data-menu-fallback><span class="sb-icon" aria-hidden="true"></span>'
+            '<span class="sb-menu-l">Menu</span></a>\n'
+            '<button class="sb-menu" type="button" aria-expanded="false" aria-controls="site-menu" hidden>'
+            '<span class="sb-icon" aria-hidden="true"></span><span class="sb-menu-l">Menu</span></button>\n'
+            '</div>\n%s</header>' % (_cur("/", current), nav, bar))
+
+
+def site_menu(current=""):
+    """The panel the menu control opens: seven numbered destinations, then the secondary links."""
+    rows = []
+    for i, (h, n) in enumerate(MENU_LINKS):
+        ext = h.startswith("http")
+        rows.append('<li><a href="%s"%s><span class="m-num" aria-hidden="true">%s</span><span class="m-t">%s</span>%s%s</a></li>'
+                    % (h, _cur(h, current), ROMAN[i + 1], E(n),
+                       '<span class="m-here">This page</span>' if h == current else "",
+                       '<span class="m-ext" aria-hidden="true">&#8599;</span><span class="sr-only"> (another site)</span>' if ext else ""))
+    return ('<div class="menu" id="site-menu" hidden>\n<nav class="menu-in" aria-label="Menu">\n'
+            '<ol class="menu-list">\n%s\n</ol>\n'
+            '<p class="menu-else"><span class="m-label">Elsewhere</span> %s</p>\n</nav>\n</div>'
+            % ("\n".join(rows), elsewhere_links()))
+
+
+def site_footer(current=""):
+    links = "".join('<a href="%s"%s>%s</a>' % (h, _cur(h, current), E(n)) for h, n in FOOT_LINKS)
+    return ('<footer class="foot" id="site-foot">\n'
+            '<nav class="foot-nav" aria-label="Footer">%s</nav>\n'
+            '<p class="foot-else"><span class="m-label">Elsewhere</span> %s</p>\n'
+            '<p class="foot-line">&copy; <span id="year">2026</span> Josiah Noel Koplick'
+            ' <span class="foot-mark" aria-hidden="true">&#10022;</span> Iron &middot; Parchment &middot; Gold</p>\n'
+            '</footer>' % (links, elsewhere_links()))
 
 
 def person_ld(base):
@@ -483,22 +544,6 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
     js = "".join('<script src="%s"></script>\n' % s for s in tuple(scripts) + (NAV_JS, SIGNUP_JS))
     # Reading pages may be set on parchment; the choice is applied before the first paint (no flash).
     theme_js = '<script src="/js/theme.js?v=%s"></script>\n' % JS_THEME_V if "essay-page" in body_class else ""
-    # Site links for the top bar and the footer. The current page is marked, not linked away from.
-    def links(items):
-        return "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if h == current else "", E(n))
-                       for h, n in items)
-    # The top bar leaves out the page you are on, so it fits on a phone; the footer keeps every link.
-    def top_links(items):
-        return "".join('<a href="%s"%s>%s</a>' % (h, ' class="nav-x"' if h in ("/about/", "/subscribe/") else "", E(n))
-                       for h, n in items if h != current)
-    # Philosophy first: it is where a new reader should begin. On essays the back link already leads to Writing,
-    # so the bar offers Home instead. About and Subscribe step back on small phones (class "nav-x"); the footer
-    # always carries every link.
-    nav_items = (("/philosophy/", "Philosophy"), ("/writing/", "Writing"), ("/about/", "About"), ("/subscribe/", "Subscribe"))
-    if back[0] != "/":
-        nav_items = (("/", "Home"), ("/philosophy/", "Philosophy"), ("/about/", "About"), ("/subscribe/", "Subscribe"))
-    rule = ('<span class="rule" aria-hidden="true"><span class="rule-fill"></span></span>' if progress
-            else '<span class="rule" aria-hidden="true"></span>')
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
     return """<!DOCTYPE html>
 <html lang="en-AU">
@@ -541,20 +586,13 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
   <span class="corner bl"></span><span class="corner br"></span>
 </div>
 
-<div class="stage">
-  <header class="topbar">
-    <a class="back" href="{bh}">&larr; {bt}</a>
-    {rule}
-    <nav class="site-nav" aria-label="Site">{nav}</nav>
-  </header>
+{header}
+{menu}
 
+<div class="stage">
 {main}
 
-  <footer class="foot">
-    <span>&copy; <span id="year">2026</span> Josiah Noel Koplick</span>
-    <span class="foot-mark" aria-hidden="true">&#10022;</span>
-    <nav class="foot-nav" aria-label="Footer">{fnav}</nav>
-  </footer>
+{footer}
 </div>
 
 {js}</body>
@@ -562,8 +600,8 @@ def shell(base, *, title, desc, path, main, og_type="website", noindex=False,
 """.format(t=t, desc=og_desc, robots=robots, url=url, og_type=og_type, site=SITE_NAME, base=base,
            sv=CSS_STYLE_V, rv=CSS_READ_V, ld=ld_html, theme_js=theme_js,
            img=E(img, quote=True), img_alt=E(img_alt, quote=True), img_type=img_type, art=art, bc=body_class, draft=draft_comment, skip=skip_target,
-           main=main, js=js, bh=back[0], bt=E(back[1]), rule=rule, nav=top_links(nav_items),
-           fnav=links(FOOT_LINKS))
+           main=main, js=js, header=site_header(current, progress), menu=site_menu(current),
+           footer=site_footer(current))
 
 
 def meta_list(e):
@@ -1175,55 +1213,122 @@ def creed_overview(base, pillars, start, corpus="", have=()):
 # ---------- the home page's built blocks ----------
 # index.html is written by hand, except what sits between <!-- build:NAME --> and <!-- /build:NAME -->.
 
+# Line drawings for the reading paths and the selected works: antique gold on dark, drawn for this site.
+# Keys: the reading paths by kind, the selected works by slug. A piece with no drawing gets a lettered cover.
+def _svg(body):
+    return ('<svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line">%s</g></svg>'
+            % body)
+
+
+ART = {
+    # The Hybrid Right: a compass, its four principles meeting at one point.
+    "compass": _svg('<circle cx="60" cy="60" r="46" class="faint"/><circle cx="60" cy="60" r="40"/>'
+                    '<path d="M60 8 L66.5 53.5 L112 60 L66.5 66.5 L60 112 L53.5 66.5 L8 60 L53.5 53.5 Z"/>'
+                    '<path d="M60 8 V112 M8 60 H112" class="faint"/>'
+                    '<path d="M60 60 L80 40 M60 60 L80 80 M60 60 L40 80 M60 60 L40 40" class="faint"/>'
+                    '<path d="M80 40 l3 -3 M80 80 l3 3 M40 80 l-3 3 M40 40 l-3 -3"/><circle cx="60" cy="60" r="4"/>'),
+    # The Chimera Creed: seven pillars under one pediment.
+    "pillars": _svg('<path d="M16 40 L60 17 L104 40 Z"/><circle cx="60" cy="31" r="3.2" class="faint"/>'
+                    '<path d="M12 40 H108 M14 46 H106"/>'
+                    '<path d="M22 51 V91 M34.67 51 V91 M47.33 51 V91 M60 51 V91 M72.67 51 V91 M85.33 51 V91 M98 51 V91"/>'
+                    '<path d="M19 51 H25 M31.67 51 H37.67 M44.33 51 H50.33 M57 51 H63 M69.67 51 H75.67 M82.33 51 H88.33 M95 51 H101"/>'
+                    '<path d="M14 95 H106 M10 101 H110"/>'),
+    # The Serpent and the Dove (Matthew 10:16): the dove above, the serpent below.
+    "serpent-dove": _svg('<path d="M60 34 C65 38 65.5 50 60 58 C54.5 50 55 38 60 34 Z"/>'
+                         '<path d="M60 34 C57 31 57.5 26 60.5 25 C63 24.5 64.5 26.5 64 29 L67 30 L63.6 31.2 C63 32.6 61.8 33.6 60 34"/>'
+                         '<path d="M57.5 39 C52 30 44 24 30 21 L34 25.5 L26 25.5 L31.5 29.5 L23.5 31 L30.5 34 L23.5 37.5 L32 38.5 C40 40.5 48 44 55 47"/>'
+                         '<path d="M62.5 39 C68 30 76 24 90 21 L86 25.5 L94 25.5 L88.5 29.5 L96.5 31 L89.5 34 L96.5 37.5 L88 38.5 C80 40.5 72 44 65 47"/>'
+                         '<path d="M58 57 L54 68 L60 65 L66 68 L62 57"/>'
+                         '<path d="M14 97 C24 81 36 81 44 93 S62 109 74 95 S92 79 101 87"/>'
+                         '<path d="M14 97 C10 103 14 107 20 105"/>'
+                         '<path d="M101 87 C104 84 108 85 108 88 C108 91 104 92 101 89"/>'
+                         '<path d="M108 88 L113 86 M108 88 L113 90" class="faint"/>'),
+    # The Absurdity of Life: the boulder on the slope, and the cross on the summit (the curse that is lifted).
+    "the-absurdity-of-life": _svg('<path d="M8 104 L84 34 L112 104"/><path d="M4 104 H116" class="faint"/>'
+                                  '<circle cx="43" cy="58" r="10"/><path d="M84 34 V12 M77 19 H91"/>'
+                                  '<path d="M22 100 L30 93 M34 89 L42 82" class="faint"/>'),
+    # Where the Left Begins and Where It Ends: two roads from one point; one names a stopping point, one does not.
+    "where-the-left-begins-and-where-it-ends": _svg(
+        '<circle cx="16" cy="60" r="3.5"/><path d="M19.5 58 C38 46 54 38 78 38"/>'
+        '<path d="M80 26 V50 M80 26 H92 L89 30 L92 34 H80"/>'
+        '<path d="M19.5 62 C38 74 56 82 84 82 H96"/><path d="M101 82 H105 M109 82 H111 M114 82 H115"/>'),
+}
+PATH_ART = {"The introduction": "compass", "The principles": "pillars", "The full argument": "serpent-dove"}
+
+
+def home_begin(items):
+    """Where to begin: three reading paths, each its own tile with its drawing, label, title, line and length."""
+    if not items:
+        return ""
+    tiles = []
+    for i, x in enumerate(items):
+        art = ART.get(PATH_ART.get(x["kind"], ""), "")
+        tiles.append(
+            '<li><a class="h-path" href="%s">%s<span class="h-path-text">'
+            '<span class="h-kind"><span class="h-num" aria-hidden="true">%s</span> %s</span>'
+            '<span class="h-title">%s</span><span class="h-sub">%s</span>'
+            '<span class="h-meta">%s <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>'
+            % (E(x["href"], quote=True), art, ROMAN[i + 1], E(x["kind"]), E(x["title"]), E(x["sub"]), E(x["length"])))
+    return ('<section class="h-sec h-begin" aria-labelledby="begin-h">\n'
+            '<h2 class="h-h2" id="begin-h">Where to begin</h2>\n'
+            '<ol class="h-paths">\n%s\n</ol>\n</section>' % "\n".join(tiles))
+
+
 def home_creed(pillars):
-    """The seven pillars, set like the Writing page's Creed, with the way to the overview."""
+    """The seven pillars, each a row that opens its article, with the way to the overview."""
     if not pillars:
         return ""
-    rows = "\n".join(row_li(e, ROMAN[e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1])
-                     for i, e in enumerate(pillars))
-    return ('<section class="home-part home-creed" aria-labelledby="creed-h">\n'
-            '<h2 class="part" id="creed-h">The Chimera Creed</h2>\n'
-            '<p class="intro">Seven principles of reconstruction.</p>\n<ol class="contents">\n%s\n</ol>\n'
-            '<p class="more"><a href="/chimera-creed/">The seven pillars with their articles&nbsp;<i aria-hidden="true">&rarr;</i></a></p>\n'
-            '</section>' % rows)
+    rows = []
+    for i, e in enumerate(pillars):
+        n = ROMAN[e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1]
+        rows.append('<li><a href="/writing/%s/"><span class="p-num" aria-hidden="true">%s</span>'
+                    '<span class="p-t"><span class="sr-only">Pillar %s: </span>%s</span>'
+                    '<span class="p-len">%d min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>'
+                    % (e["slug"], n, n, E(pillar_name(e["title"])), minutes(e)))
+    return ('<section class="h-sec h-creed" aria-labelledby="creed-h">\n<div class="h-creed-head">\n'
+            '<h2 class="h-h2" id="creed-h">The Chimera Creed</h2>\n'
+            '<p class="h-intro">Seven principles of reconstruction.</p>\n'
+            '<a class="cta cta-line h-all" href="/chimera-creed/">Explore all seven pillars <span aria-hidden="true">&rarr;</span></a>\n'
+            '</div>\n<ol class="h-pillars">\n%s\n</ol>\n</section>' % "\n".join(rows))
 
 
 def home_selected(essays):
-    """Selected works: a short contents list with each piece's excerpt, then the way to the whole archive."""
+    """Selected works: each piece as its own release, with a drawing (or a lettered cover), what it is, its
+    title, subtitle, excerpt and length. The archive link follows."""
     by_slug = {e["slug"]: e for e in essays}
     rows = []
     for slug in SELECTED:
         e = by_slug.get(slug)
         if not e:
             continue
-        sub = '<span class="r-sub">%s</span>' % E(e["subtitle"]) if e["subtitle"] and len(e["subtitle"]) < 60 else ""
+        art = ART.get(slug) or ('<span class="cover-letter" aria-hidden="true">%s</span>' % E(e["title"][:1]))
+        sub = '<span class="h-subtitle">%s</span>' % E(e["subtitle"]) if e["subtitle"] else ""
+        noun = {"paper": "paper", "poem": "poem"}.get(e["group"], "essay")
         rows.append(
-            '<li><a class="row sel-row" href="/writing/%s/"><span class="r-kind">%s</span>'
-            '<span class="r-main"><span class="r-line"><span class="r-title">%s</span>'
-            '<span class="r-dots" aria-hidden="true"></span><span class="r-len">%d min</span></span>%s'
-            '<span class="r-open">%s</span></span></a></li>'
-            % (e["slug"], GROUP_KICKER[e["group"]], E(e["title"]), minutes(e), sub, E(e["excerpt"])))
+            '<li><a class="h-cover" href="/writing/%s/"><span class="cover-art">%s</span><span class="cover-text">'
+            '<span class="h-kind">%s <span aria-hidden="true">&middot;</span> <time datetime="%s">%s</time></span>'
+            '<span class="h-title">%s</span>%s<span class="h-excerpt">%s</span>'
+            '<span class="h-meta">%d min <span aria-hidden="true">&middot;</span> Read the %s '
+            '<span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>'
+            % (e["slug"], art, GROUP_KICKER[e["group"]], e["date"], human_date(e["date"]), E(e["title"]), sub,
+               E(e["excerpt"]), minutes(e), noun))
     if not rows:
         return ""
-    return ('<section class="home-part home-selected" aria-labelledby="selected-h">\n'
-            '<h2 class="part" id="selected-h">Selected works</h2>\n<ol class="contents selected">\n%s\n</ol>\n'
-            '<p class="more"><a href="/writing/">Everything in the archive&nbsp;<i aria-hidden="true">&rarr;</i></a></p>\n'
-            '</section>' % "\n".join(rows))
+    return ('<section class="h-sec h-works" aria-labelledby="selected-h">\n'
+            '<h2 class="h-h2" id="selected-h">Selected works</h2>\n<ol class="h-covers">\n%s\n</ol>\n'
+            '<p class="h-after"><a class="text-link" href="/writing/">Everything in the archive '
+            '<span aria-hidden="true">&rarr;</span></a></p>\n</section>' % "\n".join(rows))
 
 
 def home_blocks(items, essays=(), pillars=()):
     by_kind = {x["kind"]: x for x in items}
-    intro, full = by_kind.get("The introduction"), by_kind.get("The full argument")
-    hero = []
-    if intro:
-        hero.append('<a class="start-here" href="%s"><span class="sh-title">Explore the philosophy '
-                    '<i aria-hidden="true">&rarr;</i></span> <span class="sh-min">%s read</span></a>'
-                    % (intro["href"], intro["length"]))
-    if full:
-        hero.append('<a class="start-alt" href="%s">Read <cite>%s</cite> <i aria-hidden="true">&rarr;</i>'
-                    ' <span class="sh-min">%s</span></a>' % (full["href"], E(full["title"]), full["length"]))
-    return {"hero-begin": '<div class="begin-links">\n%s\n</div>' % "\n".join(hero) if hero else "",
-            "where-to-begin": where_to_begin(items, "home"),
+    intro = by_kind.get("The introduction")
+    hero = ['<a class="cta cta-gold" href="%s">Explore the philosophy%s</a>'
+            % (intro["href"] if intro else "/philosophy/",
+               ' <span class="cta-sub">%s read</span>' % intro["length"] if intro else ""),
+            '<a class="cta cta-line" href="/writing/">Browse writing</a>']
+    return {"hero-begin": '<div class="actions">\n%s\n</div>' % "\n".join(hero),
+            "where-to-begin": home_begin(items),
             "creed": home_creed(pillars),
             "selected": home_selected(essays)}
 
@@ -1257,30 +1362,26 @@ def home_head(base):
     ])
 
 
-def home_elsewhere():
-    links = " ".join('<a href="%s">%s</a>' % (E(h, quote=True), E(n)) for n, h, _ in PROFILES if n != "Substack")
-    return ('<span class="el-links"><span class="el-label">Elsewhere</span> %s <a href="/feed.xml">RSS</a></span>' % links)
-
-
-def home_foot():
-    return '<nav class="foot-nav" aria-label="Footer">%s</nav>' % "".join(
-        '<a href="%s">%s</a>' % (h, E(n)) for h, n in FOOT_LINKS if h != "/")
-
-
-def write_home(out, items, essays=(), pillars=(), base=""):
-    home = out / "index.html"
-    if not home.is_file():
+def fill_markers(path, blocks):
+    """Rewrite what sits between <!-- build:NAME --> and <!-- /build:NAME --> in a hand-written page."""
+    if not path.is_file():
         return
-    text = new = home.read_text(encoding="utf-8")
-    blocks = home_blocks(items, essays, pillars)
-    blocks.update({"head": home_head(base), "elsewhere": home_elsewhere(), "foot-nav": home_foot()})
+    text = new = path.read_text(encoding="utf-8")
     for name, block in blocks.items():
         rx = re.compile(r"(<!-- build:%s -->\n).*?(\s*<!-- /build:%s -->)" % (name, name), re.S)
         if not rx.search(new):
-            fail("index.html: the build:%s markers are missing" % name)
+            fail("%s: the build:%s markers are missing" % (path.name, name))
         new = rx.sub(lambda m: m.group(1) + block + m.group(2), new, count=1)
     if new != text:
-        home.write_text(new, encoding="utf-8")
+        path.write_text(new, encoding="utf-8")
+
+
+def write_home(out, items, essays=(), pillars=(), base=""):
+    blocks = home_blocks(items, essays, pillars)
+    blocks.update({"head": home_head(base), "header": site_header("/"), "menu": site_menu("/"),
+                   "footer": site_footer("/")})
+    fill_markers(out / "index.html", blocks)
+    fill_markers(out / "404.html", {"header": site_header(), "menu": site_menu(), "footer": site_footer()})
 
 
 # ---------- feeds and indexes ----------
