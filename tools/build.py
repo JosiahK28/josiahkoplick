@@ -930,7 +930,16 @@ ABOUT_PARAS = [
     "I write from Brisbane on virtue, faith and politics. The ground is Christian natural law.",
     "Most of what I write comes back to one question: how a man governs himself when the world around him will not. "
     "My answer is the Chimera Creed, seven pillars, from the Sovereignty of Christ to the Vocation of Renewal.",
-    "I write essays to test it, and papers when the essays need evidence.",
+    # Why I Write: Josiah's approved text (2026-12-16).
+    "I write because I believe many people are lost in the illusions of this age, and I want them to see the truth.",
+    "I know those illusions from the inside. The systems I trusted were built on illusions, and when they failed, most "
+    "of what I had built failed with them. What was left was reality: harder than what I had believed, but solid "
+    "enough to build on.",
+    "Illusion is the most expensive thing a man can own. Love that depends on an illusion ends the day the illusion "
+    "breaks. A life built on one does the same. Many people are paying that price now without knowing what they are "
+    "paying for.",
+    "So I write to name what is false and to set out what is true, as plainly as I can. The essays test the argument, "
+    "and the papers bring the evidence. All of it is written so a reader can see clearly, and then act on what he sees.",
     "Beside the writing, I build software: Daybook, an Android app for sleep, spending and habits, and the tools I write with.",
     "Everything here is argued, not announced. If I am wrong, tell me on X.",
 ]
@@ -953,8 +962,8 @@ ABOUT_PARTS = (
     ("I. The Reconstruction", (0, 1), (("/philosophy/", "The Hybrid Right: an introduction"),)),
     ("II. What I Believe", (3,), (("/chimera-creed/", "The Chimera Creed: the seven pillars"),
                                   ("/writing/the-serpent-and-the-dove/", "The Serpent and the Dove: the full argument"))),
-    ("III. Why I Write", (4,), (("/writing/", "The archive: essays, papers and poems"),)),
-    ("IV. What I Build", (5,), (("https://josiahk28.github.io/daybook-releases/", "Daybook"),)),
+    ("III. Why I Write", (4, 5, 6, 7), (("/writing/", "The archive: essays, papers and poems"),)),
+    ("IV. What I Build", (8,), (("https://josiahk28.github.io/daybook-releases/", "Daybook"),)),
 )
 
 
