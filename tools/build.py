@@ -44,7 +44,7 @@ WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
 CSS_STYLE_V = "18"
-CSS_READ_V = "15"
+CSS_READ_V = "16"
 JS_READ_V = "4"
 JS_THEME_V = "1"
 JS_SIGNUP_V = "1"
@@ -707,6 +707,7 @@ def essay_page(base, e, prev_e, next_e, start=None, first_pillar=None):
         pieces.append('<p class="subtitle">%s</p>' % E(e["subtitle"]))
     pieces.append(meta_list(e))
     pieces.append(THEME_TOGGLE)
+    pieces.append(page_art(e["slug"]))
     # Each pillar points back to the essay that makes the whole case.
     if e["group"] == "creed" and start:
         pieces.append('<p class="series-note">Part of the Chimera Creed. The full case is in '
@@ -1234,15 +1235,44 @@ ART_IMG = {
     "the-absurdity-of-life": ("/art/absurdity-of-life-1200.webp", 1200, 400),  # the boulder, the slope, the cross
     "where-the-left-begins-and-where-it-ends": ("/art/where-the-left-begins-1200.webp", 1200, 400),  # the assembly
 }
+# The same engravings at the head of their own pages, under the title and the meta line. Here the picture stands alone
+# (no link beside it), so it says what it shows. "plate": a 3:1 panorama across the reading column; "emblem": the square,
+# small and centred.
+PAGE_ART = {
+    "the-absurdity-of-life": ("the-absurdity-of-life", "plate",
+                              "Engraving: a man in a tunic pushes a great boulder up a mountain slope, towards a small "
+                              "cross on the far summit."),
+    "where-the-left-begins-and-where-it-ends": ("where-the-left-begins-and-where-it-ends", "plate",
+                                                "Engraving: a speaker at a lectern addresses a crowded semicircular "
+                                                "assembly; behind the benches a doorway stands open onto light."),
+    "the-serpent-and-the-dove": ("The full argument", "emblem",
+                                 "Engraving: a dove with outspread wings above a coiled serpent."),
+}
+
+
+def page_art(slug):
+    """The engraving for a piece's own page, or nothing. Above the fold, so it loads at once; its size is declared,
+    so the text under it never moves."""
+    if slug not in PAGE_ART:
+        return ""
+    key, kind, alt = PAGE_ART[slug]
+    src, w, h = ART_IMG[key]
+    sizes = ' sizes="(min-width: 44rem) 38rem, 100vw"' if kind == "plate" else ""
+    return ('<figure class="page-art page-art-%s"><img src="%s" width="%d" height="%d" alt="%s" decoding="async"'
+            ' fetchpriority="high"%s></figure>' % (kind, src, w, h, E(alt, quote=True), sizes))
+
+
 # The quieter destinations under the three paths (the header, the hero and Selected works carry Writing).
 HOME_ALSO = (("/about/", "About", "The man behind the work."),
              (DAYBOOK, "Daybook", "An Android app for sleep, spending and habits."))
 
 
 def art_img(key, lazy=False, sizes=""):
+    """Lazy pictures wait for the scroll. Eager ones (the directory, just under the hero) are fetched at low
+    priority, so they do not hold up the stylesheets and fonts that paint the hero's question first."""
     src, w, h = ART_IMG[key]
     return ('<img src="%s" width="%d" height="%d" alt=""%s decoding="async"%s>'
-            % (src, w, h, ' loading="lazy"' if lazy else "", ' sizes="%s"' % sizes if sizes else ""))
+            % (src, w, h, ' loading="lazy"' if lazy else ' fetchpriority="low"', ' sizes="%s"' % sizes if sizes else ""))
 
 
 def home_begin(items):

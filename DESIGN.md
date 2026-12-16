@@ -211,6 +211,7 @@ Sisyphus with the cross and the assembly as 3:1 covers). Shown whole (`object-fi
 their own 3:1, so nothing is cropped), never filtered or recoloured, each only beside its own work. Squares sit on the
 plate with `mix-blend-mode: lighten`; panoramas carry a 1px `line` edge on wide screens and run edge to edge on phones.
 The line drawings that came before them are retired; the envelope over the letters stays.
+On its own publication page an engraving sits under the title and metadata (`.page-art`): panoramas full width in the reading column, the square serpent and dove as a centred emblem about 10 to 12rem wide. The plate stays dark in parchment mode, with a warm brown edge.
 
 **Form fields (web).** Boxed: near-black field (`#0c0a08`; paper `#f7f0dc`), 1px `line-strong` border, 3px radius,
 at least 48px tall, a visible label above. Never a bare underline that reads as a line of text.

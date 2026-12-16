@@ -130,6 +130,8 @@ beside or above their linked title, so their alt text is empty. The squares are 
 on the directory's `--plate` colour, so their black ground disappears into it: keep that plate opaque, or the black
 squares show. A new panorama should be 1200 x 400.
 
+The same engravings head their own publication pages: `PAGE_ART` in `tools/build.py` maps an essay slug to its picture, its kind and its alt text, and `page_art()` places it under the title, metadata and reading-mode toggle, before the opening. A `plate` (the panoramas) runs the full width of the reading column at its 3:1 shape; an `emblem` (the square) is a small centred plate. Here the picture stands on its own, so it carries real alt text. Both keep their `width` and `height`, so nothing shifts as they load, and both stay dark in parchment mode (only the edge changes).
+
 **Edit the introduction (`/philosophy/`).** `content/philosophy.md`. Every paragraph and list item must be quoted word
 for word from a published piece, with a `Source:` line; the build checks each one against the essays and About and stops
 on any that is not found. The order figure and the further-reading marker are written into the file.

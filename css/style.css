@@ -1117,7 +1117,9 @@ html.menu-open { overflow: hidden; }
 @media (min-width: 64rem) {
   .front .hero {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    /* The name's column is sized from the h1's own size (the name sets 3.34em wide in Fraunces), not from its
+       content, so the columns do not move when the web font replaces the fallback. */
+    grid-template-columns: calc(clamp(3.8rem, 8.6vw, 7.6rem) * 3.4) minmax(0, 1fr);
     gap: clamp(3rem, 7vw, 6.5rem);
     align-items: end;
     padding-top: clamp(2rem, 5vh, 3.25rem);
@@ -1361,10 +1363,10 @@ html.menu-open { overflow: hidden; }
   .h-path { grid-template-rows: auto 1fr; }
   .h-path-text { height: 100%; }
   .h-top { display: contents; }
-  .h-kind { order: 1; }
-  .h-title { order: 2; }
-  .h-sub { order: 3; }
-  .h-meta { order: 4; margin-top: auto; padding-top: var(--s-3); }
+  .h-path-text .h-kind { order: 1; }
+  .h-path-text .h-title { order: 2; }
+  .h-path-text .h-sub { order: 3; }
+  .h-path-text .h-meta { order: 4; margin-top: auto; padding-top: var(--s-3); }
 
   .h-title { font-size: 1.55rem; }
 

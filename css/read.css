@@ -1913,3 +1913,38 @@ html.parchment .signup input[aria-invalid="true"] { border-color: #8a2a16; }
 html.parchment .table-wrap th { background: #ddcfab; }
 html.parchment .table-wrap td,
 html.parchment .table-wrap th { border-color: #b9aa86; }
+
+/* ---------- The engraving at the head of a piece (Absurdity, the Left paper, the Serpent) ----------
+   Under the title and meta line, above the rule. A dark plate in both reading modes: the engravings are gold on
+   black and are never recoloured, so on parchment they read as an inset printed plate. Sizes are declared in the
+   markup (width, height) and here (aspect-ratio), so nothing below them moves while they load. */
+.page-art {
+  margin: var(--s-5, 1.5rem) 0 0;
+  border: 1px solid var(--line, rgba(184, 137, 74, 0.26));
+  background: var(--plate, #0c0a07);
+}
+
+.page-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The panoramas: the full width of the reading column, at their own 3:1. */
+.page-art-plate img { aspect-ratio: 3 / 1; }
+
+/* The square: a small centred emblem. "lighten" lets the plate through the picture's black ground. */
+.page-art-emblem {
+  width: clamp(9.5rem, 34vw, 12rem);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0.6rem;
+}
+
+.page-art-emblem img { aspect-ratio: 1; mix-blend-mode: lighten; }
+
+html.parchment .page-art { border-color: rgba(74, 52, 24, 0.55); box-shadow: 0 1px 0 rgba(74, 52, 24, 0.12); }
+
+@media print {
+  .page-art { border-color: #000; }
+}
