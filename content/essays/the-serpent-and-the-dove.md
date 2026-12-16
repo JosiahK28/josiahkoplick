@@ -1,6 +1,6 @@
 ---
-title: "The Synthesis of Order"
-subtitle: "The Serpent and the Dove"
+title: "The Serpent and the Dove"
+subtitle: "The Synthesis of Order"
 date: "2026-12-13"
 group: "essay"
 slug: "the-serpent-and-the-dove"

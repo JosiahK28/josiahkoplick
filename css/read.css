@@ -1545,3 +1545,463 @@ html { scroll-padding-top: 5rem; }
 
 /* The Where next block already draws the rule above the email box. */
 .where-next + .endmatter { margin-top: 2.6rem; }
+
+/* ---------- Phase two ---------- */
+
+/* Phones: About and Subscribe step out of the top bar (the footer carries every link). */
+@media (max-width: 34rem) {
+  .read .site-nav a.nav-x { display: none; }
+}
+
+/* Reading guides ("Where to begin", "Further reading"): the Creed's contents rows with a small italic
+   label over the title, saying what kind of way in each one is. */
+.guide-row .r-kind,
+.sel-row .r-kind {
+  margin: 0 0 0.15rem;
+  color: var(--gold);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+.guide-row .r-num { padding-top: 1.35rem; }
+
+.guide-row .r-sub { font-size: 1.02rem; }
+
+.begin { margin: 0 0 3rem; }
+
+.archive .begin { margin: 2.6rem 0 3.2rem; }
+
+.sel-row { grid-template-columns: minmax(0, 1fr); }
+
+.sel-row .r-kind { display: block; }
+
+.contents.selected .r-open { -webkit-line-clamp: 3; font-size: 1rem; }
+
+.contents .r-len:empty,
+.contents .r-len:empty + .r-dots { display: none; }
+
+/* Contents as a disclosure: one line closed, the list open. */
+.toc details > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.toc details > summary::-webkit-details-marker { display: none; }
+
+.toc summary .label { margin: 0; }
+
+.toc .toc-n {
+  color: var(--gold-bright);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.toc summary::after {
+  content: "+";
+  margin-left: auto;
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform 200ms var(--ease);
+}
+
+.toc details[open] > summary::after { transform: rotate(45deg); }
+
+.toc summary:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+.toc details[open] > ol { margin-top: 0.4rem; }
+
+@media (hover: hover) {
+  .toc summary:hover .label { color: var(--gold-white); }
+}
+
+/* ---------- Parchment page (optional; js/theme.js) ---------- */
+
+.theme-line { margin: 1rem 0 0; min-height: 2.75rem; } /* its line is kept while the button waits for js/theme.js: no shift */
+
+.theme-toggle {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--gold-bright);
+  font-family: var(--body);
+  font-size: 1rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.45);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.theme-toggle[hidden] { display: none; }
+
+.theme-toggle:hover { color: var(--gold-white); }
+
+.theme-toggle:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+html.parchment {
+  --ink: #ece2c6;
+  --ink-deep: #e4d8b8;
+  --ink-card: #e4d8b8;
+  --ink-card-hot: #ddcfab;
+  --parchment: #1d1812;
+  --parchment-soft: #4a4030;
+  --gold: #7a4f1f;
+  --gold-bright: #6e4518;
+  --gold-white: #2a1a08;
+  --iron: #b9aa86;
+  --iron-soft: rgba(120, 104, 72, 0.4);
+  color-scheme: light;
+}
+
+html.parchment body { background: var(--ink); color: var(--parchment); }
+
+html.parchment .grain,
+html.parchment .glow,
+html.parchment #embers { display: none; }
+
+html.parchment .molten {
+  background: none;
+  color: var(--gold);
+  filter: none;
+  animation: none;
+}
+
+html.parchment .prose p.opening::first-letter { text-shadow: none; }
+
+html.parchment ::selection { background: #6e4518; color: #ece2c6; }
+
+html.parchment .theme-toggle { color: var(--gold-bright); }
+
+/* ---------- The end of a piece ---------- */
+
+.further {
+  max-width: var(--measure);
+  margin-top: 3.6rem;
+  padding-top: 2.2rem;
+  border-top: 1px solid var(--gold);
+}
+
+.author + .further { margin-top: 2.6rem; }
+
+.further .label { margin-bottom: 0.4rem; }
+
+.further + .pager { margin-top: 2rem; }
+
+.pager + .endmatter,
+.further + .endmatter { margin-top: 2.6rem; }
+
+.endmatter + .actions { max-width: var(--measure); }
+
+.pager .onward .dir { color: var(--gold); }
+
+.endnav a:first-child { order: 0; }
+
+.signup-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--gold-bright);
+  font-size: 1.02rem;
+  font-style: italic;
+}
+
+.signup-status:empty { display: none; }
+
+.signup-status.is-error { color: #e9a27e; }
+
+html.parchment .signup-status.is-error { color: #8a2a16; }
+
+.signup[aria-busy="true"] button { opacity: 0.6; cursor: progress; }
+
+.signup input[aria-invalid="true"] { border-bottom-color: #e9a27e; }
+
+/* ---------- /philosophy/ ---------- */
+
+.prose p.source {
+  margin: -0.4em 0 1.6em;
+  color: var(--gold);
+  font-size: 0.92rem;
+  font-style: italic;
+}
+
+.prose p.source a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.4);
+  text-underline-offset: 0.22em;
+}
+
+.prose p.source a:hover { color: var(--gold-white); }
+
+.philosophy .prose > p:not(.source):not(.opening) { color: var(--parchment); }
+
+/* The order inside the combination, set as a figure: three names in a column, each answering to the one above. */
+.prose figure.order {
+  margin: 2.2em 0 2em;
+  padding: 1.4rem 0 1.2rem;
+  border-top: 1px solid rgba(184, 137, 74, 0.45);
+  border-bottom: 1px solid rgba(184, 137, 74, 0.45);
+}
+
+.order-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prose .order-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  grid-template-areas: "n name" "n what";
+  margin: 0;
+  padding: 0 0 1.5rem;
+}
+
+.prose .order-list li:last-child { padding-bottom: 0.3rem; }
+
+/* A thin line runs down from each numeral to the next: each one answers to the one above. */
+.order-list li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  top: 2.3rem;
+  bottom: 0.25rem;
+  width: 1px;
+  background: linear-gradient(var(--gold), rgba(184, 137, 74, 0.15));
+}
+
+.o-n {
+  grid-area: n;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.15;
+  text-align: center;
+  width: 2rem;
+}
+
+.o-name {
+  grid-area: name;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-variation-settings: "opsz" 48;
+  line-height: 1.15;
+}
+
+.order-list li:first-child .o-name { color: var(--gold-bright); }
+
+.o-what {
+  grid-area: what;
+  color: var(--parchment-soft);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.order figcaption {
+  margin: 1rem 0 0 2.6rem;
+  color: var(--parchment-soft);
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.order figcaption a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.4);
+  text-underline-offset: 0.22em;
+}
+
+.closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  max-width: var(--measure);
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--gold);
+}
+
+.closing-links a {
+  padding: 0.5rem 0;
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-variation-settings: "opsz" 48;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.45);
+  text-underline-offset: 0.25em;
+}
+
+.closing-links a i,
+.about .see a i { font-style: normal; display: inline-block; transition: translate 250ms var(--ease); }
+
+@media (hover: hover) {
+  .closing-links a:hover { color: var(--gold-white); }
+  .closing-links a:hover i,
+  .about .see a:hover i { translate: 4px 0; }
+}
+
+/* ---------- /chimera-creed/ ---------- */
+
+.creed-overview .creed-intro p:first-child {
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-style: italic;
+  font-variation-settings: "opsz" 48;
+  line-height: 1.4;
+}
+
+.articles {
+  max-width: var(--measure);
+  margin: 2.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.articles .article {
+  padding: 1.8rem 0 1.6rem;
+  border-top: 1px solid var(--iron);
+  scroll-margin-top: 4.5rem;
+}
+
+.articles .article:last-child { border-bottom: 1px solid var(--iron); }
+
+.articles h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.012em;
+  line-height: 1.15;
+}
+
+.articles h2 a {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  align-items: baseline;
+  color: var(--parchment);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.articles .a-n {
+  color: var(--gold);
+  font-style: italic;
+  font-size: 1.5rem;
+}
+
+.articles .a-text {
+  margin: 0 0 0 3.2rem;
+  padding: 0 0 0 1.2rem;
+  border-left: 1px solid rgba(184, 137, 74, 0.55);
+  color: var(--parchment);
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+
+.articles .a-text p { margin: 0; }
+
+.articles .a-more {
+  margin: 0.9rem 0 0 3.2rem;
+  color: var(--gold);
+  font-style: italic;
+}
+
+.articles .a-more a {
+  display: inline-block;
+  padding: 0.55rem 0;
+  margin: -0.3rem 1rem -0.3rem 0;
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.45);
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .articles h2 a:hover { color: var(--gold-white); font-style: italic; }
+  .articles .a-more a:hover { color: var(--gold-white); }
+}
+
+.articles h2 a:focus-visible,
+.articles .a-more a:focus-visible,
+.closing-links a:focus-visible,
+.about .see a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+/* ---------- About ---------- */
+
+.about .about-open { color: var(--parchment); font-size: 1.22rem; }
+
+.about-part { margin: 2.6rem 0 0; }
+
+.about-part h2 {
+  margin: 0 0 0.9rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--iron);
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.55rem;
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: "opsz" 72;
+}
+
+.about .see {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.6rem;
+  margin: 0.2rem 0 0;
+  font-size: 1.02rem;
+  font-style: italic;
+}
+
+.about .see a { padding: 0.55rem 0; }
+
+.about .endmatter { margin-top: 3rem; }
+
+@media (max-width: 34rem) {
+  .guide-row .r-num { padding-top: 1.25rem; }
+
+  .articles h2 a { grid-template-columns: 2.4rem minmax(0, 1fr); }
+
+  .articles .a-text,
+  .articles .a-more { margin-left: 0; }
+
+  .articles .a-text { font-size: 1.05rem; }
+
+  .closing-links a { font-size: 1.15rem; }
+}
+
+@media print {
+  .further,
+  .theme-line,
+  .closing-links { display: none !important; }
+}
+
+/* The narrowest phones (320px): the bar's three links still share one line. */
+@media (max-width: 21rem) {
+  .read .topbar { gap: 0.35rem; letter-spacing: 0.04em; }
+  .site-nav { gap: 0.5rem; }
+}
+
+/* A reading guide inside the text (the introduction's Further Reading) keeps the contents look, not link style. */
+.prose .contents { margin: 0.4rem 0 0; padding: 0; }
+.prose .contents li { margin: 0; padding: 0; }
+.prose .contents a.row { color: inherit; text-decoration: none; }
+.prose .contents .r-title { color: var(--parchment); }
+
+html.parchment .table-wrap th { background: #ddcfab; }
+html.parchment .table-wrap td,
+html.parchment .table-wrap th { border-color: #b9aa86; }

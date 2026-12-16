@@ -1,6 +1,7 @@
 # josiahkoplick.com
 
-House index for Josiah Koplick. One page, plain HTML. The Hidden Forge stays on its own site.
+Josiah Koplick's site: essays, papers and poems, the Chimera Creed, and the Hybrid Right introduction. Plain HTML,
+built from markdown by `tools/build.py` and committed; nothing is built on the server.
 
 ## Publish
 
@@ -33,7 +34,9 @@ Obsidian `[[wikilinks]]` become plain text, `![[embeds]]` and `%% comments %%` a
 with a bold title, a `## Related Notes` section is dropped (it names private vault notes), and a leading `# Title` that repeats
 the title is removed (also when a `---` rule sits above it). If the body uses `#` headings (Parts), every body heading moves down
 one level so the page keeps a single `<h1>`. Without a `summary` or `precis`, the description is the first paragraph of 12 words or more.
-Everything in `content/essays/` is published: the build ignores `status: draft`.
+Everything in `content/essays/` is published, except a file with `draft: true`: it is skipped whole (no page, list entry,
+search entry, feed item, sitemap URL, JSON or card), and a page it had before is removed. `status` stays ignored on
+purpose, so a vault status can never hide a published essay. `content/` and `tools/` are never served (`.assetsignore`).
 
 To publish an essay: put the file in `content/essays/`, run `python3 tools/build.py`, check `git status`, commit the generated files
 (`writing/`, `feed.xml`, `sitemap.xml`, and the rest), then `npx wrangler deploy`. Deleting a source file and rebuilding removes its page.
@@ -46,25 +49,31 @@ Presentation added by the build (the source text is never changed): a Creed pill
 "The article · IV"; essays and papers get a gold opening initial on their first real paragraph; every piece ends with a
 short author note taken from the About text (`ABOUT_PARAS`), so it changes when that text does.
 
-The home page is hand-written, except the Chimera Creed list between `<!-- creed:start -->` and `<!-- creed:end -->` in
-`index.html`, which the build rewrites from the pillars. The home page's "Latest from the desk" (`writing/latest.json`)
-leaves the pillars out, since they have that list of their own.
+The home page (`index.html`) is hand-written, except the blocks between `<!-- build:NAME -->` and `<!-- /build:NAME -->`,
+which the build rewrites every time: `head` (title, description, preview card, JSON-LD), `hero-begin` (the two calls to
+action), `elsewhere` (social links), `where-to-begin`, `creed`, `selected` and `foot-nav`. The build stops if a marker is
+missing. Edit the text around them by hand; edit what is inside them in `tools/build.py`.
 
 Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
-`writing/latest.json` (newest three, read by the home page), `feed.xml` (Atom), `sitemap.xml`, `about/` and `subscribe/`.
+`writing/latest.json` (newest three; nothing on the site reads it now, kept for outside tools), `writing/search.json`,
+`feed.xml` (Atom), `sitemap.xml`, `about/`, `subscribe/`, `philosophy/` (from `content/philosophy.md`) and `chimera-creed/`
+(the seven pillars, when there are pillars).
 If `content/creed.md` exists the build also makes `/creed/`: `## Pillar name` headings with the canonical text under each; pillar N links to the creed essay with `order: N`. Without that file there is no `/creed/` page and no link to it.
-Reading styles are in `css/read.css`; `js/read.js` is the copy-link button and `js/subscribe.js` shows the `?status=` messages.
+Reading styles are in `css/read.css`; `js/read.js` is the copy-link button, `js/nav.js` the top bar and its progress line, `js/theme.js` the parchment page
+(saved in `localStorage` as `read-theme`, applied in `<head>` so there is no flash), `js/signup.js` sends every signup form
+without leaving the page (it falls back to a normal form post without JavaScript), and `js/subscribe.js` shows the `?status=` messages.
 
 ## How it runs
 
 Cloudflare Workers with static assets (`wrangler.jsonc`). Files are served as-is. `worker.js` only answers
-paths that are not files. The email list endpoints are under `/api/`. `js/essays.js` fills the "Latest from the desk" section
-from `/writing/latest.json`. If it is empty or fails, the section stays hidden. `.assetsignore` keeps the Worker, config and README
+paths that are not files. The email list endpoints are under `/api/`. (`js/essays.js` is no longer loaded by any page; it stays so
+an old cached home page still finds it.) `.assetsignore` keeps the Worker, config and README
 off the public site. `worker.js` also adds security headers (CSP, HSTS, nosniff, referrer and permissions policies; the CSP also allows Cloudflare Web Analytics)
 to every response; the CSP allows only this site's own scripts, styles, fonts and images, so any new
 external resource must be added there. Fonts are self-hosted in `fonts/` (latin subset), with no calls to Google.
 
-`og.png` is the 1200×630 card shown when the link is shared. `DESIGN.md` is the full design system (colors, type, components, motion, voice) for making anything else in this style.
+Link previews: `og/<slug>.jpg` (one 1200×630 card per piece, plus `home`, `philosophy` and `chimera-creed`), made by
+`tools/og.mjs`; `og.png` is the fallback. `DESIGN.md` is the full design system (colors, type, components, motion, voice) for making anything else in this style.
 
 Every request runs through `worker.js` first (`run_worker_first`), so `www.` gets a 308 to the bare domain.
 Any address that is not a file gets `404.html`, styled like the index, with a real 404 status.
@@ -73,3 +82,53 @@ Any address that is not a file gets `404.html`, styled like the index, with a re
 
 `backup/forge-2026-11-17` is the site exactly as it was before the essays, preview card and Worker were
 added. To go back, point `main` at that branch, or deploy it directly.
+
+## Maintenance guide
+
+Every change below ends the same way: `python3 tools/build.py`, look at `git status` and the pages, commit, deploy.
+All the settings named here are near the top of `tools/build.py` unless another file is given.
+
+**Publish an essay, paper or poem.** Add `content/essays/<name>.md` with the frontmatter above. `group: essay`, `paper`
+or `poem` decides its section in the archive; a Creed pillar is `group: creed` with `order: 1` to `7`. Then make its
+preview card (below) and rebuild. While Josiah's vault is the source (the Serpent and the Creed), change the vault and
+run the prep script on the laptop (`~/reports/publish-2026-12-07/prep-site-content.py`); its own meta table sets the
+frontmatter, so a title changed only here is undone by the next run.
+
+**Set the featured piece.** `START_SLUG` is the piece the home page and the Where-to-begin guides call the full argument.
+The archive's lead is always the newest piece.
+
+**Change excerpts or Selected works.** `SELECTED` lists the slugs shown under Selected works on the home page, in order.
+`EXCERPTS` maps a slug to its excerpt sentences. Each sentence must appear word for word in that piece (body or précis)
+or the build stops, so an excerpt can never misquote. Keep it between 25 and 45 words.
+
+**Edit subscription copy.** `SIGNUP_HEAD`, `SIGNUP_DESC` and `SIGNUP_NOTE`. The Worker stores `CONSENT_TEXT`
+(`worker.js`) with every signup as the consent record: keep the note and that sentence saying the same thing.
+The messages after sending are in `js/signup.js`.
+
+**Edit navigation.** The bar on inner pages is `nav_items` in `shell()`; the footer on every page is `FOOT_LINKS`.
+The five doors on the home page are hand-written in `index.html` (`nav#places`); the 404 page has its own in `404.html`.
+Social links are `PROFILES` (also used for the person's `sameAs` in the JSON-LD: list only real, verified profiles).
+
+**Edit the introduction (`/philosophy/`).** `content/philosophy.md`. Every paragraph and list item must be quoted word
+for word from a published piece, with a `Source:` line; the build checks each one against the essays and About and stops
+on any that is not found. The order figure and the further-reading marker are written into the file.
+
+**Edit About.** `ABOUT_PARAS` is the text (Josiah's own words); `ABOUT_PARTS` groups the paragraphs into sections and
+names them. The build stops if a paragraph is left out of every section.
+
+**Titles and descriptions.** `HOME_TITLE`, `HOME_DESC` and `TAGLINE`; each page's are set where the page is built.
+
+**Make the preview cards.** After adding or renaming a piece:
+
+    python3 tools/build.py && node tools/og.mjs && python3 tools/build.py
+
+`og.mjs` needs Playwright (any Chromium). It redraws only cards whose text changed, removes cards for pieces that are
+gone, and writes `og/manifest.json` (alt text; not served). The second build points the pages at the new cards.
+Change `TEMPLATE_V` in `og.mjs` after changing the card design, so every card is redrawn.
+
+**Cache versions.** After editing a stylesheet or script, raise its number (`CSS_STYLE_V`, `CSS_READ_V`, `JS_*_V`) and the
+matching `?v=` in the hand-written `index.html` and `404.html`.
+
+**Checks before deploying.** `python3 tools/build.py --content tools/fixtures/essays --out /tmp/site-test` (the build on
+test essays), `bash tools/test_email_flow.sh` (the signup flow against a local Worker and a throwaway database; it sends
+no mail), and a look at the home page, an essay and the archive at phone and desktop width.

@@ -11,3 +11,4 @@ tools
 content
 migrations
 .dev.vars*
+og/manifest.json

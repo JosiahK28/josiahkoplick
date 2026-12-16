@@ -199,6 +199,19 @@ Fraunces (opsz 36, about 1.12× body), roman, parchment, behind a 1px rule that 
 **Author note.** Ends every piece: a small static seal (two gold rings, italic JK), "Josiah *Koplick*" with the surname
 in light italic gold, and two sentences from the About page in parchment-soft. 1px iron rule above.
 
+**Reading guide row (Where to begin, Further reading, Selected works).** A small italic gold kind ("The introduction"),
+then a Fraunces title, a dotted iron leader, and the length in italic gold on the right; an italic parchment-soft line
+under it. A large gold italic Roman numeral sits in the left column. No boxes: rows are divided by 1px iron hairlines.
+
+**Marginal quote (home, desktop only).** One line from the writing in large Fraunces italic, set in the empty column beside
+the story, with its source in small italic gold linking to the exact section. Hidden on phones.
+
+**Contents (long pieces).** A closed `<details>`: italic "Contents", the section count in italic gold, and a `+` that turns
+to `×` when open. The list is plain section titles.
+
+**Parchment page (essays only).** A reader's choice, off by default: the page turns to parchment `#ece2c6` with ink text
+and darkened golds (`#7a4f1f`, `#6e4518`); grain, glow and embers are switched off. Every pair still meets WCAG AA.
+
 **Live dot.** 7px ember circle with an ember glow, pulsing outward every 2.6s. Means "this is current".
 
 **Icon / favicon.** A square in ink, a 1px iron inner border, and a single horizontal gold-bright bar (the glowing billet).
@@ -241,8 +254,10 @@ reduced-motion: switch off embers and loops, keep everything readable.
 ## 9. Voice and copy
 
 - Plain, declarative English. Short sentences. No hype words, no exclamation marks, no emoji.
-- Tagline: **"Essays on virtue and politics, and the software built beside them."**
-- Recurring metaphors: the forge (heat, iron, gold, things being forged), doors (ways in), the desk (where writing happens).
+- Tagline: **"Essays on faith, power, virtue and the reconstruction of the individual."** (until 2026-12: "Essays on virtue
+  and politics, and the software built beside them.")
+- Recurring metaphors: doors (ways in), the desk (where writing happens), the serpent and the dove. No forge or smithing
+  imagery in new copy (Josiah's rule); the palette's names (ember, iron, molten) are only names.
 - Labels are nouns: Writing, The Forge, Code, Quotes, X. Notes are short plain phrases: "Read the essays".
 - Headline pattern: statement, then the turn in italic. "A new home / *on the web.*" "Nothing forged / *here yet.*"
 - Name forms: "Josiah Koplick" (display), "JOSIAH NOEL KOPLICK" (kicker label), "JK" (monogram).

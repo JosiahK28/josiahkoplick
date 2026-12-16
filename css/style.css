@@ -1034,3 +1034,305 @@ h1 .two {
 
   a { color: inherit; text-decoration: none; }
 }
+
+/* ---------- Home, phase two: the question, the way in, the story ----------
+   Order on the page: seal, name, the question, what the writing is, the way in (one plain link and one
+   quieter), then the story. The doors sit beside it; the lower half is a second spread of the same grid. */
+
+.question {
+  max-width: 30rem;
+  margin: 1.8rem 0 0;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.5vw, 2.05rem);
+  font-weight: 400;
+  font-style: italic;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.012em;
+  line-height: 1.22;
+  text-wrap: balance;
+  animation: rise-fast 0.7s var(--ease) 0.08s backwards;
+}
+
+.question .q-line { display: block; }
+
+.mast .lede { margin-top: 1.2rem; font-size: 1.12rem; }
+
+.begin-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin: 1.5rem 0 0 1.25rem;
+  animation: rise-fast 0.7s var(--ease) 0.16s backwards;
+}
+
+.begin-links .start-here { margin: 0; animation: none; }
+
+.start-here .sh-title { font-size: 1.45rem; }
+
+.start-alt {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.65rem 0 0.5rem;
+  color: var(--parchment-soft);
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: color 250ms ease;
+}
+
+.start-alt cite { font-style: italic; color: var(--parchment); }
+
+.start-alt i { font-style: normal; display: inline-block; transition: translate 250ms var(--ease); }
+
+.start-alt .sh-min { color: var(--gold-bright); font-size: 0.95rem; font-style: italic; }
+
+.start-alt:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .start-alt:hover,
+  .start-alt:hover cite { color: var(--gold-white); }
+  .start-alt:hover i { translate: 4px 0; }
+}
+
+/* The story: short lines with air between them; the question it turns on, and the name it arrives at. */
+.mast .intro { margin-top: 2.6rem; }
+
+.intro .story + .story,
+.intro .story-q + .story { margin-top: 0.7rem; }
+
+.intro .story-q {
+  margin: 1.1rem 0;
+  padding-left: 1rem;
+  border-left: 1px solid rgba(184, 137, 74, 0.55);
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: 1.32rem;
+  font-style: italic;
+  font-variation-settings: "opsz" 48;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.intro .story-name {
+  margin: 0.8rem 0 0;
+  color: var(--gold-bright);
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.01em;
+}
+
+.intro .story-name + .intro-more { margin-top: 1rem; }
+
+/* Desktop: the hero is a spread of two rows. Name, question and the way in beside the doors; the story beside
+   one line from the published work, so the right-hand page is never left blank. On a phone it reads straight
+   down: hero, story, doors (the quotation steps out). */
+@media (min-width: 52.01rem) {
+  .wrap {
+    grid-template-areas:
+      "top side"
+      "story aside"
+      "lower lower";
+    align-items: start;
+    row-gap: 0;
+  }
+
+  .mast { display: contents; }
+  .mast-top { grid-area: top; position: relative; }
+  .mast .intro { grid-area: story; }
+  .side { grid-area: side; align-self: center; }
+  .marginal { grid-area: aside; align-self: center; }
+  .lower { grid-area: lower; }
+}
+
+/* One line from the published work, set in the margin of the story. */
+.marginal {
+  max-width: 24rem;
+  padding: 0 0 0 1.4rem;
+  border-left: 1px solid rgba(184, 137, 74, 0.4);
+  animation: fade 1.4s ease 1.1s backwards;
+}
+
+.m-quote {
+  margin: 0;
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-style: italic;
+  font-weight: 300;
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.m-src {
+  margin: 1rem 0 0;
+  color: var(--gold);
+  font-size: 0.98rem;
+  font-style: italic;
+}
+
+.m-src a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.4);
+  text-underline-offset: 0.22em;
+}
+
+.m-src a:hover { color: var(--gold-white); }
+
+.m-src a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+/* The doors and, under them, the quieter ways to follow. */
+.side { min-width: 0; }
+
+.door-quiet .title { font-size: 1.55rem; }
+
+.elsewhere {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.3rem;
+  padding-left: 0.2rem;
+  animation: fade 1.2s ease 0.95s backwards;
+}
+
+.elsewhere .by-email {
+  align-self: flex-start;
+  padding: 0.6rem 0 0.4rem;
+  margin: -0.4rem 0 -0.2rem;
+  color: var(--gold-bright);
+  font-size: 1.05rem;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 137, 74, 0.45);
+  text-underline-offset: 0.25em;
+  transition: color 250ms ease;
+}
+
+.elsewhere .by-email i { font-style: normal; display: inline-block; transition: translate 250ms var(--ease); }
+
+.el-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
+  color: var(--parchment-soft);
+  font-size: 1rem;
+}
+
+.el-label {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: max(0.7rem, 11.5px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.el-links a {
+  display: inline-block;
+  padding: 0.7rem 0;
+  margin: -0.35rem 0;
+  color: var(--parchment-soft);
+  text-decoration: underline;
+  text-decoration-color: rgba(195, 181, 150, 0.35);
+  text-underline-offset: 0.22em;
+  transition: color 250ms ease;
+}
+
+.elsewhere a:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 3px; }
+
+@media (hover: hover) {
+  .elsewhere .by-email:hover,
+  .el-links a:hover { color: var(--gold-white); }
+  .elsewhere .by-email:hover i { translate: 4px 0; }
+}
+
+/* The lower spread: where to begin, the selected works and the letters on the left; the Creed on the right,
+   in the same proportions as the hero above it. On a phone it reads straight down. */
+.lower {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-areas:
+    "begin creed"
+    "selected creed"
+    "signup creed";
+  align-items: start;
+  gap: 0 clamp(2.5rem, 6vw, 5.5rem);
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+}
+
+.lower > .begin { grid-area: begin; }
+.lower > .home-creed { grid-area: creed; }
+.lower > .home-selected { grid-area: selected; }
+.lower > .home-signup { grid-area: signup; }
+
+.lower .home-part,
+.lower .home-signup,
+.lower .begin { padding-top: 0; margin: 0 0 3.2rem; }
+
+.lower .home-creed { position: sticky; top: 2rem; }
+
+.home-creed .intro { margin: 0.6rem 0 0.2rem; }
+
+.home-creed .more,
+.home-selected .more { margin: 1rem 0 0; }
+
+.lower .home-part .contents,
+.lower .home-part .part,
+.lower .begin .part,
+.lower .home-signup .part { max-width: none; }
+
+@media (max-width: 52rem) {
+  .marginal { display: none; }
+
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "begin" "creed" "selected" "signup";
+  }
+
+  .lower .home-creed { position: static; }
+
+  .question { font-size: clamp(1.4rem, 6.2vw, 1.75rem); }
+}
+
+@media (max-width: 26.5rem) {
+  .begin-links { margin-left: 0; }
+  .mast .intro { padding-left: 1rem; }
+}
+
+/* The footer wraps between links, never inside one. */
+.foot { flex-wrap: wrap; row-gap: 0.4rem; }
+.foot-nav { flex-wrap: wrap; justify-content: center; column-gap: 1.1rem; }
+.foot-nav a { white-space: nowrap; }
+
+/* The home page's Creed sits in the narrower column: a slightly smaller title keeps each name on one line. */
+.lower .home-creed .row { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1.1rem; }
+.lower .home-creed .pillar-row .r-title { font-size: 1.3rem; }
+.lower .begin .row { grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0 1.1rem; }
+
+@media (max-width: 34rem) {
+  /* On a phone the question wraps by itself, balanced, rather than on the desktop's two fixed lines. */
+  .question .q-line { display: inline; }
+
+  .foot { flex-direction: column; gap: 0.7rem; text-align: center; }
+  .foot-mark { display: none; }
+  .foot-nav { row-gap: 0.2rem; }
+}
+
+/* Landscape phones, tablets and small laptops: the two columns are narrow, so the
+   door rows drop their action label (the whole row is the link) and the titles
+   step down so "The Chimera Creed" stays on one line. */
+@media (min-width: 52.01rem) and (max-width: 72rem) {
+  .go { display: none; }
+  .door { grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.8rem; }
+  .title { font-size: 1.55rem; }
+  .door-quiet .title { font-size: 1.4rem; }
+}

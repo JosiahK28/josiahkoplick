@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-AU">
   <title>Josiah Koplick</title>
-  <subtitle>Essays on virtue and politics, and the software built beside them.</subtitle>
+  <subtitle>Essays on faith, power, virtue and the reconstruction of the individual.</subtitle>
   <link rel="self" type="application/atom+xml" href="https://josiahkoplick.com/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://josiahkoplick.com/writing/"/>
   <id>https://josiahkoplick.com/</id>
   <updated>2026-12-13T00:00:00Z</updated>
   <author><name>Josiah Koplick</name><uri>https://josiahkoplick.com/</uri></author>
   <entry>
-    <title>The Synthesis of Order</title>
+    <title>The Serpent and the Dove</title>
     <link rel="alternate" type="text/html" href="https://josiahkoplick.com/writing/the-serpent-and-the-dove/"/>
     <id>https://josiahkoplick.com/writing/the-serpent-and-the-dove/</id>
     <published>2026-12-13T00:00:00Z</published>
@@ -77,7 +77,7 @@
     <id>https://josiahkoplick.com/writing/the-absurdity-of-life/</id>
     <published>2026-11-16T00:00:00Z</published>
     <updated>2026-11-16T00:00:00Z</updated>
-    <summary type="text">The alarm, the drive, the work, the screen, the meal, the sleep. Then all of it again. A man can live that way for years. Most do.</summary>
+    <summary type="text">A silence has no one behind it. A curse does. Nobody can lift a silence. A curse can be lifted, and the claim at the centre of this essay is that the One who spoke it came under it himself to lift it.</summary>
   </entry>
   <entry>
     <title>Where the Left Begins and Where It Ends</title>
@@ -85,7 +85,7 @@
     <id>https://josiahkoplick.com/writing/where-the-left-begins-and-where-it-ends/</id>
     <published>2026-09-20T00:00:00Z</published>
     <updated>2026-09-27T00:00:00Z</updated>
-    <summary type="text">The words “left” and “right” are two centuries old, born from an accident of seating in the French National Assembly. The distinction has outlived the furniture — and in two hundred years the left has never once declared itself satisfied. That is the fact requiring explanation: left-wing doctrine names no terminus, and names none because its founding premise forbids one. The premise In 1755…</summary>
+    <summary type="text">The distinction has outlived the furniture — and in two hundred years the left has never once declared itself satisfied. That is the fact requiring explanation: left-wing doctrine names no terminus, and names none because its founding premise forbids one.</summary>
   </entry>
   <entry>
     <title>The Losing Game</title>

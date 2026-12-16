@@ -11,6 +11,7 @@
   var groups = [].slice.call(root.querySelectorAll("[data-group]"));
   var items = [].slice.call(root.querySelectorAll("li[data-slug]"));
   var featured = root.querySelector("[data-featured]");
+  var begin = root.querySelector("[data-begin]");
   var more = root.querySelector(".more");
   var box = root.querySelector("[data-search]");
   var input = document.getElementById("find");
@@ -132,6 +133,7 @@
 
     root.classList.toggle("searching", words.length > 0);
     if (featured) featured.hidden = narrowed;
+    if (begin) begin.hidden = narrowed;
     if (more) more.hidden = narrowed;
     if (none) none.hidden = shown > 0;
 
