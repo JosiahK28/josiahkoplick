@@ -45,7 +45,7 @@
       });
       outside.forEach(function (el) { el.inert = true; });
       var first = panel.querySelector("a[href]");
-      if (first) first.focus();
+      if (first) first.focus({ preventScroll: true });
     };
 
     var close = function (restore) {
@@ -57,7 +57,8 @@
       outside.forEach(function (el) { el.inert = false; });
       outside = [];
       timer = setTimeout(function () { panel.hidden = true; }, 240);
-      if (restore) btn.focus();
+      // preventScroll: the bar is sticky, and scroll-padding-top would otherwise pull the page up to "reveal" it.
+      if (restore) btn.focus({ preventScroll: true });
     };
 
     btn.addEventListener("click", function () {
@@ -72,12 +73,14 @@
         return;
       }
       if (e.key !== "Tab") return;
+      // Tab is moved here, not left to the browser: the bar is sticky, and the browser would scroll the page
+      // (behind the panel) to "reveal" a bar link under scroll-padding-top. Focus stays in the bar and panel.
       var list = focusables();
       if (!list.length) return;
-      var first = list[0];
-      var last = list[list.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      e.preventDefault();
+      var i = list.indexOf(document.activeElement);
+      var next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : (i < 0 || i === list.length - 1 ? 0 : i + 1);
+      list[next].focus({ preventScroll: true });
     });
 
     // A link inside the panel (including one to this page) closes it; so does a tap on the empty space.

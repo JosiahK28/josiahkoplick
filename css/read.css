@@ -1590,8 +1590,8 @@ html.parchment ::selection { background: #6e4518; color: #ece2c6; }
 html.parchment .theme-toggle { color: var(--gold-bright); }
 
 /* The bar and the menu turn to paper with the page. */
-html.parchment .sitebar { background: rgba(236, 226, 198, 0.97); }
-html.parchment .menu { background: rgba(236, 226, 198, 0.985); }
+html.parchment .sitebar { background: #ece2c6; }
+html.parchment .menu { background: #ece2c6; }
 html.parchment .sitebar.is-scrolled { box-shadow: 0 6px 18px rgba(74, 64, 48, 0.14); }
 
 /* ---------- The end of a piece ---------- */

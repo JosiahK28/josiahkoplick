@@ -43,12 +43,12 @@ TAGLINE = "Essays on faith, power, virtue and the reconstruction of the individu
 WPM = 230
 TOC_WORDS = 4000
 EMPTY_FEED_STAMP = "2026-01-01T00:00:00Z"
-CSS_STYLE_V = "17"
-CSS_READ_V = "14"
+CSS_STYLE_V = "18"
+CSS_READ_V = "15"
 JS_READ_V = "4"
 JS_THEME_V = "1"
 JS_SIGNUP_V = "1"
-JS_NAV_V = "3"
+JS_NAV_V = "4"
 JS_ARCHIVE_V = "5"
 NAV_JS = "/js/nav.js?v=" + JS_NAV_V
 JS_SUB_V = "1"
@@ -1222,65 +1222,54 @@ def creed_overview(base, pillars, start, corpus="", have=()):
 # ---------- the home page's built blocks ----------
 # index.html is written by hand, except what sits between <!-- build:NAME --> and <!-- /build:NAME -->.
 
-# Line drawings for the reading paths and the selected works: antique gold on dark, drawn for this site.
-# Keys: the reading paths by kind, the selected works by slug. A piece with no drawing gets a lettered cover.
-def _svg(body):
-    return ('<svg class="art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g class="art-line">%s</g></svg>'
-            % body)
-
-
-ART = {
-    # The Hybrid Right: a compass, its four principles meeting at one point.
-    "compass": _svg('<circle cx="60" cy="60" r="46" class="faint"/><circle cx="60" cy="60" r="40"/>'
-                    '<path d="M60 8 L66.5 53.5 L112 60 L66.5 66.5 L60 112 L53.5 66.5 L8 60 L53.5 53.5 Z"/>'
-                    '<path d="M60 8 V112 M8 60 H112" class="faint"/>'
-                    '<path d="M60 60 L80 40 M60 60 L80 80 M60 60 L40 80 M60 60 L40 40" class="faint"/>'
-                    '<path d="M80 40 l3 -3 M80 80 l3 3 M40 80 l-3 3 M40 40 l-3 -3"/><circle cx="60" cy="60" r="4"/>'),
-    # The Chimera Creed: seven pillars under one pediment.
-    "pillars": _svg('<path d="M16 40 L60 17 L104 40 Z"/><circle cx="60" cy="31" r="3.2" class="faint"/>'
-                    '<path d="M12 40 H108 M14 46 H106"/>'
-                    '<path d="M22 51 V91 M34.67 51 V91 M47.33 51 V91 M60 51 V91 M72.67 51 V91 M85.33 51 V91 M98 51 V91"/>'
-                    '<path d="M19 51 H25 M31.67 51 H37.67 M44.33 51 H50.33 M57 51 H63 M69.67 51 H75.67 M82.33 51 H88.33 M95 51 H101"/>'
-                    '<path d="M14 95 H106 M10 101 H110"/>'),
-    # The Serpent and the Dove (Matthew 10:16): the dove above, the serpent below.
-    "serpent-dove": _svg('<path d="M60 34 C65 38 65.5 50 60 58 C54.5 50 55 38 60 34 Z"/>'
-                         '<path d="M60 34 C57 31 57.5 26 60.5 25 C63 24.5 64.5 26.5 64 29 L67 30 L63.6 31.2 C63 32.6 61.8 33.6 60 34"/>'
-                         '<path d="M57.5 39 C52 30 44 24 30 21 L34 25.5 L26 25.5 L31.5 29.5 L23.5 31 L30.5 34 L23.5 37.5 L32 38.5 C40 40.5 48 44 55 47"/>'
-                         '<path d="M62.5 39 C68 30 76 24 90 21 L86 25.5 L94 25.5 L88.5 29.5 L96.5 31 L89.5 34 L96.5 37.5 L88 38.5 C80 40.5 72 44 65 47"/>'
-                         '<path d="M58 57 L54 68 L60 65 L66 68 L62 57"/>'
-                         '<path d="M14 97 C24 81 36 81 44 93 S62 109 74 95 S92 79 101 87"/>'
-                         '<path d="M14 97 C10 103 14 107 20 105"/>'
-                         '<path d="M101 87 C104 84 108 85 108 88 C108 91 104 92 101 89"/>'
-                         '<path d="M108 88 L113 86 M108 88 L113 90" class="faint"/>'),
-    # The Absurdity of Life: the boulder on the slope, and the cross on the summit (the curse that is lifted).
-    "the-absurdity-of-life": _svg('<path d="M8 104 L84 34 L112 104"/><path d="M4 104 H116" class="faint"/>'
-                                  '<circle cx="43" cy="58" r="10"/><path d="M84 34 V12 M77 19 H91"/>'
-                                  '<path d="M22 100 L30 93 M34 89 L42 82" class="faint"/>'),
-    # Where the Left Begins and Where It Ends: two roads from one point; one names a stopping point, one does not.
-    "where-the-left-begins-and-where-it-ends": _svg(
-        '<circle cx="16" cy="60" r="3.5"/><path d="M19.5 58 C38 46 54 38 78 38"/>'
-        '<path d="M80 26 V50 M80 26 H92 L89 30 L92 34 H80"/>'
-        '<path d="M19.5 62 C38 74 56 82 84 82 H96"/><path d="M101 82 H105 M109 82 H111 M114 82 H115"/>'),
+# Artwork for the reading directory and the selected works: engraved gold on black, made for this site and
+# served exactly as supplied (art/, no recompression). Each picture belongs to one work and is used only for it.
+# The pictures sit beside or above their linked title, so they carry no alt text of their own (alt="").
+ART_IMG = {
+    # The reading paths, by kind: square, 384 x 384.
+    "The introduction": ("/art/hybrid-right-384.webp", 384, 384),     # an antique compass
+    "The principles": ("/art/chimera-creed-384.webp", 384, 384),       # seven pillars under one pediment
+    "The full argument": ("/art/serpent-and-dove-384.webp", 384, 384), # the dove above the serpent (Matthew 10:16)
+    # The selected works, by slug: panoramic covers, 1200 x 400.
+    "the-absurdity-of-life": ("/art/absurdity-of-life-1200.webp", 1200, 400),  # the boulder, the slope, the cross
+    "where-the-left-begins-and-where-it-ends": ("/art/where-the-left-begins-1200.webp", 1200, 400),  # the assembly
 }
-PATH_ART = {"The introduction": "compass", "The principles": "pillars", "The full argument": "serpent-dove"}
+# The quieter destinations under the three paths (the header, the hero and Selected works carry Writing).
+HOME_ALSO = (("/about/", "About", "The man behind the work."),
+             (DAYBOOK, "Daybook", "An Android app for sleep, spending and habits."))
+
+
+def art_img(key, lazy=False, sizes=""):
+    src, w, h = ART_IMG[key]
+    return ('<img src="%s" width="%d" height="%d" alt=""%s decoding="async"%s>'
+            % (src, w, h, ' loading="lazy"' if lazy else "", ' sizes="%s"' % sizes if sizes else ""))
 
 
 def home_begin(items):
-    """Where to begin: three reading paths, each its own tile with its drawing, label, title, line and length."""
+    """Where to begin: the reading directory straight after the hero. Three illustrated paths (the introduction,
+    the principles, the full argument), then the two quieter destinations, About and Daybook."""
     if not items:
         return ""
-    tiles = []
+    rows = []
     for i, x in enumerate(items):
-        art = ART.get(PATH_ART.get(x["kind"], ""), "")
-        tiles.append(
+        art = ('<span class="h-art">%s</span>' % art_img(x["kind"])) if x["kind"] in ART_IMG else ""
+        rows.append(
             '<li><a class="h-path" href="%s">%s<span class="h-path-text">'
-            '<span class="h-kind"><span class="h-num" aria-hidden="true">%s</span> %s</span>'
-            '<span class="h-title">%s</span><span class="h-sub">%s</span>'
-            '<span class="h-meta">%s <span class="h-go" aria-hidden="true">&rarr;</span></span></span></a></li>'
-            % (E(x["href"], quote=True), art, ROMAN[i + 1], E(x["kind"]), E(x["title"]), E(x["sub"]), E(x["length"])))
-    return ('<section class="h-sec h-begin" aria-labelledby="begin-h">\n'
+            '<span class="h-top"><span class="h-kind"><span class="h-num" aria-hidden="true">%s</span> %s</span>'
+            '<span class="h-meta">%s <span class="h-go" aria-hidden="true">&rarr;</span></span></span>'
+            '<span class="h-title">%s</span><span class="h-sub">%s</span></span></a></li>'
+            % (E(x["href"], quote=True), art, ROMAN[i + 1], E(x["kind"]), E(x["length"]), E(x["title"]), E(x["sub"])))
+    also = []
+    for h, n, note in HOME_ALSO:
+        ext = h.startswith("http")
+        also.append('<li><a href="%s"><span class="ha-t">%s%s</span><span class="ha-n">%s</span>'
+                    '<span class="ha-go" aria-hidden="true">%s</span></a></li>'
+                    % (E(h, quote=True), E(n), '<span class="sr-only"> (another site)</span>' if ext else "",
+                       E(note), "&#8599;" if ext else "&rarr;"))
+    return ('<section class="h-dir" id="begin" aria-labelledby="begin-h" tabindex="-1">\n'
             '<h2 class="h-h2" id="begin-h">Where to begin</h2>\n'
-            '<ol class="h-paths">\n%s\n</ol>\n</section>' % "\n".join(tiles))
+            '<ol class="h-paths">\n%s\n</ol>\n'
+            '<ul class="h-also" aria-label="Also here">\n%s\n</ul>\n</section>' % ("\n".join(rows), "\n".join(also)))
 
 
 def home_creed(pillars):
@@ -1291,8 +1280,8 @@ def home_creed(pillars):
     for i, e in enumerate(pillars):
         n = ROMAN[e["order"] if e["order"] and e["order"] < len(ROMAN) else i + 1]
         rows.append('<li><a href="/writing/%s/"><span class="p-num" aria-hidden="true">%s</span>'
-                    '<span class="p-t"><span class="sr-only">Pillar %s: </span>%s</span>'
-                    '<span class="p-len">%d min</span><span class="p-go" aria-hidden="true">&rarr;</span></a></li>'
+                    '<span class="p-main"><span class="p-t"><span class="sr-only">Pillar %s: </span>%s</span>'
+                    '<span class="p-len">%d min <span class="p-go" aria-hidden="true">&rarr;</span></span></span></a></li>'
                     % (e["slug"], n, n, E(pillar_name(e["title"])), minutes(e)))
     return ('<section class="h-sec h-creed" aria-labelledby="creed-h">\n<div class="h-creed-head">\n'
             '<h2 class="h-h2" id="creed-h">The Chimera Creed</h2>\n'
@@ -1310,7 +1299,8 @@ def home_selected(essays):
         e = by_slug.get(slug)
         if not e:
             continue
-        art = ART.get(slug) or ('<span class="cover-letter" aria-hidden="true">%s</span>' % E(e["title"][:1]))
+        art = (art_img(slug, lazy=True, sizes="(min-width: 52rem) 34rem, 100vw") if slug in ART_IMG
+               else '<span class="cover-letter" aria-hidden="true">%s</span>' % E(e["title"][:1]))
         sub = '<span class="h-subtitle">%s</span>' % E(e["subtitle"]) if e["subtitle"] else ""
         noun = {"paper": "paper", "poem": "poem"}.get(e["group"], "essay")
         rows.append(
@@ -1326,7 +1316,8 @@ def home_selected(essays):
     return ('<section class="h-sec h-works" aria-labelledby="selected-h">\n'
             '<h2 class="h-h2" id="selected-h">Selected works</h2>\n<ol class="h-covers">\n%s\n</ol>\n'
             '<p class="h-after"><a class="text-link" href="/writing/">Everything in the archive '
-            '<span aria-hidden="true">&rarr;</span></a></p>\n</section>' % "\n".join(rows))
+            '<span aria-hidden="true">&rarr;</span></a> <span class="h-after-n">Essays, papers and poetry.</span></p>\n'
+            '</section>' % "\n".join(rows))
 
 
 def home_blocks(items, essays=(), pillars=()):
@@ -1334,7 +1325,7 @@ def home_blocks(items, essays=(), pillars=()):
     intro = by_kind.get("The introduction")
     hero = ['<a class="cta cta-gold" href="%s">Explore the philosophy%s</a>'
             % (intro["href"] if intro else "/philosophy/",
-               ' <span class="cta-sub">%s read</span>' % intro["length"] if intro else ""),
+               ' <span class="cta-sub">%s<span class="cta-x"> read</span></span>' % intro["length"] if intro else ""),
             '<a class="cta cta-line" href="/writing/">Browse writing</a>']
     return {"hero-begin": '<div class="actions">\n%s\n</div>' % "\n".join(hero),
             "where-to-begin": home_begin(items),

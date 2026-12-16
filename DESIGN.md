@@ -164,14 +164,19 @@ Self-hosted from `/fonts/` (latin subset woff2, declared in `css/style.css`).
   L-bracket (web 1.4rem / story 44px arms, 1px) with a 5px gold-bright diamond (a square rotated 45°) at the very corner.
 - **Grid (web):** max width 70rem; two columns 1.1fr / 0.9fr, name on the left, list on the right; gap `clamp(2.5rem, 6vw, 5.5rem)`.
   Single column under 52rem (832px).
-- **Site header (web):** sticky, 60px, near-opaque ink with a 1px gold hairline below (a soft shadow once scrolled).
+- **Site header (web):** sticky, 60px, opaque ink with a 1px gold hairline below (a soft shadow once scrolled).
   Monogram left (with the name from 30rem), Writing and Philosophy always visible, a Menu button on phones and tablets;
   from 64rem the full row of links and no menu. The old status bar and clock are gone.
 - **Menu:** a full-width panel under the header: Roman-numbered rows I to VII (at least 56px tall), "This page" on the
   current one, an Elsewhere line. Escape and any link close it; focus stays inside while open and returns to the button.
-- **Home rhythm:** each section is a region with a clear start and end. The story sits on a quieter band (`bg-2`); the
-  Creed and the letters on raised surfaces (`surface`) with a 1px `line` edge; Where to begin and Selected works as
-  sets of framed tiles. Section headings are Fraunces, upright, in sentence case.
+  The panel is fully opaque (`--menu-bg`); only its list fades in. The page behind is locked without moving: body
+  uses `overflow-x: clip` (not hidden), and every focus move in the bar uses `preventScroll`.
+- **Home rhythm:** each section is told apart by tone and composition, not by another box. Where to begin sits on the
+  dark plate (`--plate`, the engravings' own black); the story on a quieter band (`bg-2`); the Creed is an open
+  contents list on the page; Selected works open on their panoramic engravings; the letters keep the one gold-edged
+  panel. On phones the plate, the story, the panoramas and the letters run the full width of the screen. On wide
+  screens the hero is a title spread (name left; question, line and actions right, from 64rem). Section headings are
+  Fraunces, upright, in sentence case.
 - **Spacing scale (web):** 4, 8, 12, 16, 24, 32, 48, 64, 96px (`--s-1` to `--s-9`).
 - **Space:** dark space is part of the design. Leave at least ~30% of any canvas empty.
 - **Corners:** square. Exceptions: a device/phone mock-up frame (6px radius) and the round seal.
@@ -197,12 +202,15 @@ italic subtitle. Hover: border gold @ 60%, fill `ink-card-hot`, gold seam draws 
 Serif 600; an optional lighter note inside ("5 min read"). Secondary: the same shape, outlined in `line-strong`, gold
 text. Full width on phones. Inline links stay underlined text (`.text-link`).
 
-**Tiles (web).** The phone directory (2×2, Daybook a dashed full-width row, one column under 22rem), Where to begin and
-the Selected works covers: `surface` fill, 1px `line` edge, 3px radius, the whole tile is the link (no links inside),
-pressed and hovered state `surface-hot` with `line-strong`. No shadows, no glass, no gradients beyond the existing glow.
+**Reading directory (home).** Three rows on phones (the engraving at 84 to 112px beside kind and length, title and
+one line), three columns divided by hairlines from 52rem (the engraving at 136 to 184px over the words, the lengths
+on a common line at the foot). The whole row is the link. Under them About and Daybook, plain rows with a note.
 
-**Line drawings.** Original single-weight gold line art (compass, seven pillars, serpent and dove, and one per selected
-work), 120-unit box, 1.4 stroke, secondary lines at reduced opacity. Decorative: hidden from screen readers.
+**Engravings.** Josiah's own gold-on-black engravings in `art/` (compass, seven pillars, serpent and dove; the
+Sisyphus with the cross and the assembly as 3:1 covers). Shown whole (`object-fit: contain` for squares; panoramas at
+their own 3:1, so nothing is cropped), never filtered or recoloured, each only beside its own work. Squares sit on the
+plate with `mix-blend-mode: lighten`; panoramas carry a 1px `line` edge on wide screens and run edge to edge on phones.
+The line drawings that came before them are retired; the envelope over the letters stays.
 
 **Form fields (web).** Boxed: near-black field (`#0c0a08`; paper `#f7f0dc`), 1px `line-strong` border, 3px radius,
 at least 48px tall, a visible label above. Never a bare underline that reads as a line of text.

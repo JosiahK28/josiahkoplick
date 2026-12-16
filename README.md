@@ -53,10 +53,12 @@ The home page (`index.html`) and `404.html` are hand-written, except the blocks 
 `<!-- /build:NAME -->`, which the build rewrites every time. Home: `head` (title, description, preview card, JSON-LD),
 `header`, `menu`, `hero-begin` (the two calls to action), `where-to-begin`, `creed`, `selected` and `footer`. 404:
 `header`, `menu` and `footer`. The build stops if a marker is missing. Edit the text around them by hand (the hero,
-the directory, the story and the letters section); edit what is inside them in `tools/build.py`.
+the story and the letters section); edit what is inside them in `tools/build.py`.
 
-Home page order: header, hero, directory (`nav#places`), the story ("The Reconstruction"), Where to begin, The
-Chimera Creed, Selected works, Letters from the desk, footer.
+Home page order: header, hero, Where to begin (the reading directory, `section#begin`: the three illustrated paths,
+then About and Daybook), the story ("The Reconstruction"), The Chimera Creed, Selected works, Letters from the desk,
+footer. The index page's `<body>` has the class `front`; the hero layout rules use it, so the 404 (also `home`)
+keeps its own.
 
 Generated: `writing/<slug>/index.html`, `writing/index.html` (archive), `writing/index.json` (all essays; the email send tool reads it),
 `writing/latest.json` (newest three; nothing on the site reads it now, kept for outside tools), `writing/search.json`,
@@ -116,12 +118,17 @@ The messages after sending are in `js/signup.js`.
 - `PROFILES` (except Substack) plus RSS: the "Elsewhere" line in the menu and footer. `PROFILES` is also the person's
   `sameAs` in the JSON-LD: list only real, verified profiles.
 - Without JavaScript the Menu control is a plain link to the footer, which carries every link.
-The five doors on the home page are hand-written in `index.html` (`nav#places`); the 404 page has its own in `404.html`.
+The home page's directory is built (`home_begin`): the three paths from `paths()`, then `HOME_ALSO` (About and
+Daybook). The 404 page has its own doors, hand-written in `404.html` (`nav#places`).
 
-**Add art for a selected work.** `ART` in `tools/build.py` holds the line drawings (inline SVG in a 120-unit box, one
-stroke class, `.faint` for secondary lines). The covers use `ART[slug]`; a piece with no drawing gets its first letter
-instead. Read the piece before drawing for it, and draw what it argues, not a stock symbol. `PATH_ART` picks the
-drawings for Where to begin.
+**Artwork.** `art/` holds Josiah's engravings, served exactly as supplied (WebP, never recompressed; these files are
+the source copies): `hybrid-right-384`, `chimera-creed-384` and `serpent-and-dove-384` (square, the three paths in
+Where to begin) and `absurdity-of-life-1200` and `where-the-left-begins-1200` (3:1 panoramas, the Selected works
+covers). `ART_IMG` in `tools/build.py` maps each path kind or slug to its file and size; a selected work with no
+entry gets its first letter as a cover. Each picture belongs to one work: do not reuse one for another. The images sit
+beside or above their linked title, so their alt text is empty. The squares are drawn with `mix-blend-mode: lighten`
+on the directory's `--plate` colour, so their black ground disappears into it: keep that plate opaque, or the black
+squares show. A new panorama should be 1200 x 400.
 
 **Edit the introduction (`/philosophy/`).** `content/philosophy.md`. Every paragraph and list item must be quoted word
 for word from a published piece, with a `Source:` line; the build checks each one against the essays and About and stops
